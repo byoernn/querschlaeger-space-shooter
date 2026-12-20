@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Querschläger</title>
+<meta name="claude:search" content="Querschläger ist ein Top-down-Weltraum-Shooter im Endlosmodus für das Handy, mit einer Hand spielbar. Das Schiff steht fest am unteren Rand und feuert in die Richtung des Fingers; Geschosse prallen an den Wänden ab, um Gegner hinter Trümmern und Schilden über Winkel zu treffen. Im Hangar werden Hülle, Schild, Waffen, Aussehen und Spezialwaffen wie Nova, Hyperlaser, Super-Schild, Satelliten und Raketenschwarm ausgebaut. Ein Arcade-Shmup als installierbare PWA.">
+<meta name="theme-color" content="#050813">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Querschläger">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050813;--ink:#eaf2ff;--mut:#93a0c2;--acc:#3ef0ff;--hot:#ff3d7f;--gold:#ffd23f;--panel:#0c1330;--line:#1f2b52;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 'Chakra Petch',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#probe{position:fixed;visibility:hidden;padding-bottom:var(--sb);padding-top:var(--st)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+[hidden]{display:none!important}
+.gem{display:inline-block;width:.6em;height:.6em;background:linear-gradient(135deg,#fff3b0,var(--gold) 45%,#c98a00);transform:rotate(45deg);margin:0 .45em 0 .2em;border-radius:2px;vertical-align:.06em}
+
+#hud{position:fixed;inset:0 0 auto;padding:calc(var(--st) + 10px) 14px 0;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:2}
+.bars{display:grid;gap:5px;width:min(40vw,200px);padding-top:6px}
+.bar{height:9px;border-radius:5px;background:#ffffff18;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;border-radius:inherit}
+#hullB i{background:linear-gradient(90deg,#ff3d7f,#ff8a5c)}
+#shB i{background:linear-gradient(90deg,#1a6bff,#3ef0ff)}
+.hmid{flex:1;text-align:center;font-weight:700;font-size:16px;line-height:1.2}
+.hmid small{display:block;color:var(--gold);font-weight:700;font-size:15px}
+#pauseBtn{pointer-events:auto;width:44px;height:44px;border-radius:12px;background:#ffffff14;display:grid;place-items:center}
+#pauseBtn svg{width:18px;height:18px}
+
+#spBtn{position:fixed;z-index:2;bottom:calc(var(--sb) + 18px);right:18px;width:80px;height:80px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p,0)*1%),#ffffff16 0);display:grid;place-items:center;touch-action:none}
+#spBtn.left{right:auto;left:18px}
+#spBtn::before{content:'';position:absolute;inset:5px;border-radius:50%;background:#0a1026}
+#spBtn svg{position:relative;width:36px;height:36px;color:#5d6888}
+#spBtn.ready{animation:pulse 1s infinite}
+#spBtn.ready svg{color:#fff}
+#spBtn.active{background:conic-gradient(var(--gold) calc(var(--p,0)*1%),#ffffff16 0)}
+#spBtn.active svg{color:var(--gold)}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #3ef0ff2a,0 0 34px #3ef0ff99}}
+
+#banner{position:fixed;left:16px;right:16px;top:30%;text-align:center;z-index:3;pointer-events:none;opacity:0}
+#banner b{display:block;font-size:clamp(32px,9vw,48px);line-height:1.05;text-shadow:0 0 28px #3ef0ff99}
+#banner span{display:block;margin:10px auto 0;color:#c7d3f0;font-size:16px;max-width:30ch}
+#banner.show{animation:ban var(--d,2.6s) ease forwards}
+@keyframes ban{0%{opacity:0;transform:translateY(12px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
+
+#bossbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 64px);width:min(78vw,340px);z-index:2;pointer-events:none;text-align:center;font-size:13px;font-weight:700;color:#ffb3cb}
+#bossbar .bar{height:7px;margin-top:3px}
+#bossbar .bar i{background:linear-gradient(90deg,#ff3d7f,#ffd23f)}
+
+.screen{position:fixed;inset:0;z-index:5;overflow-y:auto;touch-action:pan-y;padding:calc(var(--st) + 16px) 16px calc(var(--sb) + 28px)}
+#hangar{background:linear-gradient(#05081399,#050813ee 55%)}
+.wrap{max-width:560px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(34px,10vw,50px);line-height:1.05;margin:0;font-weight:700}
+.cred{font-size:20px;font-weight:700;background:#ffffff12;border-radius:999px;padding:6px 14px;white-space:nowrap}
+.hero{position:relative;height:min(38vh,290px);margin:4px 0 6px}
+#prev{width:100%;height:100%;display:block}
+.heroInfo{position:absolute;left:0;bottom:4px;font-size:14px;color:var(--mut);line-height:1.35}
+.heroInfo b{color:var(--ink)}
+#start{display:block;width:100%;min-height:62px;border-radius:16px;background:linear-gradient(90deg,#3ef0ff,#1a6bff);color:#03111f;font-weight:700;font-size:20px;box-shadow:0 10px 40px #1a6bff55}
+.tip{color:var(--mut);font-size:15px;margin:12px 2px 14px}
+#installBtn{display:block;width:100%;min-height:48px;border-radius:14px;background:#ffffff12;font-weight:700;margin:-4px 0 14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:-16px;background:#050813f2;padding:10px 0;z-index:1;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;background:#ffffff10;color:var(--mut);font-weight:700}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.ri{flex:1}
+.rh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rh b{font-size:17px}
+.lv{color:var(--mut);font-size:13px}
+.ri p{margin:2px 0;color:var(--mut);font-size:14px}
+.ri .val{color:var(--ink)}
+.val em{font-style:normal;color:var(--acc)}
+.eq{color:var(--acc);font-size:13px;font-weight:700}
+.prog{height:5px;background:#ffffff14;border-radius:3px;margin:7px 0 5px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc)}
+.btns{display:grid;gap:6px}
+.buy{min-width:98px;min-height:48px;padding:0 12px;border-radius:12px;background:var(--gold);color:#1a1200;font-weight:700;white-space:nowrap}
+.buy.alt{background:#ffffff16;color:var(--ink)}
+.buy:disabled{background:#ffffff0c;color:#5d6888;cursor:default}
+.buy:disabled .gem{filter:grayscale(1) brightness(.6)}
+.spi{width:40px;height:40px;flex:none;color:var(--acc)}
+h2{font-size:18px;margin:18px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin:10px 0 8px}
+.tile{border-radius:14px;background:#ffffff0b;padding:8px;display:grid;gap:3px;justify-items:center;border:2px solid transparent;min-height:44px;font-weight:700;font-size:14px}
+.tile[aria-pressed=true]{border-color:var(--acc);background:#3ef0ff14}
+.tile canvas{width:100%;aspect-ratio:6/5;display:block}
+.tile small{color:var(--gold);font-size:13px}
+.tile small.own{color:var(--mut);font-weight:500}
+.sw{width:100%;aspect-ratio:2.2;border-radius:10px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.opt p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.tog{min-width:98px;min-height:44px;border-radius:12px;background:#ffffff16;font-weight:700;padding:0 12px}
+.tog[aria-pressed=true]{background:var(--acc);color:#03111f}
+.danger{background:#ff3d7f22;color:#ffb3cb}
+
+.center{display:grid;place-items:center;background:#050813d0}
+.card{width:min(100%,380px);text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px 20px}
+.card h2{font-size:34px;line-height:1.05;margin:0 0 6px}
+.card p{color:var(--mut);margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.stats div{background:#ffffff0b;border-radius:12px;padding:10px 4px}
+.stats b{display:block;font-size:24px;line-height:1.2}
+.stats span{font-size:13px;color:var(--mut)}
+.rec{color:var(--gold)!important;font-weight:700;margin-top:4px!important}
+.card .main{display:block;width:100%;min-height:56px;border-radius:14px;background:linear-gradient(90deg,#3ef0ff,#1a6bff);color:#03111f;font-weight:700;font-size:18px}
+.ghost{display:block;width:100%;min-height:52px;border-radius:14px;background:#ffffff12;font-weight:700;margin-top:10px}
+@media (prefers-reduced-motion:reduce){#spBtn.ready,#banner.show{animation-duration:0s}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="probe"></div>
+
+<div id="hud" hidden>
+  <div class="bars" aria-label="Hülle und Schild">
+    <div class="bar" id="hullB"><i></i></div>
+    <div class="bar" id="shB"><i></i></div>
+  </div>
+  <div class="hmid"><span id="hWave">Welle 1</span><small><span class="gem"></span><span id="hCr">0</span></small></div>
+  <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 18 18" fill="currentColor"><rect x="3" y="2" width="4" height="14" rx="1"/><rect x="11" y="2" width="4" height="14" rx="1"/></svg></button>
+</div>
+<div id="bossbar" hidden><span id="bossName">Boss</span><div class="bar"><i id="bossI"></i></div></div>
+<button id="spBtn" hidden aria-label="Spezialwaffe auslösen"><svg id="spIco" viewBox="0 0 24 24"></svg></button>
+<div id="banner"><b id="banT"></b><span id="banS"></span></div>
+
+<section id="hangar" class="screen">
+  <div class="wrap">
+    <header class="top">
+      <h1>Querschläger</h1>
+      <div class="cred"><span class="gem"></span><span id="hgCred">0</span></div>
+    </header>
+    <div class="hero">
+      <canvas id="prev"></canvas>
+      <div class="heroInfo">Rekord: <b>Welle <span id="hgBest">0</span></b><br>Spezial: <b id="hgSpec">Nova-Schlag</b></div>
+    </div>
+    <button id="start">Start · Endlos-Modus</button>
+    <p class="tip">Halte den Finger aufs Feld: Dein Schiff bleibt stehen und feuert dorthin. Geschosse prallen an den Wänden ab – so triffst du Gegner hinter Trümmern und Schilden über Winkel. Abpraller-Treffer bringen Bonus-Credits.</p>
+    <button id="installBtn" hidden>Als App installieren</button>
+    <nav class="tabs" id="tabs" role="tablist">
+      <button role="tab" data-t="schiff" aria-selected="true">Schiff</button>
+      <button role="tab" data-t="waffen" aria-selected="false">Waffen</button>
+      <button role="tab" data-t="spezial" aria-selected="false">Spezial</button>
+      <button role="tab" data-t="aussehen" aria-selected="false">Aussehen</button>
+      <button role="tab" data-t="optionen" aria-selected="false">Optionen</button>
+    </nav>
+    <div id="list"></div>
+  </div>
+</section>
+
+<section id="pause" class="screen center" hidden>
+  <div class="card">
+    <h2>Pause</h2>
+    <p>Welle <span id="pWave">1</span> · <span class="gem"></span><span id="pCr">0</span> gesammelt</p>
+    <div style="height:18px"></div>
+    <button class="main" id="resume">Weiter</button>
+    <button class="ghost" id="quit">Flug beenden &amp; zum Hangar</button>
+  </div>
+</section>
+
+<section id="over" class="screen center" hidden>
+  <div class="card">
+    <h2>Schiff zerstört</h2>
+    <p id="oRec" class="rec" hidden>Neuer Rekord!</p>
+    <div class="stats">
+      <div><b id="oWave">0</b><span>Welle</span></div>
+      <div><b id="oKills">0</b><span>Abschüsse</span></div>
+      <div><b id="oCr">0</b><span>Credits</span></div>
+    </div>
+    <button class="main" id="again">Nochmal fliegen</button>
+    <button class="ghost" id="toHangar">Zum Hangar – aufrüsten</button>
+  </div>
+</section>
+
+<script src="game.js"></script>
+</body>
+</html>
