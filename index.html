@@ -34,6 +34,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 #hullB i{background:linear-gradient(90deg,#ff3d7f,#ff8a5c)}
 #shB i{background:linear-gradient(90deg,#1a6bff,#3ef0ff)}
 .hmid{flex:1;text-align:center;font-weight:700;font-size:16px;line-height:1.2}
+#hRec{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.bar.wv{height:4px;width:96px;margin:4px auto 3px}.bar.wv i{background:var(--ink);width:0;transition:width .3s}
 .hmid small{display:block;color:var(--gold);font-weight:700;font-size:15px}
 #pauseBtn{pointer-events:auto;width:44px;height:44px;border-radius:12px;background:#ffffff14;display:grid;place-items:center}
 #pauseBtn svg{width:18px;height:18px}
@@ -73,7 +75,7 @@ h1{font-size:clamp(34px,10vw,50px);line-height:1.05;margin:0;font-weight:700}
 #installBtn{display:block;width:100%;min-height:48px;border-radius:14px;background:#ffffff12;font-weight:700;margin:-4px 0 14px}
 .tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:-16px;background:#050813f2;padding:10px 0;z-index:1;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;background:#ffffff10;color:var(--mut);font-weight:700}
+.tabs button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;background:#ffffff10;color:var(--mut);font-weight:700}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .row{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .ri{flex:1}
@@ -129,7 +131,7 @@ h2{font-size:18px;margin:18px 0 0}
     <div class="bar" id="hullB"><i></i></div>
     <div class="bar" id="shB"><i></i></div>
   </div>
-  <div class="hmid"><span id="hWave">Welle 1</span><small><span class="gem"></span><span id="hCr">0</span></small></div>
+  <div class="hmid"><span id="hWave">Welle 1</span> <span id="hRec"></span><div class="bar wv"><i id="wvI"></i></div><small><span class="gem"></span><span id="hCr">0</span></small></div>
   <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 18 18" fill="currentColor"><rect x="3" y="2" width="4" height="14" rx="1"/><rect x="11" y="2" width="4" height="14" rx="1"/></svg></button>
 </div>
 <div id="bossbar" hidden><span id="bossName">Boss</span><div class="bar"><i id="bossI"></i></div></div>
@@ -147,7 +149,7 @@ h2{font-size:18px;margin:18px 0 0}
       <div class="heroInfo">Rekord: <b>Welle <span id="hgBest">0</span></b><br>Spezial: <b id="hgSpec">Nova-Schlag</b></div>
     </div>
     <button id="start">Start · Endlos-Modus</button>
-    <p class="tip">Halte den Finger aufs Feld: Dein Schiff bleibt stehen und feuert dorthin. Geschosse prallen an den Wänden ab – so triffst du Gegner hinter Trümmern und Schilden über Winkel. Abpraller-Treffer bringen Bonus-Credits.</p>
+    <p class="tip">Halte den Daumen unter dein Schiff und ziehe: Es feuert in die Gegenrichtung, wie eine Steinschleuder. Geschosse prallen an den Wänden ab – so triffst du Gegner hinter Trümmern und Schilden über Winkel. Abpraller-Treffer bringen Bonus-Credits. Mit jedem Upgrade kommst du weiter – und mit dem Triebwerk schneller zurück zu deinem Rekord.</p>
     <button id="installBtn" hidden>Als App installieren</button>
     <nav class="tabs" id="tabs" role="tablist">
       <button role="tab" data-t="schiff" aria-selected="true">Schiff</button>
