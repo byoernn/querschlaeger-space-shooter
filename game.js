@@ -50,7 +50,42 @@ const GUNS = [
   { id: 'splitter', name: 'Splitterwerfer', info: 'Zerplatzt beim Treffer in Splitter, die selbst wieder zerplatzen.', req: 20, cost: 1300, dmg: 1.6, rate: 0.55, spd: 480, n: 1, spread: 0.12, life: 3.5, sp: 3, sg: 2, pro: '3 Splitter, zwei Generationen', con: 'Langsame Geschosse' },
   { id: 'moerser', name: 'Mörser', info: 'Granaten, die beim Treffer explodieren – prallen auch ab.', req: 25, cost: 1800, dmg: 2.2, rate: 0.4, spd: 380, n: 1, spread: 0.14, life: 4, ex: 48, pro: 'Explosion trifft ganze Gruppen', con: 'Sehr langsame Feuerrate' },
 ];
+GUNS.push({ id: 'minenleger', support: true, name: 'Minenleger', info: 'Setzt schwebende Minen vor dein Schiff: Sie fangen Feindgeschosse ab und explodieren bei Gegnern.', req: 35, cost: 1500, dmg: 1.6, rate: 0.9, spd: 330, n: 1, spread: 0, life: 9, ex: 44, pro: 'Aktiver Schutzschirm', con: 'Nur im zweiten Geschützplatz' });
 const gunOf = id => GUNS.find(g => g.id === id) || GUNS[0];
+// Defensive slot: one item at a time
+const DEF = [
+  { id: 'gen', name: 'Schildgenerator', info: 'Ein zweiter Schildbalken. Lädt nicht im Kampf, aber nach jeder Welle wieder voll.', cost: 700, pro: '+60 % deines Schilds als Reserve', con: '' },
+  { id: 'stahl', name: 'Stahlpanzer', info: 'Dicke Panzerplatten fangen einen Teil jedes Hüllentreffers ab.', cost: 700, dr: 0.3, pro: '−30 % Hüllenschaden', con: 'Spezialwaffe lädt 15 % langsamer' },
+  { id: 'reaktiv', name: 'Reaktivpanzer', info: 'Sprengt bei Hüllentreffern Splitter in alle Richtungen.', cost: 1100, dr: 0.2, pro: '−20 % Hüllenschaden, Splitter-Gegenschlag', con: '' },
+  { id: 'ablativ', name: 'Ablativpanzer', info: 'Sehr stark zu Beginn, trägt sich aber mit jedem Treffer ab.', cost: 1000, dr: 0.55, pro: '−55 % Hüllenschaden', con: 'Verliert 5 Punkte pro Treffer' },
+  { id: 'spiegelp', name: 'Spiegelpanzer', info: 'Spiegelnde Beschichtung: Manche Feindgeschosse fliegen zurück zum Absender.', cost: 1400, dr: 0.15, pro: '25 % Chance, Geschosse zurückzuwerfen', con: 'Nur −15 % Hüllenschaden' },
+];
+const defOf = id => DEF.find(d => d.id === id);
+// Ship parts: found as boss blueprints, each gives a permanent module level and maybe a drawback
+const PARTS = [
+  { id: 'zielcomp', name: 'Zielcomputer', mod: 'crit', con: '' },
+  { id: 'splitkam', name: 'Splitterkammer', mod: 'split', con: '−10 % Schaden', k: { dmg: 0.9 } },
+  { id: 'ricokern', name: 'Abprall-Gyroskop', mod: 'ricochet', con: '−10 % Feuerrate', k: { rate: 0.9 } },
+  { id: 'kryo', name: 'Kryotank', mod: 'frost', con: '' },
+  { id: 'tesla', name: 'Teslaspule', mod: 'blitz', con: '−15 % Schild', k: { shield: 0.85 } },
+  { id: 'sprengmag', name: 'Sprengmagazin', mod: 'explo', con: '−10 % Feuerrate', k: { rate: 0.9 } },
+  { id: 'bergung', name: 'Bergungsbucht', mod: 'magnet', con: '' },
+  { id: 'nanofab', name: 'Nanofabrik', mod: 'leech', con: '−10 % Hülle', k: { hull: 0.9 } },
+  { id: 'suchsys', name: 'Zielsuchsystem', mod: 'homing', con: '−15 % Schaden', k: { dmg: 0.85 } },
+  { id: 'resospule', name: 'Resonanzspule', mod: 'resonanz', con: '' },
+];
+const partOf = id => PARTS.find(x => x.id === id);
+const partSlots = () => (save.rank >= 8 ? 2 : save.rank >= 4 ? 1 : 0);
+// Pilots: unlocked by first sighting of the enemy they counter
+const PILOTS = [
+  { id: 'rekrut', name: 'Rekrut', by: null, info: 'Solide Grundausbildung, keine Besonderheiten.', pro: 'Ausgewogen', con: '' },
+  { id: 'ass', name: 'Querschläger-Ass', by: 'spiegel', info: 'Liebt Bandenschüsse – genau das, was gegen Spiegel hilft.', pro: '+1 Abpraller, +50 % Querschläger-Bonus', con: '−10 % Schaden', k: { dmg: 0.9 }, bounce: 1, bankK: 1.5 },
+  { id: 'falke', name: 'Falke', by: 'heiler', info: 'Findet jedes Ziel, auch den Heiler im Hintergrund.', pro: 'Start mit Suchkopf, +20 % Geschosstempo', con: '−15 % Hülle', k: { hull: 0.85 }, mods: { homing: 1 }, spdK: 1.2 },
+  { id: 'spreng', name: 'Sprengmeisterin', by: 'traeger', info: 'Panzerplatten? Nicht ihr Problem.', pro: 'Start mit Sprengkopf, +40 % Explosionsradius', con: '−15 % Feuerrate', k: { rate: 0.85 }, mods: { explo: 1 }, exK: 1.4 },
+  { id: 'bollwerk', name: 'Bollwerk', by: 'minen', info: 'Hält Minenfelder einfach aus.', pro: '+35 % Schild, +40 % Regeneration', con: '−10 % Schaden', k: { dmg: 0.9, shield: 1.35, regen: 1.4 } },
+  { id: 'tueftler', name: 'Tüftler', by: 'kristall', info: 'Bastelt aus jedem Splitter noch einen.', pro: '+1 Splitter, Start mit Splitter', con: 'Spezialwaffe lädt 20 % langsamer', k: { charge: 0.8 }, mods: { split: 1 }, spAdd: 1 },
+];
+const pilotOf = id => PILOTS.find(x => x.id === id) || PILOTS[0];
 
 const SHAPES = [
   { id: 'pfeil', name: 'Pfeil', cost: 0, eng: [0], ey: 16, pts: [[0,-26],[7,-10],[17,12],[7,9],[4,16],[-4,16],[-7,9],[-17,12],[-7,-10]] },
@@ -178,7 +213,7 @@ const comboMult = n => 1 + 0.02 * Math.min(n, 25);
 // ================= Save =================
 const SAVE_KEY = 'querschlaeger.v1';
 const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
-const defSave = () => ({ credits: 0, best: 0, runs: 0, up: {}, sp: { nova: 1 }, equip: 'nova', gun: 'blaster', guns: ['blaster'], shape: 'pfeil', color: 'eis',
+const defSave = () => ({ credits: 0, best: 0, runs: 0, up: {}, sp: { nova: 1 }, equip: 'nova', gun: 'blaster', guns: ['blaster'], gun2: '', def: '', defs: [], parts: [], partsOn: [], pilot: 'rekrut', pilots: ['rekrut'], shape: 'pfeil', color: 'eis',
   owned: { shape: ['pfeil'], color: ['eis'] }, stats: {}, mis: [], misDone: 0, xp: 0, rank: 1, ach: {}, daily: { last: '', streak: 0 }, seen: {}, intel: {}, intelSeen: {}, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true, mus: 0.6, sfx: 0.8, shake: !RM } });
 let save = defSave();
 function loadSave(fallback) {
@@ -426,6 +461,17 @@ function newRun() {
     aim: -PI / 2, firing: false, aimed: false, fireT: 0,
     bullets: [], eb: [], en: [], deb: [], parts: [], fx: [], rings: [], missiles: [], sats: [], nova: null,
     t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, sec: 0, mods: {}, boost: {}, caps: [], tut: save.tut ? 0 : 1, tutT: 0, rerolls: 1 + (save.rank >= 5 ? 1 : 0), rs: {}, misNote: {}, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, gun: gunOf(save.gun), zaps: [], syn: [], combo: 0, comboT: 0, comboMax: 0, call: null, evQ: null, meteorT: 0, crateSec: -1, dead: false, deadT: 0, wallFlash: [] };
+  const g = G, pil = pilotOf(save.pilot), d = defOf(save.def);
+  g.pil = pil; g.def = d || null; g.gun2 = save.gun2 && save.best >= 35 && save.guns.includes(save.gun2) && save.gun2 !== save.gun ? gunOf(save.gun2) : null;
+  const ks = [pil.k || {}];
+  for (const id of save.partsOn.slice(0, partSlots())) { const pt = partOf(id); if (pt) { ks.push(pt.k || {}); g.mods[pt.mod] = Math.min(MODS[pt.mod].max, (g.mods[pt.mod] | 0) + 1); } }
+  for (const k in pil.mods || {}) g.mods[k] = Math.min(MODS[k].max, (g.mods[k] | 0) + pil.mods[k]);
+  if (d && d.id === 'stahl') ks.push({ charge: 0.85 });
+  for (const k of ks) for (const f in k) st[f] *= k[f];
+  g.hull = st.hull; g.shield = g.shMax = st.shield;
+  if (g.mods.shield) g.shMax = g.shield = st.shield * (1 + 0.25 * g.mods.shield);
+  g.genMax = g.gen = d && d.id === 'gen' ? Math.round(st.shield * 0.6) : 0;
+  g.dr = d && d.dr || 0; g.fireT2 = 0;
 }
 
 // ================= Spawning =================
@@ -457,6 +503,11 @@ function sight(k, e) {
   save.intel[k] = 0;
   const it = INTEL[k]; if (!it || it.s === 1) return;
   setTimeout(() => { if (G && state === 'play') { banner('Neu: ' + it.n, it.d + ' · Aufklärungsdatei ergänzt', 3.6); buzz('pick'); } }, 300);
+  const pl = PILOTS.find(x => x.by === k);
+  if (pl && !save.pilots.includes(pl.id)) {
+    save.pilots.push(pl.id); persist();
+    setTimeout(() => { if (G && state === 'play') { toast('Neuer Pilot: ' + pl.name, pl.pro + ' – im Hangar unter Ausrüstung', '#7dffb0', PILOTS.map(x => x.name)); sfx('trick'); buzz('record'); } }, 4200);
+  }
 }
 function mkDebris(x, y, r, metal, vy, ice) {
   const pts = [], k = ice ? 10 : metal ? 7 : 9;
@@ -578,18 +629,20 @@ function reflect(b, cx, cy, R) {
   if (dot < 0) { b.vx -= 2 * dot * nx; b.vy -= 2 * dot * ny; }
   b.x = cx + nx * R; b.y = cy + ny * R;
 }
-function eff() {
-  const st = G.st, m = G.mods, bo = G.boost, gn = G.gun;
-  return { dmg: st.dmg * gn.dmg * (1 + 0.15 * (m.dmg | 0)), rate: st.rate * gn.rate * (1 + 0.12 * (m.rate | 0)) * (bo.turbo > 0 ? 1.8 : 1),
-    multi: st.multi + gn.n - 1 + (bo.triple > 0 ? 2 : 0), spread: gn.spread, spd: gn.spd, life: gn.life, range: gn.spd * gn.life,
-    bounce: (gn.noBounce ? 0 : st.bounce) + (bo.bounce > 0 ? 3 : 0), pierce: st.pierce + (gn.p | 0) + (bo.pierce > 0 ? 2 : 0),
-    eb: m.ricochet | 0, sp: Math.max(gn.sp | 0, m.split ? 1 + m.split : 0), sg: gn.sg || 1,
-    ex: Math.max(gn.ex | 0, bo.boom > 0 ? 34 : 0, m.explo ? 18 + 8 * m.explo : 0), exF: gn.ex ? 0.7 : 0.5 };
+function eff(gn, second) {
+  const st = G.st, m = G.mods, bo = G.boost, pl = G.pil || {};
+  gn = gn || G.gun;
+  const sp0 = Math.max(gn.sp | 0, m.split ? 1 + m.split : 0);
+  return { kind: gn.id, dmg: st.dmg * gn.dmg * (1 + 0.15 * (m.dmg | 0)) * (second ? 0.7 : 1), rate: st.rate * gn.rate * (1 + 0.12 * (m.rate | 0)) * (bo.turbo > 0 ? 1.8 : 1) * (second ? 0.5 : 1),
+    multi: second ? gn.n : st.multi + gn.n - 1 + (bo.triple > 0 ? 2 : 0), spread: gn.spread, spd: gn.spd * (pl.spdK || 1), life: gn.life, range: gn.spd * (pl.spdK || 1) * gn.life,
+    bounce: (gn.noBounce ? 0 : st.bounce + (pl.bounce | 0)) + (bo.bounce > 0 ? 3 : 0), pierce: st.pierce + (gn.p | 0) + (bo.pierce > 0 ? 2 : 0),
+    eb: m.ricochet | 0, sp: sp0 ? sp0 + (pl.spAdd | 0) : 0, sg: gn.sg || 1,
+    ex: Math.max(gn.ex | 0, bo.boom > 0 ? 34 : 0, m.explo ? 18 + 8 * m.explo : 0) * (pl.exK || 1), exF: gn.ex ? 0.7 : 0.5 };
 }
-function mkBullet(x, y, a, o) {
-  const ef = G.ef;
+function mkBullet(x, y, a, o, ef) {
+  ef = ef || G.ef;
   return Object.assign({ x, y, vx: Math.cos(a) * ef.spd, vy: Math.sin(a) * ef.spd, dmg: ef.dmg, b: ef.bounce, p: ef.pierce, eb: ef.eb, sp: ef.sp, sg: ef.sg, ex: ef.ex, exF: ef.exF,
-    bn: 0, gen: 0, life: ef.life, last: null, kind: G.gun.id }, o);
+    bn: 0, gen: 0, life: ef.life, last: null, kind: ef.kind }, o);
 }
 function fire() {
   const st = G.ef, m = st.multi, sp = st.spread;
@@ -599,6 +652,20 @@ function fire() {
     G.bullets.push(mkBullet(ship.x + ox, ship.y + 2 + oy, a));
   }
   sfx('shoot');
+}
+function fire2() {
+  const g = G, ef = g.ef2, gn = g.gun2;
+  if (gn.support) {
+    if (g.bullets.filter(b => b.mine).length >= 6) return;
+    const a = g.aim + rnd(-0.5, 0.5);
+    g.bullets.push(mkBullet(ship.x, ship.y - 10, a, { vx: Math.cos(a) * ef.spd, vy: Math.sin(a) * ef.spd, b: 0, p: 0, eb: 0, sp: 0, mine: true, stopT: rnd(0.3, 0.5) }, ef));
+    sfx('boing'); return;
+  }
+  const m = ef.multi;
+  for (let i = 0; i < m; i++) {
+    const s = g.side2 = -(g.side2 || 1), a = g.aim + (i - (m - 1) / 2) * ef.spread;
+    g.bullets.push(mkBullet(ship.x + s * 16, ship.y + 6, a, null, ef));
+  }
 }
 function eshot(x, y, a, spd, dmg, orb) {
   G.eb.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, dmg, r: orb ? 9 : 4.5, orb: !!orb, t: 0 });
@@ -625,7 +692,7 @@ function kill(e, src) {
   if (g.combo >= 10 && g.combo % 10 === 0) { callout('Kette ' + g.combo, 'Credits ×' + comboMult(g.combo).toFixed(2).replace('.', ','), '#ffd23f'); sfx('trick'); buzz('pick'); }
   let bonus = 0, trick = null;
   if (src && src.bn > 0) {
-    bonus = Math.ceil(e.val * 0.5 * Math.min(src.bn, 4));
+    bonus = Math.ceil(e.val * 0.5 * Math.min(src.bn, 4) * (g.pil.bankK || 1));
     if (src.bn >= 3) trick = 'Billardmeister'; else if (src.bn === 2) trick = 'Doppelbande';
     else { floatText(e.x, e.y - e.r - 8, 'Querschläger +' + bonus, '#ffd23f'); buzz('tick'); coin(); }
   }
@@ -651,7 +718,7 @@ function kill(e, src) {
   addCharge(e.boss ? 100 : e.val * 2.4);
   if (bonus && G.mods.resonanz) addCharge(e.val * 2.4 * G.mods.resonanz);
   if (G.mods.leech) G.hull = Math.min(G.st.hull, G.hull + 1.5 * G.mods.leech);
-  if (e.boss) { dropCap(e.x - 20, e.y, 'mod'); dropCap(e.x + 20, e.y); }
+  if (e.boss) { dropCap(e.x - 20, e.y, 'mod'); dropCap(e.x + 20, e.y); blueprint(e); }
   else if (Math.random() < 0.07 + 0.04 * (G.mods.magnet | 0)) dropCap(e.x, e.y);
   explode(e.x, e.y, e.r, e.col);
   if (e.boss) {
@@ -660,6 +727,15 @@ function kill(e, src) {
     floatText(e.x, e.y, '+' + e.val, '#ffd23f');
     sfx('big'); G.shake = 22; buzz('boss');
   } else { sfx('boom'); G.shake = Math.max(G.shake, e.r * 0.22); }
+}
+function blueprint(e) {
+  const g = G, key = 'bp' + g.wave, first = g.wave % 10 === 0 && !save.seen[key];
+  if (!first && Math.random() > 0.25) return;
+  const pool = PARTS.filter(x => !save.parts.includes(x.id));
+  if (!pool.length) return;
+  const pt = pool[Math.random() * pool.length | 0];
+  save.seen[key] = 1; save.parts.push(pt.id); if (save.partsOn.length < partSlots()) save.partsOn.push(pt.id); persist();
+  setTimeout(() => { if (G) { toast('Bauplan: ' + pt.name, MODS[pt.mod].n + ' als festes Schiffsteil', '#3ef0ff', PARTS.map(x => x.name)); sfx('trick'); buzz('record'); } }, 1400);
 }
 function addCharge(v) {
   if (G.spActive > 0) return;
@@ -670,6 +746,12 @@ function damage(amount) {
   if (G.dead || (G.spActive > 0 && G.spId === 'aegis')) return;
   G.shieldDelay = 2.5;
   if (G.shield > 0) { const a = Math.min(G.shield, amount); G.shield -= a; amount -= a; }
+  if (amount > 0 && G.gen > 0) { const a = Math.min(G.gen, amount); G.gen -= a; amount -= a; }
+  if (amount > 0 && G.dr > 0) {
+    amount = Math.max(1, amount * (1 - G.dr));
+    if (G.def.id === 'ablativ') G.dr = Math.max(0, G.dr - 0.05);
+    if (G.def.id === 'reaktiv') for (let i = 0; i < 8; i++) { const a = -PI / 2 + (i - 3.5) * 0.35; G.bullets.push(mkBullet(ship.x, ship.y - 10, a, { dmg: G.ef.dmg * 1.2, b: 1, p: 0, sp: 0, life: 1.6, frag: true })); }
+  }
   if (amount > 0) { G.hull -= amount; G.hitFlash = 0.35; buzz('hull'); sfx('hurt'); if (G.combo >= 5) floatText(ship.x, ship.y - 40, 'Kette gerissen', '#ff9a9a'); G.combo = 0; }
   else sfx('block');
   G.shake = Math.max(G.shake, 6);
@@ -828,7 +910,7 @@ $('cardRow').addEventListener('click', e => {
 $('reroll').addEventListener('click', () => { if (G.rerolls <= 0) return; G.rerolls--; cardOpts = pickMods(3); renderCards(); sfx('boing'); });
 function buildHtml() {
   const k = Object.keys(G.mods);
-  const head = `<span class="chip" style="--c:#3ef0ff">${G.gun.name}</span>` + synList().map(n => `<span class="chip" style="--c:#c45bff">Synergie: ${n}</span>`).join('');
+  const head = (G.pil.id !== 'rekrut' ? `<span class="chip" style="--c:#7dffb0">${G.pil.name}</span>` : '') + `<span class="chip" style="--c:#3ef0ff">${G.gun.name}${G.gun2 ? ' + ' + G.gun2.name : ''}</span>` + (G.def ? `<span class="chip" style="--c:#e0e6ff">${G.def.name}</span>` : '') + synList().map(n => `<span class="chip" style="--c:#c45bff">Synergie: ${n}</span>`).join('');
   if (!k.length) return head + '<span class="none">Noch keine Module</span>';
   return head + k.map(x => `<span class="chip" style="--c:${RAR[MODS[x].r].c}">${MODS[x].n} ${roman(G.mods[x])}</span>`).join('');
 }
@@ -884,7 +966,7 @@ function update(dt) {
   const g = G, st = g.st;
   g.t += dt;
   for (const k in g.boost) if (g.boost[k] > 0) { g.boost[k] -= dt; if (g.boost[k] <= 0) delete g.boost[k]; }
-  g.ef = eff();
+  g.ef = eff(); g.ef2 = g.gun2 ? eff(g.gun2, true) : null;
   const edt = g.boost.slow > 0 ? dt * 0.5 : dt;
   if (g.cardsPending > 0 && !g.dead) { g.cardsPending -= dt; if (g.cardsPending <= 0) { showCards(); return; } }
   // capsules
@@ -926,6 +1008,7 @@ function update(dt) {
       if (g.spawnT <= 0) { const s = g.queue.shift(); spawn(s.type); g.spawnT = g.queue.length ? g.queue[0].d : 0; }
     } else if (!g.en.length) {
       g.evQ = null;
+      if (g.genMax && g.gen < g.genMax) { g.gen = g.genMax; floatText(ship.x, ship.y - 40, 'Generator voll', '#c45bff'); }
       const bonus = 5 * g.wave; g.credits += bonus; for (let i = 0; i < 4; i++) setTimeout(coin, 300 + i * 80);
       banner('Welle ' + g.wave + ' geschafft', '+' + bonus + ' Credits Bonus', 2.2);
       g.between = g.fast ? 0.9 : 2.4;
@@ -944,7 +1027,8 @@ function update(dt) {
     g.fireT -= dt;
     let guard = 0;
     while (g.fireT <= 0 && guard++ < 4) { g.fireT += 1 / g.ef.rate; fire(); }
-  } else g.fireT = Math.max(0, g.fireT - dt);
+    if (g.ef2) { g.fireT2 -= dt; let g2 = 0; while (g.fireT2 <= 0 && g2++ < 3) { g.fireT2 += 1 / g.ef2.rate; fire2(); } }
+  } else { g.fireT = Math.max(0, g.fireT - dt); g.fireT2 = Math.max(0, g.fireT2 - dt); }
 
   // special timers
   if (g.spActive > 0) {
@@ -997,6 +1081,7 @@ function update(dt) {
 
   // player bullets
   for (const b of g.bullets) {
+    if (b.mine) { b.stopT -= dt; if (b.stopT <= 0) { b.vx *= Math.pow(0.02, dt); b.vy *= Math.pow(0.02, dt); } }
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
     if (b.x < 3 && b.vx < 0) { if (b.b > 0) { b.vx = -b.vx; b.x = 3; b.b--; b.bn++; b.last = null; wallHit(0, b.y, b); } else if (b.x < -10) b.dead = true; }
     if (b.x > W - 3 && b.vx > 0) { if (b.b > 0) { b.vx = -b.vx; b.x = W - 3; b.b--; b.bn++; b.last = null; wallHit(W, b.y, b); } else if (b.x > W + 10) b.dead = true; }
@@ -1133,6 +1218,7 @@ function update(dt) {
     b.x += b.vx * edt; b.y += b.vy * edt; b.t += edt;
     if (b.x < -20 || b.x > W + 20 || b.y < -40 || b.y > H + 20) { b.dead = true; continue; }
     for (const d of g.deb) if (!d.dead && (b.x - d.x) ** 2 + (b.y - d.y) ** 2 < (d.r + 4) ** 2) { b.dead = true; particles(b.x, b.y, 3, '#ff9a9a', 60, 0.25, 2); break; }
+    if (!b.dead) for (const m of g.bullets) if (m.mine && !m.dead && (b.x - m.x) ** 2 + (b.y - m.y) ** 2 < (b.r + 9) ** 2) { b.dead = true; m.dead = true; blast(m.x, m.y, m.ex * 0.7, m.dmg * 0.5, null, m); break; }
     if (b.dead) continue;
     const dd = Math.hypot(b.x - ship.x, b.y - ship.y);
     if (aegis && dd < 40) {
@@ -1140,7 +1226,14 @@ function update(dt) {
       const t = nearestEnemy(b.x, b.y), a = t ? Math.atan2(t.y - b.y, t.x - b.x) : -PI / 2;
       g.bullets.push(mkBullet(b.x, b.y, a, { vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, dmg: g.ef.dmg * 2, b: 2, life: 3 }));
       particles(b.x, b.y, 6, '#ffd23f', 120, 0.3, 2.2); sfx('boing');
-    } else if (!g.dead && dd < 17) { b.dead = true; particles(b.x, b.y, 8, '#ff9a9a', 120, 0.35, 2.2); damage(b.dmg); }
+    } else if (!g.dead && dd < 17) {
+      b.dead = true;
+      if (g.def && g.def.id === 'spiegelp' && Math.random() < 0.25) {
+        const t = nearestEnemy(b.x, b.y), a = t ? Math.atan2(t.y - b.y, t.x - b.x) : -PI / 2;
+        g.bullets.push(mkBullet(b.x, b.y, a, { vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, dmg: g.ef.dmg * 1.5, b: 1, life: 3 }));
+        particles(b.x, b.y, 8, '#e0e6ff', 140, 0.3, 2.2); sfx('block'); floatText(ship.x, ship.y - 34, 'Gespiegelt', '#e0e6ff');
+      } else { particles(b.x, b.y, 8, '#ff9a9a', 120, 0.35, 2.2); damage(b.dmg); }
+    }
   }
 
   // debris
@@ -1558,6 +1651,13 @@ function render(dt) {
     if (b.frag) {
       c.fillStyle = col; c.beginPath(); c.arc(b.x, b.y, 2.6, 0, TAU); c.fill(); continue;
     }
+    if (b.mine) {
+      const bl = Math.sin(g.t * 8 + b.x) > 0;
+      c.fillStyle = 'rgba(255,95,216,.18)'; c.beginPath(); c.arc(b.x, b.y, 11, 0, TAU); c.fill();
+      c.strokeStyle = '#ff5fd8'; c.lineWidth = 2; c.beginPath(); c.arc(b.x, b.y, 6, 0, TAU); c.stroke();
+      for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + g.t; c.beginPath(); c.moveTo(b.x + Math.cos(a) * 6, b.y + Math.sin(a) * 6); c.lineTo(b.x + Math.cos(a) * 9, b.y + Math.sin(a) * 9); c.stroke(); }
+      c.fillStyle = bl ? '#ffffff' : '#ff5fd8'; c.beginPath(); c.arc(b.x, b.y, 2.4, 0, TAU); c.fill(); continue;
+    }
     if (k === 'streu') { c.fillStyle = col + '77'; c.beginPath(); c.arc(b.x, b.y, 4.5, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(b.x, b.y, 2, 0, TAU); c.fill(); continue; }
     if (k === 'splitter' || k === 'moerser') {
       const r = k === 'moerser' ? 6 : 5, cc = k === 'moerser' ? '#ffb347' : '#c45bff';
@@ -1673,6 +1773,7 @@ function hud() {
   }
   setIf('hull', Math.max(0, g.hull / g.st.hull * 100).toFixed(1), v => hullI.style.width = v + '%');
   setIf('sh', Math.max(0, g.shield / g.shMax * 100).toFixed(1), v => shI.style.width = v + '%');
+  setIf('gen', g.genMax ? Math.max(0, g.gen / g.genMax * 100).toFixed(1) : -1, v => { $('genB').hidden = v < 0; if (v >= 0) $('genB').firstElementChild.style.width = v + '%'; });
   setIf('wave', g.tut ? -1 : g.wave, v => { if (v < 0) { $('hWave').textContent = 'Einführung'; $('hRec').textContent = ''; return; } $('hWave').textContent = 'Welle ' + Math.max(1, v); $('hRec').textContent = g.best0 ? (v > g.best0 ? 'Neuer Rekord' : 'Rekord ' + g.best0) : ''; });
   const left = g.queue.reduce((a, it) => a + (it.type === 'squad' ? 5 : 1), 0) + g.en.length;
   setIf('prog', g.between > 0 ? 100 : Math.round(clamp(1 - left / g.waveTotal, 0, 1) * 100), v => $('wvI').style.width = v + '%');
@@ -1839,8 +1940,8 @@ function gunRow(gn) {
   <p class="val"><em>${gn.pro}</em>${gn.con ? ' · <span class="con">' + gn.con + '</span>' : ''}</p></div><div class="btns">${btn}</div></div>`;
 }
 function gunList() {
-  const shown = GUNS.filter(gn => save.guns.includes(gn.id) || (save.best | 0) >= gn.req);
-  const next = GUNS.find(gn => !shown.includes(gn));
+  const main = GUNS.filter(gn => !gn.support), shown = main.filter(gn => save.guns.includes(gn.id) || (save.best | 0) >= gn.req);
+  const next = main.find(gn => !shown.includes(gn));
   return '<h2>Geschütz</h2>' + shown.concat(next ? [next] : []).map(gunRow).join('') + '<h2>Verbesserungen</h2>';
 }
 function intelTab() {
@@ -1856,7 +1957,47 @@ function intelTab() {
   if (next) h += `<div class="row lockrow"><div class="ri"><div class="rh"><b>Unbekannt</b></div><p>Gesichtet in Sektor ${INTEL[next].s}: ${SECTORS[INTEL[next].s - 1].n}.</p></div></div>`;
   return h;
 }
-const gunNew = () => GUNS.some(gn => !save.guns.includes(gn.id) && (save.best | 0) >= gn.req && !save.seen['gun_' + gn.id]);
+const eqNew = () => save.pilots.length > (save.seen.eqPilots | 1) || save.parts.length > (save.seen.eqParts | 0);
+function eqRow(name, info, pro, con, btn, extra) {
+  return `<div class="row"><div class="ri"><div class="rh"><b>${name}</b></div><p>${info}</p><p class="val"><em>${pro}</em>${con ? ' · <span class="con">' + con + '</span>' : ''}</p>${extra || ''}</div><div class="btns">${btn}</div></div>`;
+}
+function eqTab() {
+  let h = '<p class="tip" style="margin-top:6px">Kombiniere Pilot, Panzerung, Schiffsteile und Geschütze zu deinem eigenen Stil. Jedes Teil hat Vor- und Nachteile.</p>';
+  if (save.pilots.length > 1) {
+    h += '<h2>Pilot</h2>' + PILOTS.filter(x => save.pilots.includes(x.id)).map(x => eqRow(x.name, x.info, x.pro, x.con,
+      save.pilot === x.id ? '<span class="eq">Im Cockpit</span>' : `<button class="buy alt" data-pil="${x.id}">Wählen</button>`)).join('');
+    const nx = PILOTS.find(x => !save.pilots.includes(x.id));
+    if (nx) h += `<div class="row lockrow"><div class="ri"><div class="rh"><b>Unbekannter Pilot</b></div><p>Meldet sich, sobald du einem neuen Gegnertyp begegnest.</p></div></div>`;
+  }
+  h += '<h2>Defensivplatz</h2>' + DEF.map(d => {
+    const own = save.defs.includes(d.id), eq = save.def === d.id;
+    const btn = eq ? `<button class="buy alt" data-def="">Ablegen</button>` : own ? `<button class="buy alt" data-def="${d.id}">Einbauen</button>` : `<button class="buy" data-def="${d.id}" ${save.credits < d.cost ? 'disabled' : ''}>${gem + fmtN(d.cost)}</button>`;
+    return eqRow(d.name + (eq ? ' <span class="eq">Eingebaut</span>' : ''), d.info, d.pro, d.con, btn);
+  }).join('');
+  const ps = partSlots();
+  h += `<h2>Schiffsteile <small class="hsub">${save.partsOn.slice(0, ps).length}/${ps} Plätze</small></h2>`;
+  if (!ps) h += '<p class="tip">Der erste Teileplatz wird mit Rang 4 frei, der zweite mit Rang 8.</p>';
+  h += save.parts.map(id => {
+    const pt = partOf(id), on = save.partsOn.slice(0, ps).includes(id);
+    const btn = on ? `<button class="buy alt" data-part="${id}">Ausbauen</button>` : `<button class="buy alt" data-part="${id}" ${ps ? '' : 'disabled'}>Einbauen</button>`;
+    return eqRow(pt.name + (on ? ' <span class="eq">Eingebaut</span>' : ''), 'Festes Modul in jedem Flug.', MODS[pt.mod].n + ': ' + MODS[pt.mod].d, pt.con, btn);
+  }).join('');
+  h += `<p class="tip">${save.parts.length}/${PARTS.length} Baupläne gefunden. Bosse lassen sie fallen – Sektorbosse beim ersten Sieg garantiert.</p>`;
+  if (save.best >= 30) {
+    h += '<h2>Zweites Geschütz</h2>';
+    if (save.best < 35) h += '<p class="tip">Der zweite Geschützplatz wird ab Rekord Welle 35 frei.</p>';
+    else {
+      h += '<p class="tip">Feuert mit halber Rate und 70 % Schaden mit – in dieselbe Richtung.</p>';
+      h += GUNS.filter(gn => gn.id !== save.gun && (save.guns.includes(gn.id) || gn.support)).map(gn => {
+        const own = save.guns.includes(gn.id), eq = save.gun2 === gn.id;
+        const btn = eq ? `<button class="buy alt" data-g2="">Ablegen</button>` : own ? `<button class="buy alt" data-g2="${gn.id}">Einbauen</button>` : `<button class="buy" data-g2="${gn.id}" ${save.credits < gn.cost ? 'disabled' : ''}>${gem + fmtN(gn.cost)}</button>`;
+        return eqRow(gn.name + (eq ? ' <span class="eq">Eingebaut</span>' : ''), gn.info, gn.pro, gn.con, btn);
+      }).join('');
+    }
+  }
+  return h;
+}
+const gunNew = () => GUNS.some(gn => !gn.support && !save.guns.includes(gn.id) && (save.best | 0) >= gn.req && !save.seen['gun_' + gn.id]);
 function spRow(s) {
   const l = save.sp[s.id] | 0, eq = save.equip === s.id, c = spCost(s, l), max = l >= SP_MAX;
   const cur = s.desc(Math.max(1, l));
@@ -1882,13 +2023,15 @@ function renderHangar() {
     <b>${got || i === 0 ? sd.n : 'Unbekannt'}</b><span>Welle ${from}–${to}</span><div class="sbar"><i style="width:${pr * 100}%"></i></div>${cur ? '<em>Dein Rekord</em>' : ''}</div>`;
   }).join('');
   const TAB_REQ = { spezial: 1, aussehen: 2, datei: 2 };
-  if ((save.runs | 0) < (TAB_REQ[tab] || 0)) tab = 'missionen';
+  const tabOk = t => (save.runs | 0) >= (TAB_REQ[t] || 0) && (t !== 'ausruestung' || (save.best | 0) >= 10);
+  if (!tabOk(tab)) tab = 'missionen';
+  if (tab === 'ausruestung' && !save.seen.tab_ausruestung) { save.seen.tab_ausruestung = 1; persist(); }
   if (TAB_REQ[tab] && !save.seen['tab_' + tab]) { save.seen['tab_' + tab] = 1; persist(); }
   for (const b of $('tabs').children) {
     const t = b.dataset.t, req = TAB_REQ[t] || 0;
-    b.hidden = (save.runs | 0) < req;
+    b.hidden = !tabOk(t);
     b.setAttribute('aria-selected', t === tab);
-    if (req) b.classList.toggle('dot', !save.seen['tab_' + t]);
+    if (req || t === 'ausruestung') b.classList.toggle('dot', !save.seen['tab_' + t] || (t === 'ausruestung' && eqNew() && tab !== t));
   }
   const L = $('list');
   const claimable = save.mis.some(m => m.done) || ACH.some(a => !save.ach[a.id] && achVal(a) >= a.n);
@@ -1908,10 +2051,11 @@ function renderHangar() {
     for (const k in INTEL) save.intelSeen[k] = intelLv(k);
     persist();
   }
+  else if (tab === 'ausruestung') { L.innerHTML = eqTab(); save.seen.eqPilots = save.pilots.length; save.seen.eqParts = save.parts.length; persist(); }
   else if (tab === 'schiff') L.innerHTML = UPS.filter(u => u.tab === tab).map(upRow).join('');
   else if (tab === 'waffen') {
     L.innerHTML = (save.best >= 5 ? gunList() : '') + UPS.filter(u => u.tab === tab).map(upRow).join('');
-    let ch = false; for (const gn of GUNS) if ((save.best | 0) >= gn.req && !save.seen['gun_' + gn.id]) { save.seen['gun_' + gn.id] = 1; ch = true; }
+    let ch = false; for (const gn of GUNS) if (!gn.support && (save.best | 0) >= gn.req && !save.seen['gun_' + gn.id]) { save.seen['gun_' + gn.id] = 1; ch = true; }
     if (ch) persist();
   }
   else if (tab === 'spezial') L.innerHTML = '<p class="tip" style="margin-top:6px">Eine Spezialwaffe ist ausgerüstet. Sie lädt sich durch Abschüsse auf – dann den runden Knopf antippen.</p>' + UPS.filter(u => u.tab === 'spezial').map(upRow).join('') + SPECIALS.map(spRow).join('');
@@ -1962,9 +2106,28 @@ $('list').addEventListener('click', e => {
     const s = SPECIALS.find(x => x.id === d.sp), l = save.sp[s.id] | 0, c = spCost(s, l);
     if (l < SP_MAX && save.credits >= c) { save.credits -= c; save.sp[s.id] = l + 1; if (!l) save.equip = s.id; sfx('buy'); }
   } else if (d.eq) { save.equip = d.eq; sfx('buy'); }
+  else if (d.pil !== undefined) { if (save.pilots.includes(d.pil)) { save.pilot = d.pil; sfx('buy'); } }
+  else if (d.def !== undefined) {
+    const it = defOf(d.def);
+    if (!it) save.def = '';
+    else if (save.defs.includes(it.id)) save.def = it.id;
+    else if (save.credits >= it.cost) { save.credits -= it.cost; save.defs.push(it.id); save.def = it.id; buzz('record'); }
+    sfx('buy');
+  } else if (d.part) {
+    const ps = partSlots(), on = save.partsOn.slice(0, ps);
+    if (on.includes(d.part)) save.partsOn = on.filter(x => x !== d.part);
+    else if (ps) { on.push(d.part); save.partsOn = on.slice(-ps); }
+    sfx('buy');
+  } else if (d.g2 !== undefined) {
+    const gn = d.g2 ? gunOf(d.g2) : null;
+    if (!gn) save.gun2 = '';
+    else if (save.guns.includes(gn.id)) save.gun2 = gn.id;
+    else if (save.best >= gn.req && save.credits >= gn.cost) { save.credits -= gn.cost; save.guns.push(gn.id); save.gun2 = gn.id; buzz('record'); }
+    sfx('buy');
+  }
   else if (d.gun) {
     const gn = gunOf(d.gun);
-    if (save.guns.includes(gn.id)) { save.gun = gn.id; sfx('buy'); }
+    if (save.guns.includes(gn.id)) { save.gun = gn.id; if (save.gun2 === gn.id) save.gun2 = ''; sfx('buy'); }
     else if (save.best >= gn.req && save.credits >= gn.cost) { save.credits -= gn.cost; save.guns.push(gn.id); save.gun = gn.id; sfx('buy'); buzz('record'); const r = b.getBoundingClientRect(); confetti(r.x + r.width / 2, r.y, 40); }
   }
   else if (d.shape) {
@@ -2265,7 +2428,7 @@ function boot(data) {
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 addEventListener('resize', () => { resize(); });
-if (location.search.includes('debug')) window.__dbg = { G: () => G, ray: a => rayPath(a, 2, 1500), seg: segDist, spawnE: (t, x, y, el) => { const e = mkEnemy(t, x, y); if (el) { e.elite = el; if (el === 'gummi') e.gummi = true; if (el === 'panzer') e.plates = true; } G.en.push(e); return e.type; }, ev: t => startEvent(t), addMod: k => addMod(k), kill: (e, s) => kill(e, s), setWave: n => { G.wave = n - 1; G.queue = []; G.en = []; G.between = 0.01; } };
+if (location.search.includes('debug')) window.__dbg = { G: () => G, dmg: n => damage(n), ray: a => rayPath(a, 2, 1500), seg: segDist, spawnE: (t, x, y, el) => { const e = mkEnemy(t, x, y); if (el) { e.elite = el; if (el === 'gummi') e.gummi = true; if (el === 'panzer') e.plates = true; } G.en.push(e); return e.type; }, ev: t => startEvent(t), addMod: k => addMod(k), kill: (e, s) => kill(e, s), setWave: n => { G.wave = n - 1; G.queue = []; G.en = []; G.between = 0.01; } };
 window.claude?.hot?.snapshot?.(() => ({ save }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 }

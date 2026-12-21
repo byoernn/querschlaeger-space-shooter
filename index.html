@@ -32,6 +32,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .bar{height:9px;border-radius:5px;background:#ffffff18;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;border-radius:inherit}
 #hullB i{background:linear-gradient(90deg,#ff3d7f,#ff8a5c)}
+#genB{height:5px}
+#genB i{background:linear-gradient(90deg,#7a3cff,#c45bff)}
 #shB i{background:linear-gradient(90deg,#1a6bff,#3ef0ff)}
 .hmid{flex:1;text-align:center;font-weight:700;font-size:16px;line-height:1.2}
 #hRec{display:block;font-size:12px;font-weight:500;color:var(--mut)}
@@ -126,6 +128,7 @@ h2{font-size:18px;margin:18px 0 0}
 #combo.pop b{display:inline-block;animation:cpop .25s ease}
 @keyframes cpop{0%{transform:scale(1.5)}100%{transform:scale(1)}}
 .lockrow{opacity:.55}
+h2 .hsub{font-size:13px;color:var(--mut);font-weight:600;margin-left:6px}
 .row.intel canvas{width:60px;height:60px;flex:none;align-self:flex-start;background:#ffffff08;border-radius:12px}
 .val .con{color:#ff9aa8;font-style:normal}
 #chips{position:fixed;left:14px;top:calc(var(--st) + 40px);z-index:2;display:grid;gap:4px;pointer-events:none}
@@ -213,6 +216,7 @@ input[type=range]{width:150px;height:44px;accent-color:var(--acc)}
   <div class="bars" aria-label="Hülle und Schild">
     <div class="bar" id="hullB"><i></i></div>
     <div class="bar" id="shB"><i></i></div>
+    <div class="bar" id="genB" hidden><i></i></div>
   </div>
   <div class="hmid"><span id="hWave">Welle 1</span> <span id="hRec"></span><div class="bar wv"><i id="wvI"></i></div><small><span class="gem"></span><span id="hCr">0</span></small></div>
   <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 18 18" fill="currentColor"><rect x="3" y="2" width="4" height="14" rx="1"/><rect x="11" y="2" width="4" height="14" rx="1"/></svg></button>
@@ -246,6 +250,7 @@ input[type=range]{width:150px;height:44px;accent-color:var(--acc)}
       <button role="tab" data-t="waffen" aria-selected="false">Waffen</button>
       <button role="tab" data-t="spezial" aria-selected="false">Spezial</button>
       <button role="tab" data-t="aussehen" aria-selected="false">Aussehen</button>
+      <button role="tab" data-t="ausruestung" aria-selected="false">Ausrüstung</button>
       <button role="tab" data-t="datei" aria-selected="false">Aufklärung</button>
       <button role="tab" data-t="optionen" aria-selected="false">Optionen</button>
     </nav>
