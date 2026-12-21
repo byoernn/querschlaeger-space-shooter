@@ -11,13 +11,13 @@ const fmtN = n => Math.floor(n).toLocaleString('de-DE');
 // ================= Data =================
 const roman = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n] || n;
 const UPS = [
-  { id: 'hull', tab: 'schiff', name: 'Hülle', info: 'Strukturpunkte des Rumpfs.', max: 15, base: 40, g: 1.42, val: l => 100 + 25 * l, fmt: v => v + ' HP' },
-  { id: 'shield', tab: 'schiff', name: 'Schild', info: 'Energieschild, fängt Treffer vor der Hülle ab.', max: 15, base: 50, g: 1.42, val: l => 40 + 20 * l, fmt: v => v + ' SP' },
+  { id: 'hull', tab: 'schiff', name: 'Hülle', info: 'Strukturpunkte des Rumpfs.', max: 99, base: 40, g: 1.3, val: l => 100 + 20 * l, fmt: v => v + ' HP' },
+  { id: 'shield', tab: 'schiff', name: 'Schild', info: 'Energieschild, fängt Treffer vor der Hülle ab.', max: 99, base: 50, g: 1.3, val: l => 40 + 15 * l, fmt: v => v + ' SP' },
   { id: 'regen', tab: 'schiff', name: 'Schild-Regeneration', info: 'Lädt den Schild nach kurzer Trefferpause auf.', max: 10, base: 60, g: 1.5, val: l => 5 + 2.5 * l, fmt: v => v.toFixed(1) + ' SP/s' },
   { id: 'engine', tab: 'schiff', name: 'Triebwerk', info: 'Schnellflug durch alle Wellen unter deinem Rekord – du bist schneller zurück an der Front.', max: 10, base: 70, g: 1.5, val: l => 1.4 + 0.2 * l, fmt: v => '×' + v.toFixed(1) + ' Tempo' },
-  { id: 'dmg', tab: 'waffen', name: 'Schaden', info: 'Schaden pro Geschoss.', max: 20, base: 40, g: 1.35, val: l => 10 * (1 + 0.25 * l), fmt: v => v.toFixed(1) },
-  { id: 'rate', tab: 'waffen', name: 'Feuerrate', info: 'Schüsse pro Sekunde.', max: 12, base: 50, g: 1.45, val: l => 5 * (1 + 0.13 * l), fmt: v => v.toFixed(1) + '/s' },
-  { id: 'multi', tab: 'waffen', name: 'Mehrfachschuss', info: 'Geschosse pro Salve, im Fächer.', max: 4, base: 200, g: 2.6, val: l => 1 + l, fmt: v => v + '×' },
+  { id: 'dmg', tab: 'waffen', name: 'Schaden', info: 'Schaden pro Geschoss.', max: 99, base: 40, g: 1.28, val: l => 10 * (1 + 0.2 * l), fmt: v => v.toFixed(1) },
+  { id: 'rate', tab: 'waffen', name: 'Feuerrate', info: 'Schüsse pro Sekunde.', max: 20, base: 60, g: 1.38, val: l => 5 * (1 + 0.1 * l), fmt: v => v.toFixed(1) + '/s' },
+  { id: 'multi', tab: 'waffen', name: 'Mehrfachschuss', info: 'Geschosse pro Salve, im Fächer.', max: 4, base: 400, g: 3.2, val: l => 1 + l, fmt: v => v + '×' },
   { id: 'bounce', tab: 'waffen', name: 'Abpraller', info: 'Wie oft ein Geschoss von den Wänden abprallt.', max: 5, base: 120, g: 2.1, val: l => 1 + l, fmt: v => v + '×' },
   { id: 'pierce', tab: 'waffen', name: 'Durchschlag', info: 'Wie viele Gegner ein Geschoss durchdringt.', max: 3, base: 300, g: 2.6, val: l => l, fmt: v => v + '' },
   { id: 'charge', tab: 'spezial', name: 'Spezial-Aufladung', info: 'Wie schnell sich die Spezialwaffe auflädt.', max: 10, base: 80, g: 1.5, val: l => 1 + 0.2 * l, fmt: v => '×' + v.toFixed(1) },
@@ -66,7 +66,7 @@ const ET = {
   jaeger:   { r: 11, hp: 12,  spd: 140, val: 3,  col: '#ff5d73' },
   drohne:   { r: 15, hp: 26,  spd: 62,  val: 4,  col: '#ffb347', shoot: 3.2 },
   panzer:   { r: 24, hp: 120, spd: 30,  val: 12, col: '#b48cff', shoot: 4 },
-  waechter: { r: 17, hp: 45,  spd: 48,  val: 9,  col: '#4fd1ff', arc: 0.9 },
+  waechter: { r: 17, hp: 45,  spd: 48,  val: 9,  col: '#4fd1ff', arc: 0.75 },
   lauerer:  { r: 14, hp: 34,  spd: 18,  val: 10, col: '#7dff9b', shoot: 2.4 },
 };
 
@@ -119,8 +119,9 @@ const BOOST_T = 10;
 
 // ================= Save =================
 const SAVE_KEY = 'querschlaeger.v1';
+const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 const defSave = () => ({ credits: 0, best: 0, runs: 0, up: {}, sp: { nova: 1 }, equip: 'nova', shape: 'pfeil', color: 'eis',
-  owned: { shape: ['pfeil'], color: ['eis'] }, stats: {}, mis: [], misDone: 0, xp: 0, rank: 1, ach: {}, daily: { last: '', streak: 0 }, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true } });
+  owned: { shape: ['pfeil'], color: ['eis'] }, stats: {}, mis: [], misDone: 0, xp: 0, rank: 1, ach: {}, daily: { last: '', streak: 0 }, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true, mus: 0.6, sfx: 0.8, shake: !RM } });
 let save = defSave();
 function loadSave(fallback) {
   let d = null;
@@ -136,23 +137,107 @@ const upCost = (u, l) => Math.round(u.base * Math.pow(u.g, l));
 const spCost = (s, l) => l === 0 ? s.unlock : Math.round(s.base * Math.pow(s.g, l - 1));
 
 // ================= Audio =================
-let AC = null, master = null, noiseBuf = null;
+let AC = null, master = null, sfxBus = null, musBus = null, noiseBuf = null;
 function initAudio() {
-  if (AC) { if (AC.state === 'suspended') AC.resume().catch(() => {}); return; }
-  try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.35; master.connect(AC.destination); } catch (e) { AC = null; }
+  if (AC) { if (AC.state === 'suspended') AC.resume().catch(() => {}); musicStart(); return; }
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain(); master.connect(AC.destination);
+    sfxBus = AC.createGain(); sfxBus.connect(master);
+    musBus = AC.createGain(); musBus.connect(master);
+    applyVol(); musicStart();
+  } catch (e) { AC = null; }
+}
+function applyVol() {
+  if (!AC) return;
+  const o = save.opt;
+  master.gain.value = o.sound ? 0.4 : 0;
+  sfxBus.gain.value = o.sfx;
+  musBus.gain.value = o.mus * 0.55;
+}
+// Signature coin: two bright notes, rising in pitch when coins come in quick succession
+let coinN = 0, coinLast = 0;
+function coin() {
+  if (!AC || !save.opt.sound || AC.state !== 'running') return;
+  const now = performance.now(); if (now - coinLast < 45) return;
+  coinN = now - coinLast < 380 ? Math.min(coinN + 1, 12) : 0; coinLast = now;
+  const k = Math.pow(2, coinN / 12), t = AC.currentTime;
+  note(sfxBus, 988 * k, t, 0.075, 'square', 0.055, 0);
+  note(sfxBus, 1319 * k, t + 0.075, 0.32, 'square', 0.055, 0);
+  note(sfxBus, 2638 * k, t + 0.075, 0.25, 'sine', 0.03, 0);
+}
+function note(bus, f, t, dur, type, vol, att, cut) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + (att || 0.004)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  if (cut) { const fl = AC.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = cut; o.connect(fl); fl.connect(g); } else o.connect(g);
+  g.connect(bus); o.start(t); o.stop(t + dur + 0.05);
+}
+// ---- Procedural music: one theme per sector, calm in the hangar, drums in flight, more drive at bosses
+const SCALE = { minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], phryg: [0, 1, 3, 5, 7, 8, 10], lydian: [0, 2, 4, 6, 7, 9, 11], harm: [0, 2, 3, 5, 7, 8, 11] };
+const MUSIC = [
+  { root: 45, sc: 'minor', bpm: 108, prog: [0, 5, 3, 4], arp: [0, 2, 4, 2, 7, 4, 2, 4], lead: 'square' },
+  { root: 43, sc: 'dorian', bpm: 114, prog: [0, 3, 6, 4], arp: [0, 4, 2, 7, 4, 9, 7, 4], lead: 'sawtooth' },
+  { root: 50, sc: 'lydian', bpm: 100, prog: [0, 1, 4, 3], arp: [0, 4, 7, 9, 7, 4, 2, 4], lead: 'triangle' },
+  { root: 41, sc: 'phryg', bpm: 124, prog: [0, 1, 0, 6], arp: [0, 1, 4, 7, 4, 1, 0, 7], lead: 'sawtooth' },
+  { root: 47, sc: 'harm', bpm: 118, prog: [0, 5, 6, 4], arp: [0, 2, 4, 6, 4, 2, 7, 4], lead: 'square' },
+  { root: 40, sc: 'minor', bpm: 92, prog: [0, 6, 5, 4], arp: [0, 7, 2, 9, 7, 4, 11, 7], lead: 'sine' },
+];
+const midiF = m => 440 * Math.pow(2, (m - 69) / 12);
+function deg(root, sc, d) { const L = sc.length, o = Math.floor(d / L); return root + 12 * o + sc[((d % L) + L) % L]; }
+const MU = { t: 0, step: 0, timer: null };
+function musicStart() {
+  if (!AC || MU.timer) return;
+  MU.t = AC.currentTime + 0.1; MU.step = 0;
+  MU.timer = setInterval(musTick, 30);
+}
+function musTick() {
+  if (!AC || AC.state !== 'running' || !save.opt.sound || save.opt.mus <= 0) { if (AC) MU.t = AC.currentTime + 0.05; return; }
+  if (MU.t < AC.currentTime - 0.3) MU.t = AC.currentTime + 0.05;
+  const playing = (state === 'play' || state === 'cards') && G && !G.dead;
+  const si = playing || state === 'pause' ? (G ? G.sec : 0) : secOf(save.best);
+  const m = MUSIC[si % MUSIC.length], lvl = state === 'play' && G && !G.dead ? (G.boss ? 2 : 1) : 0;
+  const sd = 60 / m.bpm / 4 / (lvl && G.fast ? 1.15 : 1);
+  while (MU.t < AC.currentTime + 0.15) { playStep(m, MU.step, lvl, MU.t, sd); MU.t += sd; MU.step++; }
+}
+function playStep(m, step, lvl, t, sd) {
+  const sc = SCALE[m.sc], s = step % 16, ch = m.prog[Math.floor(step / 16) % m.prog.length];
+  if (s === 0) for (const d of [0, 2, 4]) note(musBus, midiF(deg(m.root + 12, sc, ch + d)), t, sd * 16, 'triangle', 0.022, sd * 4, 1200);
+  const bassHits = lvl ? [0, 3, 6, 8, 11, 14] : [0, 8];
+  if (bassHits.includes(s)) note(musBus, midiF(deg(m.root, sc, ch)), t, sd * 2.2, 'square', lvl ? 0.07 : 0.045, 0.005, 500);
+  const arpEvery = lvl === 2 ? 1 : 2;
+  if (s % arpEvery === 0 && (lvl || s % 4 === 0)) note(musBus, midiF(deg(m.root + 24, sc, ch + m.arp[(s / arpEvery | 0) % 8])), t, sd * 1.6, m.lead, lvl ? 0.03 : 0.02, 0.004, lvl ? 2600 : 1400);
+  if (!lvl) return;
+  if (s % (lvl === 2 ? 4 : 8) === 0) drum(t, 'kick');
+  if (s % 4 === 2) drum(t, 'hat');
+  if (lvl === 2 && (s === 4 || s === 12)) drum(t, 'snare');
+}
+function drum(t, k) {
+  if (k === 'kick') {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.14);
+    g.gain.setValueAtTime(0.28, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    o.connect(g); g.connect(musBus); o.start(t); o.stop(t + 0.2); return;
+  }
+  if (!noiseBuf) noise(0.001, 0.0001, 100);
+  const sN = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  sN.buffer = noiseBuf; f.type = k === 'hat' ? 'highpass' : 'bandpass'; f.frequency.value = k === 'hat' ? 7000 : 1800;
+  const v = k === 'hat' ? 0.05 : 0.14, d = k === 'hat' ? 0.05 : 0.16;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  sN.connect(f); f.connect(g); g.connect(musBus); sN.start(t, Math.random() * 0.5); sN.stop(t + d);
 }
 function tone(f1, f2, dur, type, vol) {
   const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+  o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + dur + 0.02);
 }
 function noise(dur, vol, freq) {
   if (!noiseBuf) { noiseBuf = AC.createBuffer(1, AC.sampleRate * 1.2, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
   s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(60, t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur);
+  s.connect(f); f.connect(g); g.connect(sfxBus); s.start(t); s.stop(t + dur);
 }
 const lastS = {}, GAP = { shoot: 75, hit: 45, boing: 60, block: 60, boom: 45 };
 function sfx(n) {
@@ -190,6 +275,7 @@ function resize() {
   OX = (VW - fw) / 2; S = fw / 400; W = 400; H = VH / S;
   SB = parseFloat(getComputedStyle($('probe')).paddingBottom) || 0; ST = parseFloat(getComputedStyle($('probe')).paddingTop) || 0;
   ship.x = W / 2; ship.y = H - Math.max(150, H * 0.24) - SB / S;
+  const sb = document.getElementById('spBtn'); if (sb) sb.style.top = Math.round(ship.y * S - 36) + 'px';
   makeStars(); makeNebula(); amb = []; if (typeof fxSize === 'function') fxSize();
 }
 function makeStars() {
@@ -280,7 +366,7 @@ function newRun() {
     kills: 0, credits: 0, sp: 0, spId: save.equip, spLv: Math.max(1, save.sp[save.equip] | 0), spActive: 0, spDur: 1, spReadyNotified: false,
     aim: -PI / 2, firing: false, aimed: false, fireT: 0,
     bullets: [], eb: [], en: [], deb: [], parts: [], fx: [], rings: [], missiles: [], sats: [], nova: null,
-    t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, sec: 0, mods: {}, boost: {}, caps: [], rerolls: 1 + (save.rank >= 5 ? 1 : 0), rs: {}, misNote: {}, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, dead: false, deadT: 0, wallFlash: [] };
+    t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, sec: 0, mods: {}, boost: {}, caps: [], tut: save.tut ? 0 : 1, tutT: 0, rerolls: 1 + (save.rank >= 5 ? 1 : 0), rs: {}, misNote: {}, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, dead: false, deadT: 0, wallFlash: [] };
 }
 
 // ================= Spawning =================
@@ -288,7 +374,7 @@ function hpMult() { const k = G.wave - 1; return 1 + 0.09 * k + 0.004 * k * k; }
 function mkEnemy(type, x, y) {
   const d = ET[type], n = G.wave, hm = hpMult();
   const shoot = (type === 'drohne' && n < 2) ? 0 : (d.shoot || 0);
-  const e = { type, x, y, r: d.r, hp: d.hp * hm, mhp: d.hp * hm, spd: d.spd * (0.8 + Math.min(0.6, 0.02 * n)), val: Math.round(d.val * (1 + 0.08 * (n - 1))),
+  const e = { type, x, y, r: d.r, hp: d.hp * hm, mhp: d.hp * hm, spd: d.spd * (0.8 + Math.min(0.6, 0.02 * n)), val: Math.round(d.val * (1 + 0.04 * (n - 1))),
     col: d.col, t: rnd(0, 9), ph: rnd(0, TAU), arc: d.arc || 0, shoot, fire: shoot ? rnd(1.2, shoot + 0.8) : 0,
     amp: 0.15 + 0.85 * clamp((n - 1) / 10, 0, 1), age: 0, orbs: type === 'panzer' || (type === 'drohne' && n >= 13 && Math.random() < 0.3),
     bub: 0, bubM: 0, bubT: 0, flash: 0, zig: type === 'jaeger' && n >= 4 };
@@ -334,6 +420,7 @@ function startWave() {
     banner('Sektor ' + (ns + 1) + ' · ' + secName(ns), fastTxt && !first ? fastTxt : sub, first ? 3.8 : G.fast ? 1.8 : 3);
   }
   else if (n === G.best0 + 1 && G.best0 > 0) { banner('Neuer Rekord!', 'Welle ' + n + ' – so weit warst du noch nie.', 3); buzz('record'); }
+  else if (n === 1 && save.runs > 0) banner('Welle 1', 'Viel Glück, Pilot!', 1.8);
   else if (n === 1) banner('Welle 1', save.opt.aim === 'sling' ? 'Daumen unter das Schiff halten: Es feuert in die Gegenrichtung. Nutze die Wände für Querschläger!' : 'Finger aufs Feld halten: Das Schiff feuert dorthin. Nutze die Wände für Querschläger!', 5);
   else if (n % 5 === 0) banner('Welle ' + n + (n === 5 ? ' · Mini-Boss' : ' · Boss'), fastTxt || 'Sein Frontschild dreht sich – triff ihn über die Wände.');
   else banner('Welle ' + n, fastTxt || (!G.fast && NEW[n]) || '', G.fast ? 1.6 : NEW[n] ? 3.5 : 2.6);
@@ -362,7 +449,7 @@ function spawn(type) {
 }
 function spawnBoss() {
   const no = G.wave / 5, hm = hpMult() * (no === 1 ? 0.55 : 1);
-  const e = { type: 'boss', boss: true, no, x: W / 2, y: -80, r: no === 1 ? 38 : 46, hp: 700 * hm, mhp: 700 * hm, spd: 50, val: 120 * no, col: secDef(G.sec).boss,
+  const e = { type: 'boss', boss: true, no, x: W / 2, y: -80, r: no === 1 ? 38 : 46, hp: 700 * hm, mhp: 700 * hm, spd: 50, val: 60 * no, col: secDef(G.sec).boss,
     t: 0, ph: 0, arc: 0.85, shoot: 0, fire: 0, atk: 2.5, phase: 0, bub: 0, bubM: 0, bubT: 0, flash: 0 };
   G.en.push(e); G.boss = e;
   $('bossName').textContent = no === 1 ? 'Kanonenboot' : secDef(G.sec).bn + (G.wave % 10 === 0 ? ' · Sektorboss' : ''); $('bossbar').hidden = false;
@@ -433,7 +520,7 @@ function kill(e, src) {
   let bonus = 0;
   if (src && src.bn > 0) {
     bonus = Math.ceil(e.val * 0.5 * Math.min(src.bn, 4));
-    floatText(e.x, e.y - e.r - 8, 'Querschläger +' + bonus, '#ffd23f'); buzz('tick');
+    floatText(e.x, e.y - e.r - 8, 'Querschläger +' + bonus, '#ffd23f'); buzz('tick'); coin();
   }
   G.credits += e.val + bonus; G.kills++;
   track('kills'); if (bonus) track('bank'); if (e.boss) track('bosses'); if (e.type === 'waechter') track('waechter');
@@ -468,6 +555,47 @@ function breakRock(d) {
   d.dead = true; particles(d.x, d.y, 18, '#b98d64', 140, 0.7, 3); G.credits += 1;
 }
 
+// ================= Tutorial =================
+const TUT = [
+  null,
+  () => save.opt.aim === 'sling' ? 'Halte den Daumen unter dein Schiff – es feuert in die Gegenrichtung.' : 'Halte den Finger aufs Spielfeld – dein Schiff feuert dorthin.',
+  () => 'Ziehe zur Seite. Die Linie zeigt die Flugbahn – mit Abprallern an der Wand.',
+  () => 'Der Schild des Wächters zeigt zu dir. Triff ihn über die Wand!',
+  () => 'Bonus-Kapsel! Schieß sie an, um sie einzusammeln.',
+  () => 'Spezialwaffe geladen: Tippe kurz auf dein Schiff oder den runden Knopf.',
+  () => 'Bereit? Los geht’s – Welle 1!',
+];
+function tutShow() {
+  const g = G; $('tut').hidden = !g.tut;
+  if (!g.tut) return;
+  $('tutT').textContent = TUT[g.tut]();
+  $('tutDots').innerHTML = [1, 2, 3, 4, 5].map(i => `<i class="${i < g.tut ? 'ok' : i === g.tut ? 'now' : ''}"></i>`).join('');
+}
+function tutNext() {
+  const g = G; g.tut++; g.tutT = 0; sfx('charged'); buzz('tick');
+  if (g.tut === 3) { const e = mkEnemy('waechter', W / 2, Math.max(120, ship.y - 270)); e.spd = 0; e.shoot = 0; e.amp = 0; e.hp = e.mhp = 30; e.bub = e.bubM = 0; e.train = true; g.en.push(e); g.tutE = e; }
+  if (g.tut === 4) { g.caps.push({ x: W / 2, y: 110, cls: 'boost', r: 12, vy: 24, t: 0, ph: 0 }); g.tutCaps = g.rs.caps | 0; }
+  if (g.tut === 5) { g.sp = 100; }
+  tutShow();
+}
+function tutEnd() {
+  const g = G; g.tut = 0; save.tut = 1; persist();
+  if (g.tutE && !g.tutE.dead) g.tutE.dead = true;
+  g.between = 1.2; tutShow();
+}
+function tutUpdate(dt) {
+  const g = G; g.tutT += dt;
+  switch (g.tut) {
+    case 1: if (g.firing) { g.tutF = (g.tutF || 0) + dt; if (g.tutF > 0.5) tutNext(); } break;
+    case 2: if (g.firing && Math.abs(angDiff(g.aim, -PI / 2)) > 0.55) { g.tutA = (g.tutA || 0) + dt; if (g.tutA > 0.5) tutNext(); } break;
+    case 3: if (g.tutE.dead) tutNext(); break;
+    case 4: if ((g.rs.caps | 0) > g.tutCaps) tutNext(); else if (!g.caps.length) g.caps.push({ x: W / 2, y: 110, cls: 'boost', r: 12, vy: 24, t: 0, ph: 0 }); break;
+    case 5: if (g.spActive > 0) tutNext(); else g.sp = 100; break;
+    case 6: if (g.tutT > 2) tutEnd(); break;
+  }
+}
+$('tutSkip').addEventListener('click', e => { e.stopPropagation(); if (G && G.tut) tutEnd(); });
+
 // ================= Capsules & Modules =================
 function dropCap(x, y, cls) {
   if (!cls) { const r = Math.random(); cls = r < 0.6 ? 'boost' : r < 0.85 ? 'inst' : 'mod'; }
@@ -498,7 +626,7 @@ function collect(c) {
   } else if (c.cls === 'inst') {
     const keys = Object.keys(INSTANTS), k = keys[Math.random() * keys.length | 0];
     if (k === 'repair') g.hull = Math.min(g.st.hull, g.hull + g.st.hull * 0.3);
-    else if (k === 'cash') { const v = 8 + g.wave * 3; g.credits += v; floatText(c.x, c.y - 14, '+' + v, '#ffd23f'); }
+    else if (k === 'cash') { const v = 8 + g.wave * 3; g.credits += v; floatText(c.x, c.y - 14, '+' + v, '#ffd23f'); for (let i = 0; i < 5; i++) setTimeout(coin, i * 70); }
     else if (g.spActive <= 0) g.sp = Math.min(100, g.sp + 50);
     name = INSTANTS[k].n; desc = INSTANTS[k].d; col = '#7dff9b'; names = Object.values(INSTANTS).map(x => x.n);
   } else {
@@ -627,13 +755,14 @@ function update(dt) {
   }
 
   // waves
-  if (!g.dead) {
+  if (g.tut) tutUpdate(dt);
+  if (!g.dead && !g.tut) {
     if (g.between > 0) { g.between -= dt; if (g.between <= 0) startWave(); }
     else if (g.queue.length) {
       g.spawnT -= dt;
       if (g.spawnT <= 0) { const s = g.queue.shift(); spawn(s.type); g.spawnT = g.queue.length ? g.queue[0].d : 0; }
     } else if (!g.en.length) {
-      const bonus = 10 * g.wave; g.credits += bonus;
+      const bonus = 5 * g.wave; g.credits += bonus; for (let i = 0; i < 4; i++) setTimeout(coin, 300 + i * 80);
       banner('Welle ' + g.wave + ' geschafft', '+' + bonus + ' Credits Bonus', 2.2);
       g.between = g.fast ? 0.9 : 2.4;
       if (g.wave % 5 === 0 || g.wave === 2) { g.cardsPending = 1.1; g.between = Math.max(g.between, 1.6); }
@@ -1046,7 +1175,7 @@ function render(dt) {
   renderBg(dt);
   if (!G || state === 'menu') return;
   const c = ctx, g = G, co = colorOf();
-  const sx = g.shake ? rnd(-g.shake, g.shake) * 0.5 : 0, sy = g.shake ? rnd(-g.shake, g.shake) * 0.5 : 0;
+  const shk = save.opt.shake ? g.shake : 0, sx = shk ? rnd(-shk, shk) * 0.5 : 0, sy = shk ? rnd(-shk, shk) * 0.5 : 0;
   c.setTransform(DPR * S, 0, 0, DPR * S, DPR * (OX + sx * S), DPR * sy * S);
 
   // walls
@@ -1200,7 +1329,7 @@ function hud() {
   }
   setIf('hull', Math.max(0, g.hull / g.st.hull * 100).toFixed(1), v => hullI.style.width = v + '%');
   setIf('sh', Math.max(0, g.shield / g.shMax * 100).toFixed(1), v => shI.style.width = v + '%');
-  setIf('wave', g.wave, v => { $('hWave').textContent = 'Welle ' + Math.max(1, v); $('hRec').textContent = g.best0 ? (v > g.best0 ? 'Neuer Rekord' : 'Rekord ' + g.best0) : ''; });
+  setIf('wave', g.tut ? -1 : g.wave, v => { if (v < 0) { $('hWave').textContent = 'Einführung'; $('hRec').textContent = ''; return; } $('hWave').textContent = 'Welle ' + Math.max(1, v); $('hRec').textContent = g.best0 ? (v > g.best0 ? 'Neuer Rekord' : 'Rekord ' + g.best0) : ''; });
   const left = g.queue.reduce((a, it) => a + (it.type === 'squad' ? 5 : 1), 0) + g.en.length;
   setIf('prog', g.between > 0 ? 100 : Math.round(clamp(1 - left / g.waveTotal, 0, 1) * 100), v => $('wvI').style.width = v + '%');
   setIf('cr', Math.floor(g.credits), v => $('hCr').textContent = fmtN(v));
@@ -1216,6 +1345,7 @@ function show(id, on) { $(id).hidden = !on; }
 function startRun() {
   initAudio();
   newRun(); hudCache = {}; setSector(0);
+  tutShow();
   if (save.rank >= 12) { const k = pickMods(1)[0]; if (k) { addMod(k); setTimeout(() => G && toast('Startmodul: ' + MODS[k].n, MODS[k].d, RAR[MODS[k].r].c, [MODS[k].n]), 600); } }
   state = 'play';
   show('hangar', false); show('over', false); show('pause', false); show('cards', false); $('toast').hidden = true; $('chips').innerHTML = ''; show('hud', true); show('spBtn', true);
@@ -1256,7 +1386,7 @@ function showOver() {
   const rec = bankRun();
   $('oWave').textContent = G.wave; $('oKills').textContent = fmtN(G.kills); $('oBank').textContent = fmtN(G.rs.bank | 0);
   $('oRec').hidden = !rec; $('oBuild').innerHTML = buildHtml();
-  show('hud', false); show('spBtn', false); $('bossbar').hidden = true; $('toast').hidden = true; $('chips').innerHTML = '';
+  show('hud', false); show('spBtn', false); $('bossbar').hidden = true; $('toast').hidden = true; $('chips').innerHTML = ''; $('tut').hidden = true;
   show('over', true);
   $('over').scrollTop = 0;
   countUp($('oCr'), 0, Math.floor(G.credits), 1000);
@@ -1288,7 +1418,7 @@ function pauseGame() {
 }
 function toHangar() {
   state = 'menu'; tab = save.mis.some(m => m.done) ? 'missionen' : tab;
-  show('hud', false); show('spBtn', false); show('pause', false); show('over', false); $('bossbar').hidden = true;
+  show('hud', false); show('spBtn', false); show('pause', false); show('over', false); $('bossbar').hidden = true; $('tut').hidden = true;
   G = null;
   setSector(secOf(save.best)); renderHangar(); show('hangar', true);
 }
@@ -1300,7 +1430,7 @@ $('resume').addEventListener('click', () => { initAudio(); state = 'play'; show(
 $('quit').addEventListener('click', () => { bankRun(); toHangar(); });
 spBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); activateSpecial(); });
 spBtn.addEventListener('click', e => { if (e.detail === 0) activateSpecial(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); if (AC) AC.suspend().catch(() => {}); } else if (AC) AC.resume().catch(() => {}); });
 addEventListener('keydown', e => {
   if (e.code === 'Space' && state === 'play') { e.preventDefault(); activateSpecial(); }
   if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'play') pauseGame();
@@ -1322,10 +1452,21 @@ cv.addEventListener('pointerdown', e => {
   if (state !== 'play' || !G || G.dead) return;
   if (pid !== null && e.pointerId !== pid) return;
   pid = e.pointerId; try { cv.setPointerCapture(pid); } catch (_) {}
+  tapStart = { t: performance.now(), x: e.clientX, y: e.clientY };
   setAim(e); G.firing = true; G.aimed = true;
 });
 cv.addEventListener('pointermove', e => { if (e.pointerId === pid && state === 'play') setAim(e); });
-const release = e => { if (e.pointerId === pid) { pid = null; if (G) G.firing = false; } };
+let tapStart = null;
+const release = e => {
+  if (e.pointerId !== pid) return;
+  pid = null; if (G) G.firing = false;
+  // quick tap on the own ship fires the special weapon
+  if (tapStart && G && performance.now() - tapStart.t < 280 && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) < 12) {
+    const lx = (e.clientX - OX) / S, ly = e.clientY / S;
+    if (Math.hypot(lx - ship.x, ly - ship.y) < 38) activateSpecial();
+  }
+  tapStart = null;
+};
 cv.addEventListener('pointerup', release);
 cv.addEventListener('pointercancel', release);
 cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -1335,8 +1476,8 @@ let tab = 'missionen';
 const gem = '<span class="gem"></span>';
 function upRow(u) {
   const l = save.up[u.id] | 0, max = l >= u.max, c = upCost(u, l);
-  return `<div class="row"><div class="ri"><div class="rh"><b>${u.name}</b><span class="lv">Stufe ${l} / ${u.max}</span></div>
-  <p>${u.info}</p><div class="prog"><i style="width:${l / u.max * 100}%"></i></div>
+  return `<div class="row"><div class="ri"><div class="rh"><b>${u.name}</b><span class="lv">Stufe ${l}${u.max < 99 ? ' / ' + u.max : ''}</span></div>
+  <p>${u.info}</p><div class="prog"><i style="width:${u.max < 99 ? l / u.max * 100 : l % 10 * 10}%"></i></div>
   <p class="val">${u.fmt(u.val(l))}${max ? '' : ' → <em>' + u.fmt(u.val(l + 1)) + '</em>'}</p></div>
   <button class="buy" data-up="${u.id}" ${max || save.credits < c ? 'disabled' : ''}>${max ? 'Max' : gem + fmtN(c)}</button></div>`;
 }
@@ -1386,7 +1527,11 @@ function renderHangar() {
   } else {
     const o = save.opt;
     L.innerHTML = `
-    <div class="opt"><div><b>Sound</b><p>Synthetische Effekte.</p></div><button class="tog" data-opt="sound" aria-pressed="${o.sound}">${o.sound ? 'An' : 'Aus'}</button></div>
+    <div class="opt"><div><b>Ton</b><p>Musik und Effekte insgesamt.</p></div><button class="tog" data-opt="sound" aria-pressed="${o.sound}">${o.sound ? 'An' : 'Aus'}</button></div>
+    <div class="opt"><div><b>Musik</b><p>Eigenes Thema je Sektor.</p></div><input type="range" id="volMus" data-vol="mus" min="0" max="100" value="${Math.round(o.mus * 100)}" aria-label="Musik-Lautstärke"></div>
+    <div class="opt"><div><b>Effekte</b><p>Schüsse, Treffer, Münzen.</p></div><input type="range" id="volSfx" data-vol="sfx" min="0" max="100" value="${Math.round(o.sfx * 100)}" aria-label="Effekt-Lautstärke"></div>
+    <div class="opt"><div><b>Bildschirmwackeln</b><p>Bei Explosionen und Treffern.</p></div><button class="tog" data-opt="shake" aria-pressed="${o.shake}">${o.shake ? 'An' : 'Aus'}</button></div>
+    <div class="opt"><div><b>Einführung</b><p>Beim nächsten Flug noch einmal zeigen.</p></div><button class="tog" data-opt="tut" aria-pressed="false">${save.tut ? 'Wiederholen' : 'Geplant'}</button></div>
     <div class="opt"><div><b>Spezial-Knopf</b><p>Auf die Seite deines Daumens.</p></div><button class="tog" data-opt="side" aria-pressed="true">${o.side === 'left' ? 'Links' : 'Rechts'}</button></div>
     <div class="opt"><div><b>Zielmodus</b><p>${o.aim === 'sling' ? 'Steinschleuder: Daumen unter das Schiff, es feuert in die Gegenrichtung.' : 'Direkt: Finger aufs Feld, das Schiff feuert dorthin.'}</p></div><button class="tog" data-opt="aim" aria-pressed="true">${o.aim === 'sling' ? 'Schleuder' : 'Direkt'}</button></div>
     <div class="opt"><div><b>Vibration</b><p>Haptisches Feedback bei Treffern, Rekord und wenig Hülle (Android).</p></div><button class="tog" data-opt="vib" aria-pressed="${o.vib}">${o.vib ? 'An' : 'Aus'}</button></div>
@@ -1397,6 +1542,11 @@ function renderHangar() {
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; renderHangar(); });
 let resetArm = false;
+$('list').addEventListener('input', e => {
+  const v = e.target.dataset && e.target.dataset.vol; if (!v) return;
+  save.opt[v] = e.target.value / 100; initAudio(); applyVol(); persist();
+  if (v === 'sfx') coin();
+});
 $('list').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   initAudio();
@@ -1418,7 +1568,9 @@ $('list').addEventListener('click', e => {
     if (save.owned.color.includes(k.id)) save.color = k.id;
     else if (!k.rank && save.credits >= k.cost) { save.credits -= k.cost; save.owned.color.push(k.id); save.color = k.id; sfx('buy'); }
   } else if (d.opt) {
-    if (d.opt === 'sound') save.opt.sound = !save.opt.sound;
+    if (d.opt === 'sound') { save.opt.sound = !save.opt.sound; applyVol(); }
+    else if (d.opt === 'shake') save.opt.shake = !save.opt.shake;
+    else if (d.opt === 'tut') save.tut = 0;
     else if (d.opt === 'side') save.opt.side = save.opt.side === 'left' ? 'right' : 'left';
     else if (d.opt === 'auto') save.opt.auto = !save.opt.auto;
     else if (d.opt === 'aim') save.opt.aim = save.opt.aim === 'sling' ? 'direct' : 'sling';
@@ -1660,7 +1812,7 @@ function drawFx(dt) {
     const u = Math.min(1, k.t / k.dur), e = u * u * (3 - 2 * u), v = 1 - e;
     const x = v * v * k.x0 + 2 * v * e * (k.x0 + k.cx) + e * e * k.x1, y = v * v * k.y0 + 2 * v * e * (k.y0 + k.cy) + e * e * k.y1;
     c.save(); c.translate(x, y); c.rotate(PI / 4); c.fillStyle = '#ffd23f'; c.strokeStyle = '#fff3b0'; c.lineWidth = 1.5; c.fillRect(-5, -5, 10, 10); c.strokeRect(-5, -5, 10, 10); c.restore();
-    if (u >= 1 && !k.done) { k.done = true; sfx('hit'); const p = k.el.closest('.cred') || k.el; p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); }
+    if (u >= 1 && !k.done) { k.done = true; coin(); const p = k.el.closest('.cred') || k.el; p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); }
   }
   fxCoins = fxCoins.filter(k => !k.done);
 }

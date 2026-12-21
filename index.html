@@ -40,8 +40,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 #pauseBtn{pointer-events:auto;width:44px;height:44px;border-radius:12px;background:#ffffff14;display:grid;place-items:center}
 #pauseBtn svg{width:18px;height:18px}
 
-#spBtn{position:fixed;z-index:2;bottom:calc(var(--sb) + 18px);right:18px;width:80px;height:80px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p,0)*1%),#ffffff16 0);display:grid;place-items:center;touch-action:none}
-#spBtn.left{right:auto;left:18px}
+#spBtn{position:fixed;z-index:2;top:60%;right:10px;width:72px;height:72px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p,0)*1%),#ffffff16 0);display:grid;place-items:center;touch-action:none}
+#spBtn.left{right:auto;left:10px}
 #spBtn::before{content:'';position:absolute;inset:5px;border-radius:50%;background:#0a1026}
 #spBtn svg{position:relative;width:36px;height:36px;color:#5d6888}
 #spBtn.ready{animation:pulse 1s infinite}
@@ -187,6 +187,13 @@ h2{font-size:18px;margin:18px 0 0}
 .day b{font-size:14px;color:var(--ink)}
 .day.past{opacity:.45}
 .day.now{background:#ffd23f22;outline:2px solid var(--gold);color:var(--gold)}
+#tut{position:fixed;left:50%;transform:translateX(-50%);top:34%;width:min(88vw,360px);z-index:4;text-align:center;background:#0a1026e8;border:2px solid var(--acc);border-radius:16px;padding:12px 14px 6px;box-shadow:0 0 30px #3ef0ff44}
+#tut p{margin:6px 0 2px;font-size:16px;font-weight:700;line-height:1.3}
+#tutSkip{min-height:40px;font-size:13px;color:var(--mut);text-decoration:underline}
+.tdots{display:flex;gap:6px;justify-content:center}
+.tdots i{width:22px;height:4px;border-radius:2px;background:#ffffff22}
+.tdots i.ok{background:var(--acc)}.tdots i.now{background:var(--gold)}
+input[type=range]{width:150px;height:44px;accent-color:var(--acc)}
 @media (prefers-reduced-motion:reduce){#spBtn.ready,#banner.show,.mcard,#toast.land,.claim,.cred.pop,#slotRes.jack{animation-duration:0s}}
 </style>
 </head>
@@ -203,6 +210,7 @@ h2{font-size:18px;margin:18px 0 0}
   <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 18 18" fill="currentColor"><rect x="3" y="2" width="4" height="14" rx="1"/><rect x="11" y="2" width="4" height="14" rx="1"/></svg></button>
 </div>
 <div id="chips"></div>
+<div id="tut" hidden><div class="tdots" id="tutDots"></div><p id="tutT"></p><button id="tutSkip">Einführung überspringen</button></div>
 <div id="toast" hidden><b id="toastT"></b><span id="toastD"></span></div>
 <div id="bossbar" hidden><span id="bossName">Boss</span><div class="bar"><i id="bossI"></i></div></div>
 <button id="spBtn" hidden aria-label="Spezialwaffe auslösen"><svg id="spIco" viewBox="0 0 24 24"></svg></button>
