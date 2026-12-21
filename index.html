@@ -128,6 +128,10 @@ h2{font-size:18px;margin:18px 0 0}
 #combo.pop b{display:inline-block;animation:cpop .25s ease}
 @keyframes cpop{0%{transform:scale(1.5)}100%{transform:scale(1)}}
 .lockrow{opacity:.55}
+#rec{position:fixed;left:14px;bottom:calc(var(--sb) + 8px);z-index:3;font-size:11px;font-weight:700;color:#ff5d73;pointer-events:none;letter-spacing:.08em}
+#rec::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff5d73;margin-right:5px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.opt .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .hz{color:var(--hot);font-size:13px;margin-left:4px}
 .buy.star{background:linear-gradient(135deg,#ffe27a,#b03cff);color:#140620}
 .mult{color:var(--hot);font-weight:700;margin:-6px 0 8px;font-size:14px}
@@ -222,6 +226,7 @@ input[type=range]{width:150px;height:44px;accent-color:var(--acc)}
     <div class="bar" id="genB" hidden><i></i></div>
   </div>
   <div class="hmid"><span id="hWave">Welle 1</span> <span id="hRec"></span><div class="bar wv"><i id="wvI"></i></div><small><span class="gem"></span><span id="hCr">0</span></small></div>
+  <span id="rec" hidden>REC</span>
   <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 18 18" fill="currentColor"><rect x="3" y="2" width="4" height="14" rx="1"/><rect x="11" y="2" width="4" height="14" rx="1"/></svg></button>
 </div>
 <div id="chips"></div>

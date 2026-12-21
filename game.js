@@ -247,6 +247,54 @@ function loadSave(fallback) {
     save = Object.assign(def, d, { opt: Object.assign(def.opt, d.opt || {}), owned: Object.assign(def.owned, d.owned || {}), seen: Object.assign({}, d.seen || {}), intel: Object.assign({}, d.intel || {}), haz: Object.assign({}, d.haz || {}), perk: Object.assign({}, d.perk || {}), intelSeen: Object.assign({}, d.intelSeen || {}), sp: Object.assign({ nova: 1 }, d.sp || {}) });
   }
 }
+// ================= Diagnostics =================
+// Opt-in play log for balancing: runs, waves, damage, frame rate, choices, purchases, errors.
+const DIAG_KEY = 'querschlaeger.diag', DIAG_VER = 'p10';
+let DL = null;
+function diagLoad() { if (DL) return DL; try { DL = JSON.parse(localStorage.getItem(DIAG_KEY)); } catch (e) {} if (!DL || !DL.runs) DL = { runs: [], buys: [], err: [] }; return DL; }
+function diagSave() { if (!DL) return; DL.runs = DL.runs.slice(-15); DL.buys = DL.buys.slice(-150); DL.err = DL.err.slice(-30); try { localStorage.setItem(DIAG_KEY, JSON.stringify(DL)); } catch (e) {} }
+const diagOn = () => !!(save.opt && save.opt.diag);
+const r1 = v => Math.round(v * 10) / 10;
+function diagErr(msg) { if (!diagOn()) return; diagLoad().err.push({ t: new Date().toISOString(), st: state, w: G ? G.wave : 0, m: String(msg).slice(0, 300) }); diagSave(); }
+addEventListener('error', e => diagErr((e.message || 'Fehler') + ' @' + (e.lineno || '?')));
+addEventListener('unhandledrejection', e => diagErr('Promise: ' + (e.reason && e.reason.message || e.reason)));
+function diagStart() {
+  if (!diagOn() || !G) { if (G) G.dg = null; return; }
+  const g = G;
+  g.dg = { t0: performance.now(), run: {
+    v: DIAG_VER, t: new Date().toISOString(), dev: { w: innerWidth, h: innerHeight, dpr: devicePixelRatio, ua: navigator.userAgent.replace(/\s+/g, ' ').slice(0, 160) },
+    cfg: { cr: save.credits, best: save.best, runs: save.runs, rank: save.rank, prest: save.prest, up: Object.assign({}, save.up), gun: save.gun, gun2: g.gun2 ? g.gun2.id : '', sp: save.equip + (save.sp[save.equip] | 0),
+      pil: save.pilot, def: save.def, parts: save.partsOn.slice(0, partSlots()), haz: HAZ.filter(h => hazOn(h.id)).map(h => h.id), perk: Object.assign({}, save.perk), start: Object.assign({}, g.mods),
+      st: { hull: Math.round(g.st.hull), sh: Math.round(g.shMax), dmg: r1(g.st.dmg), rate: r1(g.st.rate), multi: g.st.multi, bounce: g.st.bounce, pierce: g.st.pierce } },
+    waves: [], cards: [], caps: [], ev: [], boss: [], hits: {} } };
+  diagWaveReset();
+}
+function diagWaveReset() { const d = G.dg; Object.assign(d, { wt: performance.now(), k0: G.kills, c0: G.credits, hl: 0, sl: 0, fs: 0, fn: 0, fmin: 999, enMax: 0, bMax: 0 }); }
+function diagWaveEnd() {
+  const g = G, d = g.dg; if (!d || !g.wave) return;
+  d.run.waves.push([g.wave, r1((performance.now() - d.wt) / 1000), g.kills - d.k0, Math.round(g.credits - d.c0), Math.round(d.hl), Math.round(d.sl), d.fn ? Math.round(d.fs / d.fn) : 0, d.fmin === 999 ? 0 : d.fmin, d.enMax, d.bMax, g.fast ? 1 : 0]);
+}
+function diagFrame(dt, raw) {
+  const d = G && G.dg; if (!d || G.dead) return;
+  const fps = Math.round(1 / Math.max(raw, 0.001)); d.fs += Math.min(fps, 240); d.fn++; if (fps < d.fmin) d.fmin = fps;
+  if (G.en.length > d.enMax) d.enMax = G.en.length; if (G.bullets.length > d.bMax) d.bMax = G.bullets.length;
+}
+function diagHit(amount, sh, src) { const d = G.dg; if (!d) return; d.hl += amount; d.sl += sh; d.run.hits[src] = r1((d.run.hits[src] || 0) + amount + sh); if (amount > 0) d.last = src; }
+function diagNote(k, v) { const d = G && G.dg; if (d) d.run[k].push([G.wave, v]); }
+function diagEnd() {
+  const g = G, d = g && g.dg; if (!d || d.done) return;
+  d.done = true; diagWaveEnd();
+  d.run.end = { wave: g.wave, dur: Math.round((performance.now() - d.t0) / 1000), kills: g.kills, cr: Math.floor(g.credits), mult: r1(g.crMult || 1), cause: g.dead ? (d.last || '?') : 'abgebrochen',
+    mods: Object.assign({}, g.mods), syn: synList(), combo: g.comboMax, trick: g.rs.trick | 0, bank: g.rs.bank | 0, caps: g.rs.caps | 0, xp: g.xpGain | 0, rec: g.wave > g.best0 };
+  diagLoad().runs.push(d.run); diagSave();
+}
+function diagText() {
+  const L = diagLoad();
+  const head = ['Querschläger – Diagnoseprotokoll', 'Version ' + DIAG_VER + ' · ' + new Date().toISOString(), 'Flüge: ' + L.runs.length + ' · Käufe: ' + L.buys.length + ' · Fehler: ' + L.err.length,
+    'waves-Spalten: [Welle, Sekunden, Abschüsse, Credits, Hüllenschaden, Schildschaden, FPS-Schnitt, FPS-Min, max Gegner, max Geschosse, Schnellflug]', ''];
+  for (const r of L.runs) head.push('Flug ' + r.t.slice(0, 16).replace('T', ' ') + ': Welle ' + (r.end ? r.end.wave : '?') + ', ' + (r.end ? r.end.cause : '?') + ', ' + (r.end ? r.end.dur + ' s' : ''));
+  return head.join('\n') + '\n\n' + JSON.stringify(L);
+}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 const upCost = (u, l) => Math.round(u.base * Math.pow(u.g, l) * (1 - 0.05 * perk('rabatt')));
 const spCost = (s, l) => l === 0 ? s.unlock : Math.round(s.base * Math.pow(s.g, l - 1));
@@ -541,6 +589,7 @@ function mkDebris(x, y, r, metal, vy, ice) {
   return { x, y, r, metal: metal || !!ice, ice: !!ice, vy, hp: metal || ice ? Infinity : 40 * hpMult(), rot: rnd(0, TAU), vr: rnd(-0.6, 0.6) * (metal ? 0.3 : 1), pts, flash: 0, cols: secDef(G.sec).rock };
 }
 function startWave() {
+  if (G.dg) { diagWaveEnd(); diagWaveReset(); }
   G.wave++;
   const n = G.wave, q = [];
   if (n % 5 === 0) {
@@ -620,7 +669,7 @@ function spawnBoss() {
   const e = { type: 'boss', boss: true, no, x: W / 2, y: -80, r: no === 1 ? 38 : 46, hp: 700 * hm, mhp: 700 * hm, spd: 50, val: 60 * no, col: secDef(G.sec).boss,
     t: 0, ph: 0, arc: 0.85, shoot: 0, fire: 0, atk: 2.5, phase: 0, bub: 0, bubM: 0, bubT: 0, flash: 0 };
   if (G.wave % 10 === 0) { e.sector = G.sec % SECTORS.length; e.pn = 1; e.inv = 0; e.hp = e.mhp = e.mhp * 1.25; }
-  G.en.push(e); G.boss = e;
+  G.en.push(e); G.boss = e; e.born = performance.now();
   $('bossName').textContent = no === 1 ? 'Kanonenboot' : secDef(G.sec).bn + (e.sector !== undefined ? ' · Phase 1/3' : ''); $('bossbar').hidden = false;
 }
 function facing(e) {
@@ -694,8 +743,9 @@ function fire2() {
     g.bullets.push(mkBullet(ship.x + s * 16, ship.y + 6, a, null, ef));
   }
 }
+let eshotSrc = '';
 function eshot(x, y, a, spd, dmg, orb) {
-  G.eb.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, dmg, r: orb ? 9 : 4.5, orb: !!orb, t: 0 });
+  G.eb.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, dmg, r: orb ? 9 : 4.5, orb: !!orb, t: 0, src: eshotSrc });
 }
 function hurtEnemy(e, dmg, src, ignoreBubble) {
   if (e.dead) return;
@@ -751,7 +801,7 @@ function kill(e, src) {
   explode(e.x, e.y, e.r, e.col);
   if (e.boss) {
     for (let i = 0; i < 6; i++) setTimeout(() => G && explode(e.x + rnd(-50, 50), e.y + rnd(-40, 40), 30, i % 2 ? '#ffd23f' : '#ff3d7f'), i * 120);
-    G.boss = null; $('bossbar').hidden = true;
+    G.boss = null; $('bossbar').hidden = true; diagNote('boss', Math.round((performance.now() - (e.born || 0)) / 100) / 10);
     floatText(e.x, e.y, '+' + e.val, '#ffd23f');
     sfx('big'); G.shake = 22; buzz('boss');
   } else { sfx('boom'); G.shake = Math.max(G.shake, e.r * 0.22); }
@@ -799,16 +849,19 @@ function addCharge(v) {
   G.sp = Math.min(100, G.sp + v * G.st.charge);
   if (G.sp >= 100 && !G.spReadyNotified) { G.spReadyNotified = true; sfx('charged'); }
 }
-function damage(amount) {
+function damage(amount, src) {
   if (G.dead || (G.spActive > 0 && G.spId === 'aegis')) return;
   G.shieldDelay = 2.5;
+  const a0 = amount;
   if (G.shield > 0) { const a = Math.min(G.shield, amount); G.shield -= a; amount -= a; }
+  if (G.dg) G.dg.pending = [a0 - amount, src || 'schuss'];
   if (amount > 0 && G.gen > 0) { const a = Math.min(G.gen, amount); G.gen -= a; amount -= a; }
   if (amount > 0 && G.dr > 0) {
     amount = Math.max(1, amount * (1 - G.dr));
     if (G.def.id === 'ablativ') G.dr = Math.max(0, G.dr - 0.05);
     if (G.def.id === 'reaktiv') for (let i = 0; i < 8; i++) { const a = -PI / 2 + (i - 3.5) * 0.35; G.bullets.push(mkBullet(ship.x, ship.y - 10, a, { dmg: G.ef.dmg * 1.2, b: 1, p: 0, sp: 0, life: 1.6, frag: true })); }
   }
+  if (G.dg) diagHit(Math.max(0, Math.min(amount, G.hull)), G.dg.pending[0], G.dg.pending[1]);
   if (amount > 0) { G.hull -= amount; G.hitFlash = 0.35; buzz('hull'); sfx('hurt'); if (G.combo >= 5) floatText(ship.x, ship.y - 40, 'Kette gerissen', '#ff9a9a'); G.combo = 0; }
   else sfx('block');
   G.shake = Math.max(G.shake, 6);
@@ -821,6 +874,7 @@ function breakRock(d) {
 }
 // ================= Events =================
 function startEvent(type) {
+  diagNote('ev', type);
   const g = G, ev = EVENTS[type], first = !save.seen[type];
   if (first) { save.seen[type] = 1; persist(); }
   banner(ev.n, first ? ev.first : ev.d, first ? 3.6 : 2.4); sfx('charged'); buzz('pick');
@@ -926,7 +980,7 @@ function collect(c) {
   }
   particles(c.x, c.y, 18, col, 180, 0.6, 3); g.rings.push({ x: c.x, y: c.y, r: 6, max: 44, t: 0, col });
   sfx('pickup'); buzz('pick'); track('caps');
-  toast(name, desc, col, names);
+  toast(name, desc, col, names); diagNote('caps', name);
 }
 let toastTimer = null, rollTimer = null;
 function toast(name, desc, col, names) {
@@ -959,7 +1013,7 @@ function renderCards() {
 }
 $('cardRow').addEventListener('click', e => {
   const b = e.target.closest('.mcard'); if (!b || state !== 'cards') return;
-  addMod(b.dataset.k); sfx('buy'); buzz('pick');
+  addMod(b.dataset.k); sfx('buy'); buzz('pick'); diagNote('cards', cardOpts.join('/') + '>' + b.dataset.k);
   show('cards', false); state = 'play';
   const m = MODS[b.dataset.k];
   toast(m.n + ' ' + roman(G.mods[b.dataset.k]), m.d, RAR[m.r].c, [m.n]);
@@ -976,7 +1030,7 @@ function buildHtml() {
 function activateSpecial() {
   if (state !== 'play' || !G || G.dead || G.sp < 100 || G.spActive > 0) return;
   const l = G.spLv; G.sp = 0; G.spReadyNotified = false;
-  sfx('special'); buzz('special'); track('specials');
+  sfx('special'); buzz('special'); track('specials'); diagNote('ev', 'spezial');
   switch (G.spId) {
     case 'nova': G.nova = { r: 20, hit: new Set(), dmg: novaDmg(l) }; G.spActive = G.spDur = 1.2; G.shake = 14; break;
     case 'laser': G.spActive = G.spDur = laserDur(l); G.laserDps = laserDps(l); break;
@@ -1218,7 +1272,7 @@ function update(dt) {
       case 'jaeger': e.y += e.spd * ed; if (e.zig) e.x += Math.sin(e.t * 3.5 + e.ph) * 110 * e.amp * ed; break;
       case 'drohne': e.y += e.spd * ed; e.x += Math.sin(e.t * 1.2 + e.ph) * 45 * e.amp * ed; break;
       case 'waechter': e.y += e.spd * ed; e.x += Math.sin(e.t * 0.8 + e.ph) * 35 * e.amp * ed; break;
-      case 'boss': bossUpdate(e, ed); break;
+      case 'boss': eshotSrc = 'boss' + (e.sector !== undefined ? 'S' + e.sector : ''); bossUpdate(e, ed); eshotSrc = ''; break;
       case 'spiegel': e.y += e.spd * ed; e.x += Math.sin(e.t * 0.9 + e.ph) * 40 * e.amp * ed; break;
       case 'kristall': e.y += e.spd * ed; if (e.kx) { e.x += e.kx * ed; e.kx *= 0.97; } e.x += Math.sin(e.t * 1.1 + e.ph) * 25 * ed; break;
       case 'heiler': case 'traeger': case 'minen':
@@ -1267,7 +1321,7 @@ function update(dt) {
     if (!e.boss && e.y > ship.y - 14) {
       e.dead = true;
       if (e.ev) { floatText(e.x, e.y - 20, 'Verpasst', '#ff9a9a'); continue; }
-      explode(e.x, e.y, e.r, e.col); damage(14 + g.wave * 1.2);
+      explode(e.x, e.y, e.r, e.col); damage(14 + g.wave * 1.2, 'ramm:' + e.type + (e.elite ? '*' : ''));
     }
   }
   if (g.boss) $('bossI').style.width = Math.max(0, g.boss.hp / g.boss.mhp * 100) + '%';
@@ -1293,7 +1347,7 @@ function update(dt) {
         const t = nearestEnemy(b.x, b.y), a = t ? Math.atan2(t.y - b.y, t.x - b.x) : -PI / 2;
         g.bullets.push(mkBullet(b.x, b.y, a, { vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, dmg: g.ef.dmg * 1.5, b: 1, life: 3 }));
         particles(b.x, b.y, 8, '#e0e6ff', 140, 0.3, 2.2); sfx('block'); floatText(ship.x, ship.y - 34, 'Gespiegelt', '#e0e6ff');
-      } else { particles(b.x, b.y, 8, '#ff9a9a', 120, 0.35, 2.2); damage(b.dmg); }
+      } else { particles(b.x, b.y, 8, '#ff9a9a', 120, 0.35, 2.2); damage(b.dmg, b.src || (b.orb ? 'kugel' : 'schuss')); }
     }
   }
 
@@ -1883,6 +1937,7 @@ function startRun() {
   G.syn = synList();
   for (let i = 0; i < perk('start'); i++) { const k = pickMods(1)[0]; if (k) addMod(k); }
   if (save.rank >= 12) { const k = pickMods(1)[0]; if (k) { addMod(k); setTimeout(() => G && toast('Startmodul: ' + MODS[k].n, MODS[k].d, RAR[MODS[k].r].c, [MODS[k].n]), 600); } }
+  diagStart(); $('rec').hidden = !diagOn();
   state = 'play';
   show('hangar', false); show('over', false); show('pause', false); show('cards', false); $('toast').hidden = true; $('chips').innerHTML = ''; show('hud', true); show('spBtn', true); $('combo').hidden = true;
   $('bossbar').hidden = true;
@@ -1912,6 +1967,7 @@ function bankRun() {
   G.xpGain = Math.round((G.wave * 10 + G.kills + (G.rs.bank | 0) * 2) * G.haz * (1 + 0.15 * perk('xp')));
   save.xp += G.xpGain;
   G.rankUps = applyRankUps();
+  diagEnd();
   persist();
   return rec;
 }
@@ -2194,6 +2250,8 @@ function renderHangar() {
     <div class="opt"><div><b>Spezial-Knopf</b><p>Auf die Seite deines Daumens.</p></div><button class="tog" data-opt="side" aria-pressed="true">${o.side === 'left' ? 'Links' : 'Rechts'}</button></div>
     <div class="opt"><div><b>Zielmodus</b><p>${o.aim === 'sling' ? 'Steinschleuder: Daumen unter das Schiff, es feuert in die Gegenrichtung.' : 'Direkt: Finger aufs Feld, das Schiff feuert dorthin.'}</p></div><button class="tog" data-opt="aim" aria-pressed="true">${o.aim === 'sling' ? 'Schleuder' : 'Direkt'}</button></div>
     <div class="opt"><div><b>Vibration</b><p>Haptisches Feedback bei Treffern, Rekord und wenig Hülle (Android).</p></div><button class="tog" data-opt="vib" aria-pressed="${o.vib}">${o.vib ? 'An' : 'Aus'}</button></div>
+    <div class="opt"><div><b>Diagnosemodus</b><p>Zeichnet deine Flüge auf (Wellen, Schaden, FPS, Entscheidungen, Fehler) – nur lokal auf diesem Gerät.</p></div><button class="tog" data-opt="diag" aria-pressed="${!!o.diag}">${o.diag ? 'An' : 'Aus'}</button></div>
+    ${o.diag ? `<div class="opt"><div><b>Protokoll</b><p>${diagLoad().runs.length} Flüge · ${diagLoad().buys.length} Käufe · ${diagLoad().err.length} Fehler</p></div><div class="btns"><button class="tog" data-diag="copy">Kopieren</button><button class="tog" data-diag="dl">Herunterladen</button><button class="tog" data-diag="share">Teilen</button><button class="tog danger" data-diag="clear">Leeren</button></div></div>` : ''}
     <div class="opt"><div><b>Dauerfeuer</b><p>Feuert nach dem Loslassen weiter in die letzte Richtung.</p></div><button class="tog" data-opt="auto" aria-pressed="${o.auto}">${o.auto ? 'An' : 'Aus'}</button></div>
     <div class="opt"><div><b>Statistik</b><p>${save.runs} Flüge · Rekord Welle ${save.best}</p></div></div>
     <div class="opt"><div><b>Fortschritt löschen</b><p>Setzt Credits, Upgrades und Aussehen zurück.</p></div><button class="tog danger" data-opt="reset">Löschen</button></div>`;
@@ -2201,6 +2259,27 @@ function renderHangar() {
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; renderHangar(); });
 let resetArm = false;
+function diagAction(k, b) {
+  const txt = diagText();
+  if (k === 'clear') { DL = { runs: [], buys: [], err: [] }; diagSave(); renderHangar(); return; }
+  const done = m => { b.textContent = m; setTimeout(() => renderHangar(), 1800); };
+  const download = () => {
+    const name = 'querschlaeger-protokoll-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    done('Gespeichert');
+  };
+  if (k === 'dl') { download(); return; }
+  if (k === 'share') {
+    try {
+      const f = new File([txt], 'querschlaeger-protokoll.txt', { type: 'text/plain' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: 'Querschläger-Protokoll' }).then(() => done('Geteilt'), () => {}); return; }
+    } catch (e) {}
+    download(); return;
+  }
+  const fallback = () => { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); done(ok ? 'Kopiert' : 'Nicht möglich'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => done('Kopiert'), fallback); else fallback();
+}
 $('list').addEventListener('input', e => {
   const v = e.target.dataset && e.target.dataset.vol; if (!v) return;
   save.opt[v] = e.target.value / 100; initAudio(); applyVol(); persist();
@@ -2209,7 +2288,8 @@ $('list').addEventListener('input', e => {
 $('list').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   initAudio();
-  const d = b.dataset;
+  const d = b.dataset, crB = save.credits, starB = save.stars;
+  if (d.diag) { diagAction(d.diag, b); return; }
   if (d.claim !== undefined || d.ach) { claim(b); return; }
   if (d.up) {
     const u = UPS.find(x => x.id === d.up), l = save.up[u.id] | 0, c = upCost(u, l);
@@ -2271,12 +2351,14 @@ $('list').addEventListener('click', e => {
     else if (d.opt === 'side') save.opt.side = save.opt.side === 'left' ? 'right' : 'left';
     else if (d.opt === 'auto') save.opt.auto = !save.opt.auto;
     else if (d.opt === 'aim') save.opt.aim = save.opt.aim === 'sling' ? 'direct' : 'sling';
+    else if (d.opt === 'diag') save.opt.diag = !save.opt.diag;
     else if (d.opt === 'vib') { save.opt.vib = !save.opt.vib; if (save.opt.vib) buzz('special'); }
     else if (d.opt === 'reset') {
       if (!resetArm) { resetArm = true; b.textContent = 'Wirklich?'; setTimeout(() => { resetArm = false; if (tab === 'optionen') renderHangar(); }, 3000); return; }
       resetArm = false; save = defSave(); ensureMissions();
     }
   }
+  if (diagOn() && (save.credits !== crB || save.stars !== starB)) { const k = Object.keys(d)[0]; diagLoad().buys.push([new Date().toISOString().slice(5, 16), k + ':' + d[k], crB - save.credits, save.best, save.stars !== starB ? starB - save.stars : 0]); diagSave(); }
   persist(); renderHangar();
 });
 
@@ -2535,13 +2617,13 @@ try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigat
 // ================= Loop =================
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  const last0 = last, dt = Math.min(0.033, (now - last) / 1000); last = now;
   try {
-    if (state === 'play' && G) { update(dt); hud(); }
+    if (state === 'play' && G) { update(dt); hud(); if (G.dg) diagFrame(dt, (now - last0) / 1000); }
     render(state === 'pause' || state === 'cards' ? 0 : dt);
     if (state === 'menu' && !$('hangar').hidden) drawPreview(now / 1000);
     drawFx(dt);
-  } catch (err) { console.error(err); }
+  } catch (err) { console.error(err); diagErr(err && err.stack ? err.stack.split('\n').slice(0, 3).join(' | ') : err); }
   requestAnimationFrame(frame);
 }
 function boot(data) {
