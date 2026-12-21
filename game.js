@@ -77,7 +77,28 @@ const ET = {
   panzer:   { r: 24, hp: 120, spd: 30,  val: 12, col: '#b48cff', shoot: 4 },
   waechter: { r: 17, hp: 45,  spd: 48,  val: 9,  col: '#4fd1ff', arc: 0.75 },
   lauerer:  { r: 14, hp: 34,  spd: 18,  val: 10, col: '#7dff9b', shoot: 2.4 },
+  spiegel:  { r: 16, hp: 40,  spd: 44,  val: 10, col: '#e0e6ff', refl: true },
+  heiler:   { r: 14, hp: 38,  spd: 60,  val: 12, col: '#7dffb0', hover: true },
+  traeger:  { r: 28, hp: 230, spd: 30,  val: 24, col: '#ff8a5c', hover: true, plates: true },
+  minen:    { r: 16, hp: 60,  spd: 60,  val: 14, col: '#ff5fd8', hover: true },
+  kristall: { r: 18, hp: 70,  spd: 50,  val: 8,  col: '#9ff3ff' },
 };
+// Recon file: unlocked step by step through encounters and kills
+const INTEL = {
+  drohne: { n: 'Drohne', s: 1, d: 'Langsam. Ab Welle 2 feuert sie gezielte Schüsse.', w: 'Wenig Panzerung – jeder Treffer zählt.', t: 'Die Streukanone räumt Drohnenschwärme ab.' },
+  jaeger: { n: 'Jäger', s: 1, d: 'Schnell und wendig, rammt dein Schiff.', w: 'Kaum Hülle – ein Treffer reicht oft.', t: 'Durchschlag trifft ganze Staffeln in einer Linie.' },
+  waechter: { n: 'Wächter', s: 1, d: 'Sein Frontschild zeigt immer zu dir.', w: 'Von der Seite und von hinten ungeschützt.', t: 'Abpraller über die Wand – oder Explosionen, die den Schild umgehen.' },
+  panzer: { n: 'Panzer', s: 1, d: 'Dicke Hülle, feuert langsame Plasmakugeln.', w: 'Die Kugeln lassen sich abschießen.', t: 'Mörser und Sprengkopf knacken die Hülle.' },
+  lauerer: { n: 'Lauerer', s: 1, d: 'Versteckt sich hinter Metalltrümmern.', w: 'Von oben ist er offen.', t: 'Querschläger über die Wand treffen ihn hinter der Deckung.' },
+  spiegel: { n: 'Spiegel', s: 2, d: 'Wirft jeden direkten Treffer zurück.', w: 'Nur Geschosse, die schon abgeprallt sind, dringen durch.', t: 'Explosionen und Kettenblitz wirken immer. Die Lanze ist hier schwach.' },
+  heiler: { n: 'Heiler', s: 3, d: 'Bleibt im Hintergrund und repariert andere Gegner.', w: 'Wenig Hülle, schießt nicht.', t: 'Zuerst ausschalten! Suchkopf und Querschläger-Kern finden ihn.' },
+  traeger: { n: 'Träger', s: 4, d: 'Schweres Mutterschiff, schleust laufend Drohnen aus.', w: 'Panzerplatten stoppen Durchschlag – Explosionen nicht.', t: 'Mörser oder Splitterwerfer. Die Drohnen erwischt der Kettenblitz.' },
+  minen: { n: 'Minenleger', s: 5, d: 'Legt Minen, die deine Schüsse abfangen und auf dich zutreiben.', w: 'Minen platzen schon bei einem Treffer.', t: 'Streukanone räumt Minenfelder, Durchschlag schießt hindurch.' },
+  kristall: { n: 'Kristall', s: 6, d: 'Zerfällt beim Abschuss in kleinere Kristalle.', w: 'Die Bruchstücke haben wenig Hülle.', t: 'Splitter und Kettenblitz erwischen die Bruchstücke.' },
+  elite: { n: 'Elite-Gegner', s: 2, d: 'Stärker, mit einer Zusatzeigenschaft: schnell, gepanzert, Gummihülle, explosiv oder Schild.', w: 'Dreifache Credits und oft eine Kapsel.', t: 'Gummihülle wirft Schüsse zurück – ideal für Abpraller-Builds.' },
+};
+const ELITE = { schnell: 'Schnell', panzer: 'Gepanzert', gummi: 'Gummihülle', explosiv: 'Explosiv', schild: 'Schild' };
+const intelLv = k => { const v = save.intel[k]; return v === undefined ? 0 : v >= 10 ? 3 : v >= 3 ? 2 : 1; };
 
 // Sectors: 10 waves each, then the cycle repeats
 const SECTORS = [
@@ -158,7 +179,7 @@ const comboMult = n => 1 + 0.02 * Math.min(n, 25);
 const SAVE_KEY = 'querschlaeger.v1';
 const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 const defSave = () => ({ credits: 0, best: 0, runs: 0, up: {}, sp: { nova: 1 }, equip: 'nova', gun: 'blaster', guns: ['blaster'], shape: 'pfeil', color: 'eis',
-  owned: { shape: ['pfeil'], color: ['eis'] }, stats: {}, mis: [], misDone: 0, xp: 0, rank: 1, ach: {}, daily: { last: '', streak: 0 }, seen: {}, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true, mus: 0.6, sfx: 0.8, shake: !RM } });
+  owned: { shape: ['pfeil'], color: ['eis'] }, stats: {}, mis: [], misDone: 0, xp: 0, rank: 1, ach: {}, daily: { last: '', streak: 0 }, seen: {}, intel: {}, intelSeen: {}, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true, mus: 0.6, sfx: 0.8, shake: !RM } });
 let save = defSave();
 function loadSave(fallback) {
   let d = null;
@@ -166,7 +187,7 @@ function loadSave(fallback) {
   if (!d && fallback) d = fallback;
   if (d && typeof d === 'object') {
     const def = defSave();
-    save = Object.assign(def, d, { opt: Object.assign(def.opt, d.opt || {}), owned: Object.assign(def.owned, d.owned || {}), seen: Object.assign({}, d.seen || {}), sp: Object.assign({ nova: 1 }, d.sp || {}) });
+    save = Object.assign(def, d, { opt: Object.assign(def.opt, d.opt || {}), owned: Object.assign(def.owned, d.owned || {}), seen: Object.assign({}, d.seen || {}), intel: Object.assign({}, d.intel || {}), intelSeen: Object.assign({}, d.intelSeen || {}), sp: Object.assign({ nova: 1 }, d.sp || {}) });
   }
 }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
@@ -302,7 +323,7 @@ const VIB = { tick: 12, hull: 45, special: [30, 30, 70], boss: [80, 50, 180], de
 function buzz(k) { if (!save.opt.vib) return; try { navigator.vibrate && navigator.vibrate(VIB[k] || k); } catch (e) {} }
 
 // ================= Canvas =================
-const cv = $('cv'), ctx = cv.getContext('2d');
+const cv = $('cv'); let ctx = cv.getContext('2d');
 let W = 400, H = 700, S = 1, DPR = 1, OX = 0, VW = 0, VH = 0, SB = 0, ST = 0;
 let stars = [], neb = null;
 const ship = { x: 200, y: 600 };
@@ -408,16 +429,34 @@ function newRun() {
 }
 
 // ================= Spawning =================
-function hpMult() { const k = G.wave - 1; return 1 + 0.09 * k + 0.004 * k * k; }
-function mkEnemy(type, x, y) {
+function hpMult() { const k = G.wave - 1; return 1 + 0.09 * k + 0.0032 * k * k; }
+function mkEnemy(type, x, y, plain) {
   const d = ET[type], n = G.wave, hm = hpMult();
   const shoot = (type === 'drohne' && n < 2) ? 0 : (d.shoot || 0);
   const e = { type, x, y, r: d.r, hp: d.hp * hm, mhp: d.hp * hm, spd: d.spd * (0.8 + Math.min(0.6, 0.02 * n)), val: Math.round(d.val * (1 + 0.04 * (n - 1))),
     col: d.col, t: rnd(0, 9), ph: rnd(0, TAU), arc: d.arc || 0, shoot, fire: shoot ? rnd(1.2, shoot + 0.8) : 0,
     amp: 0.15 + 0.85 * clamp((n - 1) / 10, 0, 1), age: 0, orbs: type === 'panzer' || (type === 'drohne' && n >= 13 && Math.random() < 0.3),
     bub: 0, bubM: 0, bubT: 0, flash: 0, zig: type === 'jaeger' && n >= 4 };
-  if (n >= 11 && type !== 'lauerer' && Math.random() < Math.min(0.3, 0.03 * (n - 10))) { e.bubM = e.bub = e.mhp * 0.6; }
+  if (n >= 11 && type !== 'lauerer' && !d.hover && Math.random() < Math.min(0.3, 0.03 * (n - 10))) { e.bubM = e.bub = e.mhp * 0.6; }
+  if (d.refl) e.refl = true;
+  if (d.plates) e.plates = true;
+  if (d.hover) { e.hy = ST / S + rnd(115, 200); e.hv = Math.random() < 0.5 ? 1 : -1; e.act = rnd(1, 2.5); }
+  if (!plain && n >= 15 && Math.random() < Math.min(0.2, 0.012 * (n - 14))) {
+    const ks = Object.keys(ELITE).filter(k => !(k === 'schild' && e.arc)), k = ks[Math.random() * ks.length | 0];
+    e.elite = k; e.hp = e.mhp = e.mhp * 2; e.val *= 3; e.r = Math.round(e.r * 1.15);
+    if (k === 'schnell') e.spd *= 1.6;
+    if (k === 'panzer') { e.plates = true; e.hp = e.mhp = e.mhp * 1.3; }
+    if (k === 'gummi') e.gummi = true;
+    if (k === 'schild') e.arc = 0.6;
+  }
+  if (!plain) { sight(type, e); if (e.elite) sight('elite', e); }
   return e;
+}
+function sight(k, e) {
+  if (k in save.intel) return;
+  save.intel[k] = 0;
+  const it = INTEL[k]; if (!it || it.s === 1) return;
+  setTimeout(() => { if (G && state === 'play') { banner('Neu: ' + it.n, it.d + ' · Aufklärungsdatei ergänzt', 3.6); buzz('pick'); } }, 300);
 }
 function mkDebris(x, y, r, metal, vy, ice) {
   const pts = [], k = ice ? 10 : metal ? 7 : 9;
@@ -437,6 +476,11 @@ function startWave() {
     if (n >= 8) pool.push(['panzer', 1.5]);
     if (n >= 9) pool.push(['lauerer', 1]);
     if (n >= 12) pool.push(['waechter', 1], ['panzer', 0.6]);
+    if (n >= 13) pool.push(['spiegel', 1.2]);
+    if (n >= 23) pool.push(['heiler', 0.6]);
+    if (n >= 33) pool.push(['traeger', 0.35]);
+    if (n >= 43) pool.push(['minen', 0.5]);
+    if (n >= 53) pool.push(['kristall', 1.5]);
     const tot = pool.reduce((a, p) => a + p[1], 0);
     const pick = () => { let r = Math.random() * tot; for (const [t, w] of pool) if ((r -= w) <= 0) return t; return pool[0][0]; };
     const cnt = Math.min(6 + Math.floor(n * 1.6), 45), gap = Math.max(0.35, 1.3 - n * 0.03);
@@ -479,6 +523,8 @@ function spawn(type) {
     return;
   }
   if (type === 'boss') { spawnBoss(); return; }
+  const cap = { heiler: 2, traeger: 1, minen: 2 }[type];
+  if (cap && G.en.filter(e => e.type === type).length >= cap) type = 'drohne';
   if (type === 'lauerer') {
     const alive = G.en.filter(e => e.type === 'lauerer').length;
     if (alive >= 2 + Math.floor(n / 6)) type = 'drohne';
@@ -593,6 +639,14 @@ function kill(e, src) {
     sfx('trick'); buzz('pick'); coins(3);
   }
   g.credits += Math.round((e.val + bonus) * comboMult(g.combo)); g.kills++;
+  if (e.type in INTEL) save.intel[e.type] = (save.intel[e.type] | 0) + 1;
+  if (e.elite) { save.intel.elite = (save.intel.elite | 0) + 1; track('elite'); if (Math.random() < 0.4) dropCap(e.x, e.y); }
+  if (e.elite === 'explosiv') for (let i = 0; i < 8; i++) eshot(e.x, e.y, i / 8 * TAU, 120, 8 + g.wave * 0.6);
+  if (e.type === 'kristall' && (e.gen | 0) < 2) for (const s of [-1, 1]) {
+    const k = mkEnemy('kristall', e.x + s * e.r * 0.6, e.y, true);
+    k.gen = (e.gen | 0) + 1; k.r = Math.round(e.r * 0.72); k.hp = k.mhp = e.mhp * 0.4; k.val = Math.max(1, Math.round(e.val / 2)); k.spd = e.spd * 1.25; k.ph = s; k.kx = s * 60;
+    g.en.push(k);
+  }
   track('kills'); if (bonus) track('bank'); if (e.boss) track('bosses'); if (e.type === 'waechter') track('waechter');
   addCharge(e.boss ? 100 : e.val * 2.4);
   if (bonus && G.mods.resonanz) addCharge(e.val * 2.4 * G.mods.resonanz);
@@ -984,6 +1038,11 @@ function update(dt) {
         particles(b.x, b.y, 5, '#7ff6ff', 140, 0.3, 2); sfx('block');
         break;
       }
+      if (d2 < (e.r + 3) ** 2 && e.refl && b.bn === 0 && !b.frag) {
+        reflect(b, e.x, e.y, e.r + 4); b.bn++; b.last = e;
+        particles(b.x, b.y, 6, '#ffffff', 150, 0.3, 2); sfx('block');
+        break;
+      }
       if (d2 < (e.r + 3) ** 2) {
         let dm = b.dmg * (1 + 0.25 * Math.min(b.bn, 4));
         if (g.mods.crit && Math.random() < 0.1 * g.mods.crit) { dm *= 3; floatText(e.x, e.y - e.r, 'Krit!', '#ff8adf'); }
@@ -993,6 +1052,8 @@ function update(dt) {
         if (g.mods.blitz && Math.random() < 0.12 + 0.1 * g.mods.blitz) zap(e, dm * 0.5, b);
         hurtEnemy(e, dm, b, false); sfx('hit');
         if (b.sp > 0 && b.gen < b.sg) splitB(b, e);
+        if (e.gummi && !e.dead) { reflect(b, e.x, e.y, e.r + 4); b.bn++; b.last = e; break; }
+        if (e.plates && !e.dead) b.p = 0;
         if (b.p > 0) { b.p--; b.last = e; }
         else if (!(b.eb > 0 && ricochet(b, e))) b.dead = true;
         break;
@@ -1012,6 +1073,29 @@ function update(dt) {
       case 'drohne': e.y += e.spd * ed; e.x += Math.sin(e.t * 1.2 + e.ph) * 45 * e.amp * ed; break;
       case 'waechter': e.y += e.spd * ed; e.x += Math.sin(e.t * 0.8 + e.ph) * 35 * e.amp * ed; break;
       case 'boss': bossUpdate(e, ed); break;
+      case 'spiegel': e.y += e.spd * ed; e.x += Math.sin(e.t * 0.9 + e.ph) * 40 * e.amp * ed; break;
+      case 'kristall': e.y += e.spd * ed; if (e.kx) { e.x += e.kx * ed; e.kx *= 0.97; } e.x += Math.sin(e.t * 1.1 + e.ph) * 25 * ed; break;
+      case 'heiler': case 'traeger': case 'minen':
+        if (e.y < e.hy) e.y += e.spd * ed;
+        else {
+          e.x += e.hv * (e.type === 'minen' ? 55 : 28) * ed;
+          if (e.x < e.r + 8 || e.x > W - e.r - 8) e.hv = -e.hv;
+          e.act -= ed;
+          if (e.act <= 0 && !g.dead) {
+            if (e.type === 'heiler') {
+              e.act = 2.6; let n = 0;
+              for (const o of g.en) if (o !== e && !o.dead && !o.ev && o.hp < o.mhp && (o.x - e.x) ** 2 + (o.y - e.y) ** 2 < 150 * 150) { o.hp = Math.min(o.mhp, o.hp + o.mhp * 0.25); particles(o.x, o.y, 6, '#7dffb0', 80, 0.5, 2.4); n++; }
+              g.rings.push({ x: e.x, y: e.y, r: 10, max: 150, t: 0, col: '#7dffb0' });
+            } else if (e.type === 'traeger') {
+              e.act = 4.5;
+              if (g.en.length < 30) for (const s of [-1, 1]) { const m = mkEnemy('drohne', e.x + s * 22, e.y + 18, true); m.shoot = 0; g.en.push(m); }
+              particles(e.x, e.y + 18, 10, '#ff8a5c', 100, 0.4, 2.4);
+            } else {
+              e.act = 2.2; eshot(e.x, e.y + e.r, PI / 2, 34 + g.wave * 0.4, 18 + g.wave * 1.2, true);
+            }
+          }
+        }
+        break;
       case 'frachter':
         e.x += e.dir * e.spd * ed; e.y += Math.sin(e.t * 1.7 + e.ph) * 14 * ed;
         if (e.t > 0.5 && (e.dir > 0 ? e.x > W + 50 : e.x < -50)) { e.dead = true; floatText(W / 2, e.y + 20, 'Entkommen!', '#ff9a9a'); }
@@ -1222,6 +1306,41 @@ function drawEnemy(e) {
       c.beginPath(); c.arc(0, 0, r * 0.4, 0, TAU); c.fillStyle = e.col; c.fill();
       break;
     }
+    case 'spiegel': {
+      c.rotate(e.t * 0.5);
+      const gr = c.createLinearGradient(-r, -r, r, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#8a93b8'); gr.addColorStop(0.55, '#e8ecff'); gr.addColorStop(1, '#4a5275');
+      ngon(c, 6, r, 0); fs(c, gr, '#ffffff', 2);
+      c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(255,255,255,' + (0.3 + 0.3 * Math.sin(e.t * 4)) + ')'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(-r * 0.5, -r * 0.5); c.lineTo(r * 0.2, r * 0.3); c.stroke(); c.globalCompositeOperation = 'source-over';
+      break;
+    }
+    case 'heiler': {
+      const pr = r + 4 + Math.sin(e.t * 3) * 2;
+      c.strokeStyle = 'rgba(125,255,176,.35)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, pr, 0, TAU); c.stroke();
+      c.beginPath(); c.arc(0, 0, r, 0, TAU); fs(c, '#0a2a18', e.col, 2);
+      c.fillStyle = e.col; c.fillRect(-r * 0.15, -r * 0.55, r * 0.3, r * 1.1); c.fillRect(-r * 0.55, -r * 0.15, r * 1.1, r * 0.3);
+      break;
+    }
+    case 'traeger': {
+      c.beginPath(); c.roundRect(-r, -r * 0.7, r * 2, r * 1.4, 8); fs(c, '#2a1208', e.col, 2.5);
+      c.fillStyle = '#5a5f6e'; for (const s of [-1, 1]) { c.fillRect(s * r * 0.95 - (s > 0 ? 6 : 0), -r * 0.5, 6, r); }
+      c.fillStyle = '#ffb08f'; c.fillRect(-r * 0.4, r * 0.35, r * 0.8, 5);
+      c.fillStyle = 'rgba(255,138,92,.5)'; for (let i = -1; i <= 1; i++) { c.beginPath(); c.arc(i * r * 0.45, -r * 0.15, 3.5, 0, TAU); c.fill(); }
+      break;
+    }
+    case 'minen': {
+      c.beginPath(); c.ellipse(0, 0, r, r * 0.55, 0, 0, TAU); fs(c, '#2a0826', e.col, 2);
+      c.beginPath(); c.ellipse(0, -r * 0.3, r * 0.5, r * 0.35, 0, PI, 0); fs(c, '#4a1046', e.col, 1.5);
+      for (let i = 0; i < 4; i++) { c.fillStyle = (Math.floor(e.t * 4) % 4 === i) ? '#fff' : e.col; c.beginPath(); c.arc((i - 1.5) * r * 0.45, r * 0.15, 2, 0, TAU); c.fill(); }
+      break;
+    }
+    case 'kristall': {
+      c.rotate(e.t * 0.8 + e.ph);
+      const p = []; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, rr = i % 2 ? r * 0.6 : r; p.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+      poly(c, p); c.globalCompositeOperation = 'lighter'; fs(c, 'rgba(120,230,255,.3)', e.col, 2); c.globalCompositeOperation = 'source-over';
+      c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1; c.beginPath(); for (const [x, y] of p) { c.moveTo(0, 0); c.lineTo(x, y); } c.stroke();
+      break;
+    }
     case 'frachter': {
       c.scale(e.dir, 1);
       c.globalCompositeOperation = 'lighter';
@@ -1261,7 +1380,7 @@ function drawEnemy(e) {
   }
   if (e.flash > 0) { c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); }
   const tele = e.boss ? (e.y >= 125 && e.atk < 0.7 ? 1 - e.atk / 0.7 : 0) : (e.shoot && !e.leaving && e.fire < 0.55 && e.y > 20 && e.y < ship.y - 170 ? 1 - e.fire / 0.55 : 0);
-  if (tele > 0 && !G.dead) {
+  if (tele > 0 && G && !G.dead) {
     c.globalCompositeOperation = 'lighter';
     const tr = (e.boss ? 18 : e.orbs ? 10 : 6) * tele, ty = e.boss ? 0 : r * 0.6;
     c.fillStyle = (e.orbs || e.boss ? 'rgba(255,90,220,' : 'rgba(255,70,90,') + (0.35 + 0.5 * tele) + ')';
@@ -1277,6 +1396,14 @@ function drawEnemy(e) {
     c.strokeStyle = '#a8faff'; c.lineWidth = 3.5; c.beginPath(); c.arc(e.x, e.y, r + 9, fa - e.arc, fa + e.arc); c.stroke();
     c.lineCap = 'butt';
   }
+  if (e.elite) {
+    c.strokeStyle = '#ffd23f'; c.lineWidth = 2; c.setLineDash([6, 5]); c.lineDashOffset = -(e.t || 0) * 20;
+    c.beginPath(); c.arc(e.x, e.y, r + 6, 0, TAU); c.stroke(); c.setLineDash([]);
+    c.font = '700 10px "Chakra Petch", system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#ffd23f';
+    c.fillText(ELITE[e.elite], e.x, e.y + r + 17);
+  }
+  if (e.gummi) { c.strokeStyle = 'rgba(255,120,200,.6)'; c.lineWidth = 3; c.beginPath(); c.arc(e.x, e.y, r + 2 + Math.sin((e.t || 0) * 6) * 1.5, 0, TAU); c.stroke(); }
+  if (e.plates) { c.fillStyle = '#9aa3b8'; for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + PI / 4; c.fillRect(e.x + Math.cos(a) * (r + 1) - 3, e.y + Math.sin(a) * (r + 1) - 3, 6, 6); } }
   if (e.slowT > 0) {
     c.strokeStyle = 'rgba(170,230,255,.7)'; c.lineWidth = 2; c.setLineDash([3, 4]);
     c.beginPath(); c.arc(e.x, e.y, r + 4, 0, TAU); c.stroke(); c.setLineDash([]);
@@ -1716,6 +1843,19 @@ function gunList() {
   const next = GUNS.find(gn => !shown.includes(gn));
   return '<h2>Geschütz</h2>' + shown.concat(next ? [next] : []).map(gunRow).join('') + '<h2>Verbesserungen</h2>';
 }
+function intelTab() {
+  const keys = Object.keys(INTEL), known = keys.filter(k => k in save.intel), next = keys.find(k => !(k in save.intel) && INTEL[k].s > 1);
+  let h = '<p class="tip" style="margin-top:6px">Jede Begegnung füllt die Datei: Abschüsse decken Schwachstellen und Taktiken auf.</p>';
+  for (const k of known) {
+    const it = INTEL[k], v = save.intel[k] | 0, lv = intelLv(k), fresh = lv > (save.intelSeen[k] | 0);
+    const nxt = lv === 1 ? 'Schwachstelle: ' + v + '/3 Abschüsse' : lv === 2 ? 'Taktik: ' + v + '/10 Abschüsse' : '';
+    h += `<div class="row intel"><canvas data-en="${k}" width="120" height="120"></canvas><div class="ri"><div class="rh"><b>${it.n}${fresh ? ' <span class="eq">Neu</span>' : ''}</b><span class="lv">${fmtN(v)} Abschüsse</span></div>
+    <p>${it.d}</p>${lv >= 2 ? '<p class="val"><em>Schwachstelle:</em> ' + it.w + '</p>' : ''}${lv >= 3 ? '<p class="val"><em>Taktik:</em> ' + it.t + '</p>' : ''}
+    ${nxt ? '<div class="prog"><i style="width:' + (lv === 1 ? v / 3 : v / 10) * 100 + '%"></i></div><p class="val">' + nxt + '</p>' : ''}</div></div>`;
+  }
+  if (next) h += `<div class="row lockrow"><div class="ri"><div class="rh"><b>Unbekannt</b></div><p>Gesichtet in Sektor ${INTEL[next].s}: ${SECTORS[INTEL[next].s - 1].n}.</p></div></div>`;
+  return h;
+}
 const gunNew = () => GUNS.some(gn => !save.guns.includes(gn.id) && (save.best | 0) >= gn.req && !save.seen['gun_' + gn.id]);
 function spRow(s) {
   const l = save.sp[s.id] | 0, eq = save.equip === s.id, c = spCost(s, l), max = l >= SP_MAX;
@@ -1741,7 +1881,7 @@ function renderHangar() {
     return `<div class="sec${got ? '' : ' lock'}${cur ? ' cur' : ''}"><div class="orb" style="background:radial-gradient(circle at 35% 35%,${c1},${c2} 60%,${sd.bg})"></div>
     <b>${got || i === 0 ? sd.n : 'Unbekannt'}</b><span>Welle ${from}–${to}</span><div class="sbar"><i style="width:${pr * 100}%"></i></div>${cur ? '<em>Dein Rekord</em>' : ''}</div>`;
   }).join('');
-  const TAB_REQ = { spezial: 1, aussehen: 2 };
+  const TAB_REQ = { spezial: 1, aussehen: 2, datei: 2 };
   if ((save.runs | 0) < (TAB_REQ[tab] || 0)) tab = 'missionen';
   if (TAB_REQ[tab] && !save.seen['tab_' + tab]) { save.seen['tab_' + tab] = 1; persist(); }
   for (const b of $('tabs').children) {
@@ -1753,8 +1893,21 @@ function renderHangar() {
   const L = $('list');
   const claimable = save.mis.some(m => m.done) || ACH.some(a => !save.ach[a.id] && achVal(a) >= a.n);
   $('tabs').querySelector('[data-t=missionen]').classList.toggle('dot', claimable);
+  const intelNew = Object.keys(INTEL).some(k => intelLv(k) > (save.intelSeen[k] | 0));
   $('tabs').querySelector('[data-t=waffen]').classList.toggle('dot', gunNew() && tab !== 'waffen');
+  $('tabs').querySelector('[data-t=datei]').classList.toggle('dot', intelNew && tab !== 'datei');
   if (tab === 'missionen') L.innerHTML = misTab();
+  else if (tab === 'datei') {
+    L.innerHTML = intelTab();
+    L.querySelectorAll('canvas[data-en]').forEach(cn => {
+      const k = cn.dataset.en, d = ET[k] || ET.drohne, old = ctx, c2 = cn.getContext('2d');
+      c2.setTransform(2, 0, 0, 2, 0, 0); ctx = c2;
+      try { drawEnemy({ type: k === 'elite' ? 'drohne' : k, x: 30, y: 30, r: Math.min(20, d.r), hp: 1, mhp: 1, col: d.col, t: 1, ph: 0, arc: k === 'waechter' ? 0.75 : 0, elite: k === 'elite' ? 'schnell' : null, plates: !!d.plates, zig: false, amp: 0 }); } catch (e) {}
+      ctx = old;
+    });
+    for (const k in INTEL) save.intelSeen[k] = intelLv(k);
+    persist();
+  }
   else if (tab === 'schiff') L.innerHTML = UPS.filter(u => u.tab === tab).map(upRow).join('');
   else if (tab === 'waffen') {
     L.innerHTML = (save.best >= 5 ? gunList() : '') + UPS.filter(u => u.tab === tab).map(upRow).join('');
@@ -1870,6 +2023,7 @@ const MIS = [
   { id: 'mods', t: 'Sammle {n} Module in einem Flug', key: 'mods', base: 3, run: true, w: 1.2 },
   { id: 'trick', t: 'Lande {n} Trickschüsse', key: 'trick', base: 4, w: 1.2, req: 3 },
   { id: 'combo', t: 'Erreiche eine Kette von {n} Abschüssen', key: 'combo', base: 15, run: true, req: 3 },
+  { id: 'elite', t: 'Zerstöre {n} Elite-Gegner', key: 'elite', base: 3, w: 1.3, req: 17 },
   { id: 'frachter', t: 'Plündere {n} Schatzfrachter', key: 'frachter', base: 2, w: 1.3, req: 6 },
 ];
 const ACH = [
@@ -2111,7 +2265,7 @@ function boot(data) {
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 addEventListener('resize', () => { resize(); });
-if (location.search.includes('debug')) window.__dbg = { G: () => G, ev: t => startEvent(t), addMod: k => addMod(k), kill: (e, s) => kill(e, s), setWave: n => { G.wave = n - 1; G.queue = []; G.en = []; G.between = 0.01; } };
+if (location.search.includes('debug')) window.__dbg = { G: () => G, ray: a => rayPath(a, 2, 1500), seg: segDist, spawnE: (t, x, y, el) => { const e = mkEnemy(t, x, y); if (el) { e.elite = el; if (el === 'gummi') e.gummi = true; if (el === 'panzer') e.plates = true; } G.en.push(e); return e.type; }, ev: t => startEvent(t), addMod: k => addMod(k), kill: (e, s) => kill(e, s), setWave: n => { G.wave = n - 1; G.queue = []; G.en = []; G.between = 0.01; } };
 window.claude?.hot?.snapshot?.(() => ({ save }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 }
