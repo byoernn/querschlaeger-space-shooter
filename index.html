@@ -125,6 +125,8 @@ h2{font-size:18px;margin:18px 0 0}
 #combo span{display:block;font-size:12px;color:#fff}
 #combo.pop b{display:inline-block;animation:cpop .25s ease}
 @keyframes cpop{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+.lockrow{opacity:.55}
+.val .con{color:#ff9aa8;font-style:normal}
 #chips{position:fixed;left:14px;top:calc(var(--st) + 40px);z-index:2;display:grid;gap:4px;pointer-events:none}
 .bchip{position:relative;overflow:hidden;font-size:13px;font-weight:700;padding:2px 9px;border-radius:7px;background:#3ef0ff1f;color:#bff8ff;white-space:nowrap}
 .bchip i{position:absolute;left:0;bottom:0;height:2px;background:var(--acc)}
@@ -230,7 +232,7 @@ input[type=range]{width:150px;height:44px;accent-color:var(--acc)}
     </header>
     <div class="hero">
       <canvas id="prev"></canvas>
-      <div class="heroInfo">Rekord: <b>Welle <span id="hgBest">0</span></b><br>Spezial: <b id="hgSpec">Nova-Schlag</b></div>
+      <div class="heroInfo">Rekord: <b>Welle <span id="hgBest">0</span></b><br>Ausrüstung: <b id="hgSpec">Nova-Schlag</b></div>
     </div>
     <button id="start">Start · Endlos-Modus</button>
     <h2 class="smh">Sektorkarte</h2>
