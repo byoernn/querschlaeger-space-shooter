@@ -255,9 +255,10 @@ function loadSave(fallback) {
 }
 // ================= Diagnostics =================
 // Opt-in play log for balancing: runs, waves, damage, frame rate, choices, purchases, errors.
-const DIAG_KEY = 'querschlaeger.diag', DIAG_VER = 'p10';
+const DIAG_KEY = 'querschlaeger.diag', DIAG_VER = 'p11';
 let DL = null;
 function diagLoad() { if (DL) return DL; try { DL = JSON.parse(localStorage.getItem(DIAG_KEY)); } catch (e) {} if (!DL || !DL.runs) DL = { runs: [], buys: [], err: [] }; return DL; }
+function diagInc(k, v) { if (!diagOn() || !v) return; const L = diagLoad(); L.inc = L.inc || {}; L.inc[k] = (L.inc[k] || 0) + v; diagSave(); }
 function diagSave() { if (!DL) return; DL.runs = DL.runs.slice(-15); DL.buys = DL.buys.slice(-150); DL.err = DL.err.slice(-30); try { localStorage.setItem(DIAG_KEY, JSON.stringify(DL)); } catch (e) {} }
 const diagOn = () => !!(save.opt && save.opt.diag);
 const r1 = v => Math.round(v * 10) / 10;
@@ -272,7 +273,7 @@ function diagStart() {
     cfg: { cr: save.credits, best: save.best, runs: save.runs, rank: save.rank, prest: save.prest, up: Object.assign({}, save.up), gun: save.gun, gun2: g.gun2 ? g.gun2.id : '', sp: save.equip + (save.sp[save.equip] | 0),
       pil: save.pilot, def: save.def, parts: save.partsOn.slice(0, partSlots()), haz: HAZ.filter(h => hazOn(h.id)).map(h => h.id), perk: Object.assign({}, save.perk), start: Object.assign({}, g.mods),
       st: { hull: Math.round(g.st.hull), sh: Math.round(g.shMax), dmg: r1(g.st.dmg), rate: r1(g.st.rate), multi: g.st.multi, bounce: g.st.bounce, pierce: g.st.pierce } },
-    waves: [], cards: [], caps: [], ev: [], boss: [], hits: {} } };
+    waves: [], cards: [], caps: [], ev: [], boss: [], hits: {}, src: {} } };
   diagWaveReset();
 }
 function diagWaveReset() { const d = G.dg; Object.assign(d, { wt: performance.now(), k0: G.kills, c0: G.credits, hl: 0, sl: 0, fs: 0, fn: 0, fmin: 999, enMax: 0, bMax: 0 }); }
@@ -286,6 +287,8 @@ function diagFrame(dt, raw) {
   if (G.en.length > d.enMax) d.enMax = G.en.length; if (G.bullets.length > d.bMax) d.bMax = G.bullets.length;
 }
 function diagHit(amount, sh, src) { const d = G.dg; if (!d) return; d.hl += amount; d.sl += sh; d.run.hits[src] = r1((d.run.hits[src] || 0) + amount + sh); if (amount > 0) d.last = src; }
+// credit income by source, for balancing
+function cr(k, v) { G.credits += v; const d = G.dg; if (d) d.run.src[k] = Math.round((d.run.src[k] || 0) + v); }
 function diagNote(k, v) { const d = G && G.dg; if (d) d.run[k].push([G.wave, v]); }
 function diagEnd() {
   const g = G, d = g && g.dg; if (!d || d.done) return;
@@ -297,7 +300,7 @@ function diagEnd() {
 function diagText() {
   const L = diagLoad();
   const head = ['Querschläger – Diagnoseprotokoll', 'Version ' + DIAG_VER + ' · ' + new Date().toISOString(), 'Flüge: ' + L.runs.length + ' · Käufe: ' + L.buys.length + ' · Fehler: ' + L.err.length,
-    'waves-Spalten: [Welle, Sekunden, Abschüsse, Credits, Hüllenschaden, Schildschaden, FPS-Schnitt, FPS-Min, max Gegner, max Geschosse, Schnellflug]', ''];
+    'waves-Spalten: [Welle, Sekunden, Abschüsse, Credits, Hüllenschaden, Schildschaden, FPS-Schnitt, FPS-Min, max Gegner, max Geschosse, Schnellflug]', 'src = Credits im Flug nach Quelle, inc = Credits im Hangar (Slot, Missionen, Erfolge, Rang, täglich)', ''];
   for (const r of L.runs) head.push('Flug ' + r.t.slice(0, 16).replace('T', ' ') + ': Welle ' + (r.end ? r.end.wave : '?') + ', ' + (r.end ? r.end.cause : '?') + ', ' + (r.end ? r.end.dur + ' s' : ''));
   return head.join('\n') + '\n\n' + JSON.stringify(L);
 }
@@ -638,7 +641,7 @@ function startWave() {
   if (newSec) {
     const first = ns > (save.maxSec | 0);
     let sub = secDef(ns).d;
-    if (first) { save.maxSec = ns; const bonus = 60 * (ns + 1); G.credits += bonus; sub = T('Neuer Sektor entdeckt! +', 'New sector discovered! +') + bonus + ' Credits'; buzz('record'); persist(); }
+    if (first) { save.maxSec = ns; const bonus = 60 * (ns + 1); cr('sektor', bonus); sub = T('Neuer Sektor entdeckt! +', 'New sector discovered! +') + bonus + ' Credits'; buzz('record'); persist(); }
     banner(T('Sektor ', 'Sector ') + (ns + 1) + ' · ' + secName(ns), fastTxt && !first ? fastTxt : sub, first ? 3.8 : G.fast ? 1.8 : 3);
   }
   else if (n === G.best0 + 1 && G.best0 > 0) { const ng = GUNS.find(x => x.req === n - 1 && x.req > 0); banner(T('Neuer Rekord!', 'New best!'), ng ? T('Neues Geschütz im Hangar: ', 'New gun in the hangar: ') + ng.name + '!' : T('Welle ' + n + ' – so weit warst du noch nie.', 'Wave ' + n + ' – you have never been this far.'), 3); buzz('record'); }
@@ -775,9 +778,9 @@ function kill(e, src) {
   // combo chain: kills in quick succession raise a credit multiplier
   g.combo++; g.comboT = 2.6; if (g.combo > g.comboMax) g.comboMax = g.combo;
   if (g.combo >= 10 && g.combo % 10 === 0) { callout(T('Kette ', 'Combo ') + g.combo, 'Credits ×' + fmtD(comboMult(g.combo), 2), '#ffd23f'); sfx('trick'); buzz('pick'); }
-  let bonus = 0, trick = null;
+  let bonus = 0, trick = null, bankB = 0;
   if (src && src.bn > 0) {
-    bonus = Math.ceil(e.val * 0.5 * Math.min(src.bn, 4) * (g.pil.bankK || 1));
+    bonus = Math.ceil(e.val * 0.5 * Math.min(src.bn, 4) * (g.pil.bankK || 1)); bankB = bonus;
     if (src.bn >= 3) trick = T('Billardmeister', 'Billiard Master'); else if (src.bn === 2) trick = T('Doppelbande', 'Double Bank');
     else { floatText(e.x, e.y - e.r - 8, T('Querschläger +', 'Ricochet +') + bonus, '#ffd23f'); buzz('tick'); coin(); }
   }
@@ -790,7 +793,9 @@ function kill(e, src) {
     callout(trick, '+' + bonus + ' Credits', '#ffd23f'); floatText(e.x, e.y - e.r - 8, '+' + bonus, '#ffd23f');
     sfx('trick'); buzz('pick'); coins(3);
   }
-  g.credits += Math.round((e.val + bonus) * comboMult(g.combo)); g.kills++;
+  { const tot = Math.round((e.val + bonus) * comboMult(g.combo)), bb = bankB || 0;
+    cr(e.boss ? 'boss' : 'kill', e.val); if (bb) cr('bank', bb); if (bonus - bb) cr('multi', bonus - bb); if (tot - e.val - bonus) cr('combo', tot - e.val - bonus); }
+  g.kills++;
   if (e.type in INTEL) save.intel[e.type] = (save.intel[e.type] | 0) + 1;
   if (e.elite) { save.intel.elite = (save.intel.elite | 0) + 1; track('elite'); if (Math.random() < 0.4) dropCap(e.x, e.y); }
   if (e.elite === 'explosiv') for (let i = 0; i < 8; i++) eshot(e.x, e.y, i / 8 * TAU, 120, 8 + g.wave * 0.6);
@@ -876,8 +881,8 @@ function damage(amount, src) {
 }
 function breakRock(d) {
   d.dead = true; particles(d.x, d.y, 18, '#b98d64', 140, 0.7, 3);
-  if (d.met) { const v = 2 + Math.floor(G.wave / 4); G.credits += v; floatText(d.x, d.y, '+' + v, '#ffd23f'); particles(d.x, d.y, 6, '#ffd23f', 100, 0.5, 2.5); coin(); }
-  else G.credits += 1;
+  if (d.met) { const v = 2 + Math.floor(G.wave / 4); cr('event', v); floatText(d.x, d.y, '+' + v, '#ffd23f'); particles(d.x, d.y, 6, '#ffd23f', 100, 0.5, 2.5); coin(); }
+  else cr('fels', 1);
 }
 // ================= Events =================
 function startEvent(type) {
@@ -897,12 +902,12 @@ function eventKill(e) {
   explode(e.x, e.y, e.r, e.col); sfx('boom'); G.shake = Math.max(G.shake, 8);
   particles(e.x, e.y, 30, '#ffd23f', 200, 0.9, 3);
   if (e.type === 'frachter') {
-    g.credits += e.loot; track('frachter');
+    cr('event', e.loot); track('frachter');
     floatText(e.x, e.y - 20, '+' + e.loot, '#ffd23f'); callout(T('Schatz geborgen!', 'Treasure secured!'), '+' + e.loot + ' Credits', '#ffd23f');
     coins(8, 60); buzz('record'); dropCap(e.x, e.y);
   } else {
     callout(T('Versorgung!', 'Supplies!'), T('Wähle ein Modul', 'Choose a module'), '#7dff9b'); buzz('record'); sfx('pickup');
-    if (pickMods(1).length) g.cardsPending = 0.5; else { g.credits += 40; floatText(e.x, e.y, '+40', '#ffd23f'); coins(4); }
+    if (pickMods(1).length) g.cardsPending = 0.5; else { cr('event', 40); floatText(e.x, e.y, '+40', '#ffd23f'); coins(4); }
   }
 }
 
@@ -977,12 +982,12 @@ function collect(c) {
   } else if (c.cls === 'inst') {
     const keys = Object.keys(INSTANTS), k = keys[Math.random() * keys.length | 0];
     if (k === 'repair') g.hull = Math.min(g.st.hull, g.hull + g.st.hull * 0.3);
-    else if (k === 'cash') { const v = 8 + g.wave * 3; g.credits += v; floatText(c.x, c.y - 14, '+' + v, '#ffd23f'); for (let i = 0; i < 5; i++) setTimeout(coin, i * 70); }
+    else if (k === 'cash') { const v = 8 + g.wave * 3; cr('kapsel', v); floatText(c.x, c.y - 14, '+' + v, '#ffd23f'); for (let i = 0; i < 5; i++) setTimeout(coin, i * 70); }
     else if (g.spActive <= 0) g.sp = Math.min(100, g.sp + 50);
     name = INSTANTS[k].n; desc = INSTANTS[k].d; col = '#7dff9b'; names = Object.values(INSTANTS).map(x => x.n);
   } else {
     const k = pickMods(1)[0];
-    if (!k) { g.credits += 20; name = INSTANTS.cash.n; desc = T('Alle Module voll · +20 Credits', 'All modules maxed · +20 credits'); col = '#ffd23f'; names = [name]; }
+    if (!k) { cr('kapsel', 20); name = INSTANTS.cash.n; desc = T('Alle Module voll · +20 Credits', 'All modules maxed · +20 credits'); col = '#ffd23f'; names = [name]; }
     else { addMod(k); name = MODS[k].n + ' ' + roman(g.mods[k]); desc = MODS[k].d; col = RAR[MODS[k].r].c; names = Object.values(MODS).map(x => x.n); }
   }
   particles(c.x, c.y, 18, col, 180, 0.6, 3); g.rings.push({ x: c.x, y: c.y, r: 6, max: 44, t: 0, col });
@@ -1127,7 +1132,7 @@ function update(dt) {
     } else if (!g.en.length) {
       g.evQ = null;
       if (g.genMax && g.gen < g.genMax) { g.gen = g.genMax; floatText(ship.x, ship.y - 40, T('Generator voll', 'Generator full'), '#c45bff'); }
-      const bonus = 5 * g.wave; g.credits += bonus; for (let i = 0; i < 4; i++) setTimeout(coin, 300 + i * 80);
+      const bonus = 5 * g.wave; cr('welle', bonus); for (let i = 0; i < 4; i++) setTimeout(coin, 300 + i * 80);
       banner(T('Welle ' + g.wave + ' geschafft', 'Wave ' + g.wave + ' cleared'), '+' + bonus + T(' Credits Bonus', ' bonus credits'), 2.2);
       g.between = g.fast ? 0.9 : 2.4;
       if (g.wave % 5 === 0 || g.wave === 2) { g.cardsPending = 1.1; g.between = Math.max(g.between, 1.6); }
@@ -1217,7 +1222,7 @@ function update(dt) {
       if (!o.orb || o.dead) continue;
       if ((b.x - o.x) ** 2 + (b.y - o.y) ** 2 < (o.r + 3) ** 2) {
         o.dead = true; particles(o.x, o.y, 12, '#ff8adf', 150, 0.45, 2.6); G.rings.push({ x: o.x, y: o.y, r: 3, max: 26, t: 0, col: '#ff8adf' });
-        addCharge(1.5); G.credits += 1; sfx('hit'); track('orbs');
+        addCharge(1.5); cr('kugel', 1); sfx('hit'); track('orbs');
         if (b.p > 0) b.p--; else b.dead = true;
         break;
       }
@@ -2447,7 +2452,7 @@ function applyRankUps() {
   const ri = rankInfo(save.xp), ups = [];
   while (save.rank < ri.r) {
     const r = ++save.rank, x = RANK_REW[r] || {};
-    save.credits += 75 * r;
+    save.credits += 75 * r; diagInc('rang', 75 * r);
     if (x.color && !save.owned.color.includes(x.color)) save.owned.color.push(x.color);
     if (x.shape && !save.owned.shape.includes(x.shape)) save.owned.shape.push(x.shape);
     ups.push(r);
@@ -2522,7 +2527,7 @@ function claim(b) {
     save.misDone = (save.misDone | 0) + 1; save.xp += 50;
     save.mis.splice(i, 1, newMission(save.mis.map(x => x.id)));
   }
-  save.credits += pay;
+  save.credits += pay; diagInc(b.dataset.ach ? 'erfolg' : 'mission', pay);
   const ups = applyRankUps();
   persist();
   const r = b.getBoundingClientRect();
@@ -2545,7 +2550,7 @@ function checkDaily() {
   $('dailyBtn').textContent = T('Abholen: ', 'Claim: ') + DAILY[day - 1] + ' Credits';
   $('dailyBtn').onclick = () => {
     const old = save.credits;
-    save.credits += DAILY[day - 1]; save.daily = { last: today, streak: day }; persist();
+    save.credits += DAILY[day - 1]; diagInc('taeglich', DAILY[day - 1]); save.daily = { last: today, streak: day }; persist();
     const r = $('dailyBtn').getBoundingClientRect();
     show('daily', false);
     coinBurst(r.x + r.width / 2, r.y, $('hgCred'), 16); confetti(r.x + r.width / 2, r.y, 60); initAudio(); sfx('buy'); buzz('record');
@@ -2589,7 +2594,7 @@ $('spin').addEventListener('click', () => {
     clearInterval(ti);
     const same = res[0] === res[1] && res[1] === res[2] ? 3 : (res[0] === res[1] || res[1] === res[2] || res[0] === res[2]) ? 2 : 1;
     const mult = same === 3 ? 5 : same === 2 ? 2 : 1, pay = slotBase() * mult;
-    save.credits += pay; persist();
+    save.credits += pay; diagInc('slot', pay); persist();
     const el = $('slotRes');
     el.textContent = (same === 3 ? 'Jackpot! ' : same === 2 ? T('Paar! ', 'Pair! ') : '') + '+' + fmtN(pay) + ' Credits';
     el.className = same === 3 ? 'jack' : same === 2 ? 'win' : '';
