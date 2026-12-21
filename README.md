@@ -14,13 +14,17 @@ Endlos-Weltraum-Shooter für das Handy als installierbare Web-App (PWA), mit ein
 
 Lokal: `python3 -m http.server` im Ordner starten und `http://localhost:8000` öffnen.
 
-Keine Build-Schritte, keine Abhängigkeiten: `index.html`, `game.js`, `manifest.json`, `sw.js`, `icons/`, `fonts/`.
+Keine Build-Schritte, keine Abhängigkeiten: `index.html`, `game.js`, `lang-en.js`, `manifest.json`, `manifest-en.json`, `sw.js`, `icons/`, `fonts/`.
 
 Ohne Werbung, ohne Käufe, ohne Tracking. Das Spiel lädt nichts von fremden Servern.
 
+## Sprachen
+
+Deutsch und Englisch (englischer Titel: **Ricochet**). Die Sprache folgt dem Gerät (Deutsch → Deutsch, sonst Englisch) und lässt sich unter Optionen umschalten. Englische Texte stehen in `lang-en.js`, das englische Manifest in `manifest-en.json`.
+
 ## Katalog-Material
 
-`store/de/`: fünf Hochformat-Screenshots (1082×1922) und Cover (1920×1080, 1024×500).
+`store/de/` und `store/en/`: je fünf Hochformat-Screenshots (1082×1922) und Cover (1920×1080, 1024×500).
 
 ## Lizenzen
 

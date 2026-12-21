@@ -11,6 +11,19 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Querschläger">
 <link rel="manifest" href="manifest.json">
+<script>
+// Language: saved choice, else the device language (German → de, everything else → en)
+(function () {
+  var l; try { l = JSON.parse(localStorage.getItem('querschlaeger.v1')).opt.lang; } catch (e) {}
+  if (l !== 'de' && l !== 'en') l = /^de\b/i.test(navigator.language || '') ? 'de' : 'en';
+  document.documentElement.lang = l;
+  if (l === 'en') {
+    document.title = 'Ricochet';
+    document.querySelector('link[rel=manifest]').href = 'manifest-en.json';
+    document.querySelector('meta[name=apple-mobile-web-app-title]').content = 'Ricochet';
+  }
+})();
+</script>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -322,6 +335,7 @@ input[type=range]{width:150px;height:44px;accent-color:var(--acc)}
 </section>
 <canvas id="fx"></canvas>
 
+<script src="lang-en.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
