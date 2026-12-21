@@ -116,12 +116,18 @@ const MODS = {
   homing: { n: 'Suchkopf', d: 'Geschosse lenken nach dem ersten Abprall ins Ziel', max: 2, r: 3 },
 };
 const BOOST_T = 10;
+const EVENTS = {
+  frachter: { n: 'Schatzfrachter', d: 'Schieß ihn ab, bevor er entkommt!', first: 'Ein Frachter voller Credits! Er flieht nach ein paar Sekunden – schieß ihn vorher ab.' },
+  meteor: { n: 'Meteorschauer', d: 'Brocken bringen Credits, Metall lenkt Schüsse um.', first: 'Zerschieß die Brocken für Credits. Metallbrocken lenken deine Schüsse um – nutze sie!' },
+  kiste: { n: 'Versorgungskiste', d: 'Aufschießen – darin wartet ein Modul deiner Wahl.', first: 'Schieß die Kiste auf, bevor sie vorbeitreibt – du darfst dir ein Modul aussuchen.' },
+};
+const comboMult = n => 1 + 0.02 * Math.min(n, 25);
 
 // ================= Save =================
 const SAVE_KEY = 'querschlaeger.v1';
 const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 const defSave = () => ({ credits: 0, best: 0, runs: 0, up: {}, sp: { nova: 1 }, equip: 'nova', shape: 'pfeil', color: 'eis',
-  owned: { shape: ['pfeil'], color: ['eis'] }, stats: {}, mis: [], misDone: 0, xp: 0, rank: 1, ach: {}, daily: { last: '', streak: 0 }, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true, mus: 0.6, sfx: 0.8, shake: !RM } });
+  owned: { shape: ['pfeil'], color: ['eis'] }, stats: {}, mis: [], misDone: 0, xp: 0, rank: 1, ach: {}, daily: { last: '', streak: 0 }, seen: {}, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true, mus: 0.6, sfx: 0.8, shake: !RM } });
 let save = defSave();
 function loadSave(fallback) {
   let d = null;
@@ -129,7 +135,7 @@ function loadSave(fallback) {
   if (!d && fallback) d = fallback;
   if (d && typeof d === 'object') {
     const def = defSave();
-    save = Object.assign(def, d, { opt: Object.assign(def.opt, d.opt || {}), owned: Object.assign(def.owned, d.owned || {}), sp: Object.assign({ nova: 1 }, d.sp || {}) });
+    save = Object.assign(def, d, { opt: Object.assign(def.opt, d.opt || {}), owned: Object.assign(def.owned, d.owned || {}), seen: Object.assign({}, d.seen || {}), sp: Object.assign({ nova: 1 }, d.sp || {}) });
   }
 }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
@@ -239,7 +245,7 @@ function noise(dur, vol, freq) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   s.connect(f); f.connect(g); g.connect(sfxBus); s.start(t); s.stop(t + dur);
 }
-const lastS = {}, GAP = { shoot: 75, hit: 45, boing: 60, block: 60, boom: 45 };
+const lastS = {}, GAP = { trick: 120, shoot: 75, hit: 45, boing: 60, block: 60, boom: 45 };
 function sfx(n) {
   if (!AC || !save.opt.sound || AC.state !== 'running') return;
   const now = performance.now(); if (lastS[n] && now - lastS[n] < (GAP[n] || 0)) return; lastS[n] = now;
@@ -256,6 +262,7 @@ function sfx(n) {
       case 'buy': tone(660, 1320, 0.12, 'triangle', 0.14); break;
       case 'wave': tone(440, 880, 0.25, 'triangle', 0.1); break;
       case 'charged': tone(990, 1980, 0.2, 'sine', 0.1); break;
+      case 'trick': { const t = AC.currentTime; [784, 988, 1175, 1568].forEach((f, i) => note(sfxBus, f, t + i * 0.055, 0.14, 'square', 0.04)); break; }
       case 'pickup': tone(520, 1560, 0.15, 'triangle', 0.12); setTimeout(() => AC && tone(1040, 2080, 0.12, 'sine', 0.08), 70); break;
     }
   } catch (e) {}
@@ -366,7 +373,7 @@ function newRun() {
     kills: 0, credits: 0, sp: 0, spId: save.equip, spLv: Math.max(1, save.sp[save.equip] | 0), spActive: 0, spDur: 1, spReadyNotified: false,
     aim: -PI / 2, firing: false, aimed: false, fireT: 0,
     bullets: [], eb: [], en: [], deb: [], parts: [], fx: [], rings: [], missiles: [], sats: [], nova: null,
-    t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, sec: 0, mods: {}, boost: {}, caps: [], tut: save.tut ? 0 : 1, tutT: 0, rerolls: 1 + (save.rank >= 5 ? 1 : 0), rs: {}, misNote: {}, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, dead: false, deadT: 0, wallFlash: [] };
+    t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, sec: 0, mods: {}, boost: {}, caps: [], tut: save.tut ? 0 : 1, tutT: 0, rerolls: 1 + (save.rank >= 5 ? 1 : 0), rs: {}, misNote: {}, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, combo: 0, comboT: 0, comboMax: 0, call: null, evQ: null, meteorT: 0, crateSec: -1, dead: false, deadT: 0, wallFlash: [] };
 }
 
 // ================= Spawning =================
@@ -404,6 +411,13 @@ function startWave() {
     const cnt = Math.min(6 + Math.floor(n * 1.6), 45), gap = Math.max(0.35, 1.3 - n * 0.03);
     for (let i = 0; i < cnt; i++) q.push({ d: gap * rnd(0.5, 1.5), type: pick() });
     if (n >= 7) for (let k = 0; k < Math.floor((n - 4) / 3); k++) q.splice(Math.random() * q.length | 0, 0, { d: 1.2, type: 'squad' });
+    if (n >= 4 && Math.random() < 0.35) {
+      const opts = [['frachter', 3], ['meteor', 2]];
+      if (n >= 6 && G.crateSec !== secOf(n)) opts.push(['kiste', 1.6]);
+      let r = Math.random() * opts.reduce((a, o) => a + o[1], 0), type = opts[0][0];
+      for (const [t, w] of opts) if ((r -= w) <= 0) { type = t; break; }
+      G.evQ = { type, t: rnd(3, 7) };
+    }
   }
   const ns = secOf(n), newSec = ns !== G.sec;
   if (newSec) { G.sec = ns; setSector(ns); }
@@ -514,15 +528,32 @@ function hurtEnemy(e, dmg, src, ignoreBubble) {
   e.hp -= dmg; e.flash = 0.07;
   if (e.hp <= 0) kill(e, src);
 }
+function callout(txt, sub, col) { G.call = { txt, sub: sub || '', col, t: 1.4 }; }
+function coins(n, gap) { for (let i = 0; i < n; i++) setTimeout(coin, i * (gap || 70)); }
 function kill(e, src) {
   if (e.dead) return;
   e.dead = true;
-  let bonus = 0;
+  const g = G;
+  if (e.ev) { eventKill(e); return; }
+  // combo chain: kills in quick succession raise a credit multiplier
+  g.combo++; g.comboT = 2.6; if (g.combo > g.comboMax) g.comboMax = g.combo;
+  if (g.combo >= 10 && g.combo % 10 === 0) { callout('Kette ' + g.combo, 'Credits ×' + comboMult(g.combo).toFixed(2).replace('.', ','), '#ffd23f'); sfx('trick'); buzz('pick'); }
+  let bonus = 0, trick = null;
   if (src && src.bn > 0) {
     bonus = Math.ceil(e.val * 0.5 * Math.min(src.bn, 4));
-    floatText(e.x, e.y - e.r - 8, 'Querschläger +' + bonus, '#ffd23f'); buzz('tick'); coin();
+    if (src.bn >= 3) trick = 'Billardmeister'; else if (src.bn === 2) trick = 'Doppelbande';
+    else { floatText(e.x, e.y - e.r - 8, 'Querschläger +' + bonus, '#ffd23f'); buzz('tick'); coin(); }
   }
-  G.credits += e.val + bonus; G.kills++;
+  if (src) {
+    src.kc = (src.kc | 0) + 1;
+    if (src.kc >= 2) { bonus += e.val * (src.kc - 1); trick = src.kc === 2 ? 'Doppeltreffer' : src.kc === 3 ? 'Dreifachtreffer' : 'Kettenreaktion ×' + src.kc; }
+  }
+  if (trick) {
+    if (!src.tricked) { src.tricked = 1; track('trick'); }
+    callout(trick, '+' + bonus + ' Credits', '#ffd23f'); floatText(e.x, e.y - e.r - 8, '+' + bonus, '#ffd23f');
+    sfx('trick'); buzz('pick'); coins(3);
+  }
+  g.credits += Math.round((e.val + bonus) * comboMult(g.combo)); g.kills++;
   track('kills'); if (bonus) track('bank'); if (e.boss) track('bosses'); if (e.type === 'waechter') track('waechter');
   addCharge(e.boss ? 100 : e.val * 2.4);
   if (bonus && G.mods.resonanz) addCharge(e.val * 2.4 * G.mods.resonanz);
@@ -546,13 +577,40 @@ function damage(amount) {
   if (G.dead || (G.spActive > 0 && G.spId === 'aegis')) return;
   G.shieldDelay = 2.5;
   if (G.shield > 0) { const a = Math.min(G.shield, amount); G.shield -= a; amount -= a; }
-  if (amount > 0) { G.hull -= amount; G.hitFlash = 0.35; buzz('hull'); sfx('hurt'); }
+  if (amount > 0) { G.hull -= amount; G.hitFlash = 0.35; buzz('hull'); sfx('hurt'); if (G.combo >= 5) floatText(ship.x, ship.y - 40, 'Kette gerissen', '#ff9a9a'); G.combo = 0; }
   else sfx('block');
   G.shake = Math.max(G.shake, 6);
   if (G.hull <= 0) die();
 }
 function breakRock(d) {
-  d.dead = true; particles(d.x, d.y, 18, '#b98d64', 140, 0.7, 3); G.credits += 1;
+  d.dead = true; particles(d.x, d.y, 18, '#b98d64', 140, 0.7, 3);
+  if (d.met) { const v = 2 + Math.floor(G.wave / 4); G.credits += v; floatText(d.x, d.y, '+' + v, '#ffd23f'); particles(d.x, d.y, 6, '#ffd23f', 100, 0.5, 2.5); coin(); }
+  else G.credits += 1;
+}
+// ================= Events =================
+function startEvent(type) {
+  const g = G, ev = EVENTS[type], first = !save.seen[type];
+  if (first) { save.seen[type] = 1; persist(); }
+  banner(ev.n, first ? ev.first : ev.d, first ? 3.6 : 2.4); sfx('charged'); buzz('pick');
+  const hm = hpMult(), base = { t: 0, ph: rnd(0, TAU), arc: 0, shoot: 0, fire: 0, bub: 0, bubM: 0, bubT: 0, flash: 0, val: 0, ev: true };
+  if (type === 'frachter') {
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    g.en.push(Object.assign(base, { type, x: dir > 0 ? -40 : W + 40, y: ST / S + rnd(125, 175), r: 20, hp: 75 * hm, mhp: 75 * hm, spd: 50, dir, col: '#ffd23f', loot: 20 + 6 * g.wave }));
+  } else if (type === 'meteor') { g.meteorT = 6; g.metT = 0; }
+  else { g.crateSec = g.sec; g.en.push(Object.assign(base, { type, x: rnd(90, W - 90), y: -30, r: 18, hp: 110 * hm, mhp: 110 * hm, spd: 30, col: '#7dff9b' })); }
+}
+function eventKill(e) {
+  const g = G;
+  explode(e.x, e.y, e.r, e.col); sfx('boom'); G.shake = Math.max(G.shake, 8);
+  particles(e.x, e.y, 30, '#ffd23f', 200, 0.9, 3);
+  if (e.type === 'frachter') {
+    g.credits += e.loot; track('frachter');
+    floatText(e.x, e.y - 20, '+' + e.loot, '#ffd23f'); callout('Schatz geborgen!', '+' + e.loot + ' Credits', '#ffd23f');
+    coins(8, 60); buzz('record'); dropCap(e.x, e.y);
+  } else {
+    callout('Versorgung!', 'Wähle ein Modul', '#7dff9b'); buzz('record'); sfx('pickup');
+    if (pickMods(1).length) g.cardsPending = 0.5; else { g.credits += 40; floatText(e.x, e.y, '+40', '#ffd23f'); coins(4); }
+  }
 }
 
 // ================= Tutorial =================
@@ -742,6 +800,8 @@ function update(dt) {
   }
   g.caps = g.caps.filter(c => !c.dead);
   if (g.shake > 0) g.shake = Math.max(0, g.shake - dt * 40);
+  if (g.comboT > 0) { g.comboT -= dt; if (g.comboT <= 0) g.combo = 0; }
+  if (g.call) { g.call.t -= dt; if (g.call.t <= 0) g.call = null; }
   if (g.hitFlash > 0) g.hitFlash -= dt;
 
   if (g.dead) {
@@ -757,11 +817,21 @@ function update(dt) {
   // waves
   if (g.tut) tutUpdate(dt);
   if (!g.dead && !g.tut) {
+    if (g.evQ && g.between <= 0) { g.evQ.t -= dt; if (g.evQ.t <= 0) { startEvent(g.evQ.type); g.evQ = null; } }
+    if (g.meteorT > 0) {
+      g.meteorT -= dt; g.metT -= dt;
+      if (g.metT <= 0) {
+        g.metT = rnd(0.2, 0.34);
+        const metal = Math.random() < 0.3, r = rnd(11, 19), d = mkDebris(rnd(r + 10, W - r - 10), -r - 10, r, metal, rnd(95, 145), false);
+        d.vx = rnd(-40, 40); d.met = !metal; if (!metal) d.hp = 16 * hpMult(); g.deb.push(d);
+      }
+    }
     if (g.between > 0) { g.between -= dt; if (g.between <= 0) startWave(); }
     else if (g.queue.length) {
       g.spawnT -= dt;
       if (g.spawnT <= 0) { const s = g.queue.shift(); spawn(s.type); g.spawnT = g.queue.length ? g.queue[0].d : 0; }
     } else if (!g.en.length) {
+      g.evQ = null;
       const bonus = 5 * g.wave; g.credits += bonus; for (let i = 0; i < 4; i++) setTimeout(coin, 300 + i * 80);
       banner('Welle ' + g.wave + ' geschafft', '+' + bonus + ' Credits Bonus', 2.2);
       g.between = g.fast ? 0.9 : 2.4;
@@ -899,6 +969,11 @@ function update(dt) {
       case 'drohne': e.y += e.spd * edt; e.x += Math.sin(e.t * 1.2 + e.ph) * 45 * e.amp * edt; break;
       case 'waechter': e.y += e.spd * edt; e.x += Math.sin(e.t * 0.8 + e.ph) * 35 * e.amp * edt; break;
       case 'boss': bossUpdate(e, edt); break;
+      case 'frachter':
+        e.x += e.dir * e.spd * edt; e.y += Math.sin(e.t * 1.7 + e.ph) * 14 * edt;
+        if (e.t > 0.5 && (e.dir > 0 ? e.x > W + 50 : e.x < -50)) { e.dead = true; floatText(W / 2, e.y + 20, 'Entkommen!', '#ff9a9a'); }
+        if (Math.random() < 0.5) g.parts.push({ x: e.x - e.dir * 22, y: e.y, vx: -e.dir * 60, vy: rnd(-10, 10), life: 0.4, max: 0.4, col: '#ffb347', s: 2.5 });
+        continue;
       case 'lauerer':
         e.age += edt;
         if (e.age > 20) { e.leaving = true; e.y -= 130 * edt; if (e.y < -50) { e.dead = true; continue; } }
@@ -917,7 +992,9 @@ function update(dt) {
       }
     }
     if (!e.boss && e.y > ship.y - 14) {
-      e.dead = true; explode(e.x, e.y, e.r, e.col); damage(14 + g.wave * 1.2);
+      e.dead = true;
+      if (e.ev) { floatText(e.x, e.y - 20, 'Verpasst', '#ff9a9a'); continue; }
+      explode(e.x, e.y, e.r, e.col); damage(14 + g.wave * 1.2);
     }
   }
   if (g.boss) $('bossI').style.width = Math.max(0, g.boss.hp / g.boss.mhp * 100) + '%';
@@ -943,6 +1020,7 @@ function update(dt) {
   for (const d of g.deb) {
     if (d.dead) continue;
     d.y += d.vy * dt; d.rot += d.vr * dt; if (d.flash > 0) d.flash -= dt;
+    if (d.vx) { d.x += d.vx * dt; if ((d.x < d.r && d.vx < 0) || (d.x > W - d.r && d.vx > 0)) d.vx = -d.vx; }
     if (d.y > H + 60) d.dead = true;
   }
   // particles & fx
@@ -1067,6 +1145,28 @@ function drawEnemy(e) {
       c.beginPath(); c.arc(0, 0, r * 0.4, 0, TAU); c.fillStyle = e.col; c.fill();
       break;
     }
+    case 'frachter': {
+      c.scale(e.dir, 1);
+      c.globalCompositeOperation = 'lighter';
+      const gl = c.createRadialGradient(0, 0, 4, 0, 0, r * 2.2); gl.addColorStop(0, 'rgba(255,210,63,.35)'); gl.addColorStop(1, 'rgba(255,210,63,0)');
+      c.fillStyle = gl; c.fillRect(-r * 2.2, -r * 2.2, r * 4.4, r * 4.4);
+      c.globalCompositeOperation = 'source-over';
+      poly(c, [[r * 1.3, 0], [r * 0.6, -r * 0.6], [-r, -r * 0.55], [-r * 1.2, 0], [-r, r * 0.55], [r * 0.6, r * 0.6]]); fs(c, '#3a2a05', e.col, 2.5);
+      c.fillStyle = '#ffe9a6';
+      for (let i = -1; i <= 1; i++) { c.beginPath(); c.arc(i * r * 0.5, 0, 3.4, 0, TAU); c.fill(); }
+      c.strokeStyle = '#ffd23f'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-r, 0); c.lineTo(r * 1.1, 0); c.stroke();
+      break;
+    }
+    case 'kiste': {
+      c.rotate(Math.sin(e.t * 1.5) * 0.15);
+      c.strokeStyle = 'rgba(125,255,155,.5)'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(-r, -r); c.lineTo(0, -r * 2.3); c.lineTo(r, -r); c.stroke();
+      c.beginPath(); c.arc(0, -r * 2.3, r * 1.1, PI, 0); c.fillStyle = 'rgba(125,255,155,.18)'; c.fill(); c.stroke();
+      c.beginPath(); c.roundRect(-r, -r, r * 2, r * 2, 4); fs(c, '#0d2a16', e.col, 2.5);
+      c.beginPath(); c.moveTo(-r, -r); c.lineTo(r, r); c.moveTo(r, -r); c.lineTo(-r, r); c.strokeStyle = 'rgba(125,255,155,.45)'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = e.col; c.beginPath(); c.moveTo(0, -7); c.lineTo(6, 0); c.lineTo(0, 7); c.lineTo(-6, 0); c.closePath(); c.fill();
+      break;
+    }
     case 'boss': {
       const p = [];
       for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, rr = i % 2 ? r * 0.82 : r; p.push([Math.cos(a) * rr, Math.sin(a) * rr * 0.8]); }
@@ -1106,7 +1206,7 @@ function drawEnemy(e) {
     c.strokeStyle = 'rgba(143,216,255,' + (0.3 + k * 0.5) + ')'; c.lineWidth = 1.5; c.stroke();
   }
   c.globalCompositeOperation = 'source-over';
-  if (!e.boss && e.hp < e.mhp) {
+  if (!e.boss && (e.hp < e.mhp || e.ev)) {
     const w = r * 2, y = e.y - r - (e.arc ? 16 : 9);
     c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(e.x - r, y, w, 3);
     c.fillStyle = e.col; c.fillRect(e.x - r, y, w * Math.max(0, e.hp / e.mhp), 3);
@@ -1147,6 +1247,13 @@ function drawDebris(d) {
   } else {
     fs(c, d.flash > 0 ? d.cols[1] : d.cols[0], d.cols[1], 1.5);
     c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.arc(d.r * 0.25, -d.r * 0.2, d.r * 0.25, 0, TAU); c.fill();
+    if (d.met) {
+      c.globalCompositeOperation = 'lighter';
+      c.strokeStyle = 'rgba(255,210,63,.9)'; c.lineWidth = 2; c.beginPath();
+      c.moveTo(-d.r * 0.6, -d.r * 0.1); c.lineTo(-d.r * 0.1, d.r * 0.15); c.lineTo(d.r * 0.2, -d.r * 0.45); c.moveTo(-d.r * 0.1, d.r * 0.15); c.lineTo(d.r * 0.35, d.r * 0.5); c.stroke();
+      c.fillStyle = 'rgba(255,210,63,.18)'; c.beginPath(); c.arc(0, 0, d.r * 1.25, 0, TAU); c.fill();
+      c.globalCompositeOperation = 'source-over';
+    }
   }
   c.restore();
 }
@@ -1305,6 +1412,14 @@ function render(dt) {
   c.font = '700 14px "Chakra Petch", system-ui, sans-serif'; c.textAlign = 'center';
   for (const f of g.fx) { c.globalAlpha = Math.min(1, f.t * 2); c.fillStyle = f.col; c.fillText(f.txt, clamp(f.x, 70, W - 70), Math.max(f.y, 110)); }
   c.globalAlpha = 1;
+  if (g.call) {
+    const k = g.call, sc = k.t > 1.25 ? 1 + (k.t - 1.25) / 0.15 * 0.6 : 1, y = ST / S + 228;
+    c.save(); c.translate(W / 2, y); c.scale(sc, sc); c.globalAlpha = Math.min(1, k.t * 2.5);
+    c.font = '800 28px "Chakra Petch", system-ui, sans-serif'; c.lineWidth = 5; c.strokeStyle = 'rgba(5,8,19,.85)';
+    c.strokeText(k.txt, 0, 0); c.fillStyle = k.col; c.fillText(k.txt, 0, 0);
+    if (k.sub) { c.font = '700 15px "Chakra Petch", system-ui, sans-serif'; c.lineWidth = 4; c.strokeText(k.sub, 0, 22); c.fillStyle = '#ffffff'; c.fillText(k.sub, 0, 22); }
+    c.restore();
+  }
 
   // field mask outside walls on wide screens
   c.setTransform(1, 0, 0, 1, 0, 0);
@@ -1335,6 +1450,7 @@ function hud() {
   setIf('cr', Math.floor(g.credits), v => $('hCr').textContent = fmtN(v));
   const act = g.spActive > 0, p = act ? g.spActive / g.spDur * 100 : g.sp;
   setIf('sp', p.toFixed(0), v => spBtn.style.setProperty('--p', v));
+  setIf('combo', g.combo >= 3 ? g.combo : 0, v => { const el = $('combo'); el.hidden = !v; if (v) { el.innerHTML = 'Kette <b>' + v + '</b><span>×' + comboMult(v).toFixed(2).replace('.', ',') + '</span>'; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } });
   const bk = Object.keys(g.boost).map(k => k + Math.ceil(g.boost[k])).join();
   setIf('boosts', bk, () => { $('chips').innerHTML = Object.keys(g.boost).map(k => `<span class="bchip"><i style="width:${g.boost[k] / BOOST_T * 100}%"></i>${BOOSTS[k].n} ${Math.ceil(g.boost[k])}s</span>`).join(''); });
   setIf('spst', act ? 'a' : g.sp >= 100 ? 'r' : 'n', v => { spBtn.classList.toggle('active', v === 'a'); spBtn.classList.toggle('ready', v === 'r'); });
@@ -1348,7 +1464,7 @@ function startRun() {
   tutShow();
   if (save.rank >= 12) { const k = pickMods(1)[0]; if (k) { addMod(k); setTimeout(() => G && toast('Startmodul: ' + MODS[k].n, MODS[k].d, RAR[MODS[k].r].c, [MODS[k].n]), 600); } }
   state = 'play';
-  show('hangar', false); show('over', false); show('pause', false); show('cards', false); $('toast').hidden = true; $('chips').innerHTML = ''; show('hud', true); show('spBtn', true);
+  show('hangar', false); show('over', false); show('pause', false); show('cards', false); $('toast').hidden = true; $('chips').innerHTML = ''; show('hud', true); show('spBtn', true); $('combo').hidden = true;
   $('bossbar').hidden = true;
   spBtn.classList.toggle('left', save.opt.side === 'left');
   $('spIco').innerHTML = ICO[G.spId];
@@ -1369,6 +1485,7 @@ function bankRun() {
     if (m.prog >= m.n) { m.prog = m.n; m.done = true; G.misRun.push(m); }
   }
   for (const k in G.rs) save.stats[k] = (save.stats[k] | 0) + G.rs[k];
+  save.stats.comboMax = Math.max(save.stats.comboMax | 0, G.comboMax);
   G.xpOld = save.xp;
   G.xpGain = G.wave * 10 + G.kills + (G.rs.bank | 0) * 2;
   save.xp += G.xpGain;
@@ -1386,7 +1503,7 @@ function showOver() {
   const rec = bankRun();
   $('oWave').textContent = G.wave; $('oKills').textContent = fmtN(G.kills); $('oBank').textContent = fmtN(G.rs.bank | 0);
   $('oRec').hidden = !rec; $('oBuild').innerHTML = buildHtml();
-  show('hud', false); show('spBtn', false); $('bossbar').hidden = true; $('toast').hidden = true; $('chips').innerHTML = ''; $('tut').hidden = true;
+  show('hud', false); show('spBtn', false); $('combo').hidden = true; $('bossbar').hidden = true; $('toast').hidden = true; $('chips').innerHTML = ''; $('tut').hidden = true;
   show('over', true);
   $('over').scrollTop = 0;
   countUp($('oCr'), 0, Math.floor(G.credits), 1000);
@@ -1418,7 +1535,7 @@ function pauseGame() {
 }
 function toHangar() {
   state = 'menu'; tab = save.mis.some(m => m.done) ? 'missionen' : tab;
-  show('hud', false); show('spBtn', false); show('pause', false); show('over', false); $('bossbar').hidden = true; $('tut').hidden = true;
+  show('hud', false); show('spBtn', false); $('combo').hidden = true; show('pause', false); show('over', false); $('bossbar').hidden = true; $('tut').hidden = true;
   G = null;
   setSector(secOf(save.best)); renderHangar(); show('hangar', true);
 }
@@ -1505,7 +1622,15 @@ function renderHangar() {
     return `<div class="sec${got ? '' : ' lock'}${cur ? ' cur' : ''}"><div class="orb" style="background:radial-gradient(circle at 35% 35%,${c1},${c2} 60%,${sd.bg})"></div>
     <b>${got || i === 0 ? sd.n : 'Unbekannt'}</b><span>Welle ${from}–${to}</span><div class="sbar"><i style="width:${pr * 100}%"></i></div>${cur ? '<em>Dein Rekord</em>' : ''}</div>`;
   }).join('');
-  for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.t === tab);
+  const TAB_REQ = { spezial: 1, aussehen: 2 };
+  if ((save.runs | 0) < (TAB_REQ[tab] || 0)) tab = 'missionen';
+  if (TAB_REQ[tab] && !save.seen['tab_' + tab]) { save.seen['tab_' + tab] = 1; persist(); }
+  for (const b of $('tabs').children) {
+    const t = b.dataset.t, req = TAB_REQ[t] || 0;
+    b.hidden = (save.runs | 0) < req;
+    b.setAttribute('aria-selected', t === tab);
+    if (req) b.classList.toggle('dot', !save.seen['tab_' + t]);
+  }
   const L = $('list');
   const claimable = save.mis.some(m => m.done) || ACH.some(a => !save.ach[a.id] && achVal(a) >= a.n);
   $('tabs').querySelector('[data-t=missionen]').classList.toggle('dot', claimable);
@@ -1613,6 +1738,9 @@ const MIS = [
   { id: 'reach', t: 'Erreiche Welle {n}', key: 'wave', base: 7, run: true, w: 1.3 },
   { id: 'runcr', t: 'Sammle {n} Credits in einem Flug', key: 'credits', base: 150, run: true },
   { id: 'mods', t: 'Sammle {n} Module in einem Flug', key: 'mods', base: 3, run: true, w: 1.2 },
+  { id: 'trick', t: 'Lande {n} Trickschüsse', key: 'trick', base: 4, w: 1.2, req: 3 },
+  { id: 'combo', t: 'Erreiche eine Kette von {n} Abschüssen', key: 'combo', base: 15, run: true, req: 3 },
+  { id: 'frachter', t: 'Plündere {n} Schatzfrachter', key: 'frachter', base: 2, w: 1.3, req: 6 },
 ];
 const ACH = [
   { id: 'w10', t: 'Erreiche Welle 10', k: 'best', n: 10, cr: 100 },
@@ -1627,6 +1755,9 @@ const ACH = [
   { id: 'boss10', t: 'Besiege 10 Bosse', k: 'bosses', n: 10, cr: 400 },
   { id: 'cap50', t: 'Sammle 50 Bonus-Kapseln', k: 'caps', n: 50, cr: 200 },
   { id: 'orb100', t: 'Schieße 100 Plasmakugeln ab', k: 'orbs', n: 100, cr: 250 },
+  { id: 'c50', t: 'Kette von 50 Abschüssen', k: 'comboMax', n: 50, cr: 400 },
+  { id: 'tr100', t: '100 Trickschüsse', k: 'trick', n: 100, cr: 300 },
+  { id: 'fr20', t: 'Plündere 20 Schatzfrachter', k: 'frachter', n: 20, cr: 350 },
 ];
 const RANK_NAMES = ['Kadett', 'Pilot', 'Leutnant', 'Staffelführer', 'Kommandant', 'Kapitän', 'Admiral', 'Legende'];
 const rankTitle = r => RANK_NAMES[Math.min(RANK_NAMES.length - 1, Math.floor((r - 1) / 3))];
@@ -1657,7 +1788,7 @@ const misDef = id => MIS.find(m => m.id === id);
 const misText = m => misDef(m.id).t.replace('{n}', fmtN(m.n));
 const misReward = m => Math.round(40 * (1 + tier() * 0.6) * (misDef(m.id).w || 1) / 5) * 5;
 function newMission(excl) {
-  const pool = MIS.filter(m => !excl.includes(m.id)), m = pool[Math.random() * pool.length | 0];
+  const pool = MIS.filter(m => !excl.includes(m.id) && (save.best | 0) >= (m.req || 0)), m = pool[Math.random() * pool.length | 0];
   const n = m.id === 'reach' ? Math.max(m.base + 3 * tier(), Math.min((save.best | 0) + 1, 8 + 4 * tier())) : Math.round(m.base * (1 + 0.5 * tier()));
   return { id: m.id, n, prog: 0, done: false };
 }
@@ -1670,6 +1801,7 @@ function runVal(key) {
   if (!G) return 0;
   if (key === 'wave') return G.wave;
   if (key === 'credits') return Math.floor(G.credits);
+  if (key === 'combo') return G.comboMax;
   if (key === 'mods') return Object.values(G.mods).reduce((a, b) => a + b, 0);
   return G.rs[key] | 0;
 }
@@ -1849,7 +1981,7 @@ function boot(data) {
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 addEventListener('resize', () => { resize(); });
-if (location.search.includes('debug')) window.__dbg = { G: () => G, setWave: n => { G.wave = n - 1; G.queue = []; G.en = []; G.between = 0.01; } };
+if (location.search.includes('debug')) window.__dbg = { G: () => G, ev: t => startEvent(t), kill: (e, s) => kill(e, s), setWave: n => { G.wave = n - 1; G.queue = []; G.en = []; G.between = 0.01; } };
 window.claude?.hot?.snapshot?.(() => ({ save }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 }
