@@ -128,6 +128,9 @@ h2{font-size:18px;margin:18px 0 0}
 #combo.pop b{display:inline-block;animation:cpop .25s ease}
 @keyframes cpop{0%{transform:scale(1.5)}100%{transform:scale(1)}}
 .lockrow{opacity:.55}
+.hz{color:var(--hot);font-size:13px;margin-left:4px}
+.buy.star{background:linear-gradient(135deg,#ffe27a,#b03cff);color:#140620}
+.mult{color:var(--hot);font-weight:700;margin:-6px 0 8px;font-size:14px}
 h2 .hsub{font-size:13px;color:var(--mut);font-weight:600;margin-left:6px}
 .row.intel canvas{width:60px;height:60px;flex:none;align-self:flex-start;background:#ffffff08;border-radius:12px}
 .val .con{color:#ff9aa8;font-style:normal}
@@ -252,6 +255,7 @@ input[type=range]{width:150px;height:44px;accent-color:var(--acc)}
       <button role="tab" data-t="aussehen" aria-selected="false">Aussehen</button>
       <button role="tab" data-t="ausruestung" aria-selected="false">Ausrüstung</button>
       <button role="tab" data-t="datei" aria-selected="false">Aufklärung</button>
+      <button role="tab" data-t="kommando" aria-selected="false">Kommando</button>
       <button role="tab" data-t="optionen" aria-selected="false">Optionen</button>
     </nav>
     <div id="list"></div>
@@ -287,6 +291,7 @@ input[type=range]{width:150px;height:44px;accent-color:var(--acc)}
       <div><b id="oBank">0</b><span>Querschläger</span></div>
     </div>
     <div class="tally cred"><span class="gem"></span><b id="oCr">0</b><span>Credits</span></div>
+    <p id="oMult" class="mult" hidden></p>
     <div class="xpbox"><div class="xph"><b id="oRank">Rang 1</b><span id="oXpT">+0 EP</span></div><div class="prog xp"><i id="oXp"></i></div><p id="oUp" class="rec" hidden></p></div>
     <div id="oMis" class="build"></div>
     <div class="slot">
