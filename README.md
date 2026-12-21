@@ -22,6 +22,10 @@ Ohne Werbung, ohne Käufe, ohne Tracking. Das Spiel lädt nichts von fremden Ser
 
 Deutsch und Englisch (englischer Titel: **Ricochet**). Die Sprache folgt dem Gerät (Deutsch → Deutsch, sonst Englisch) und lässt sich unter Optionen umschalten. Englische Texte stehen in `lang-en.js`, das englische Manifest in `manifest-en.json`.
 
+## Fortschrittsdatei (optional)
+
+Nach jedem Speichern schreibt das Spiel zusätzlich `localStorage['truegames.progress']` (Format v1): EP, Rang mit Titel, alle Erfolge mit Zeitpunkt des ersten Erreichens und die beste Welle, Titel jeweils auf Deutsch und Englisch. Ein Launcher wie TrueGames kann das anzeigen. Im Browser bleibt der Eintrag ungenutzt; das Spiel hängt von nichts davon ab.
+
 ## Katalog-Material
 
 `store/de/` und `store/en/`: je fünf Hochformat-Screenshots (1082×1922) und Cover (1920×1080, 1024×500).

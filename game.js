@@ -242,7 +242,7 @@ const comboMult = n => 1 + 0.02 * Math.min(n, 25);
 const SAVE_KEY = 'querschlaeger.v1';
 const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 const defSave = () => ({ credits: 0, best: 0, runs: 0, up: {}, sp: { nova: 1 }, equip: 'nova', gun: 'blaster', guns: ['blaster'], gun2: '', def: '', defs: [], parts: [], partsOn: [], pilot: 'rekrut', pilots: ['rekrut'], haz: {}, stars: 0, starsTot: 0, prest: 0, perk: {}, shape: 'pfeil', color: 'eis',
-  owned: { shape: ['pfeil'], color: ['eis'] }, stats: {}, mis: [], misDone: 0, xp: 0, rank: 1, ach: {}, daily: { last: '', streak: 0 }, seen: {}, intel: {}, intelSeen: {}, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true, mus: 0.6, sfx: 0.8, shake: !RM } });
+  owned: { shape: ['pfeil'], color: ['eis'] }, stats: {}, mis: [], misDone: 0, xp: 0, rank: 1, ach: {}, achAt: {}, daily: { last: '', streak: 0 }, seen: {}, intel: {}, intelSeen: {}, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true, mus: 0.6, sfx: 0.8, shake: !RM } });
 let save = defSave();
 function loadSave(fallback) {
   let d = null;
@@ -301,7 +301,7 @@ function diagText() {
   for (const r of L.runs) head.push('Flug ' + r.t.slice(0, 16).replace('T', ' ') + ': Welle ' + (r.end ? r.end.wave : '?') + ', ' + (r.end ? r.end.cause : '?') + ', ' + (r.end ? r.end.dur + ' s' : ''));
   return head.join('\n') + '\n\n' + JSON.stringify(L);
 }
-function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+function persist() { if (typeof writeTrueGamesProgress === 'function') writeTrueGamesProgress(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 const upCost = (u, l) => Math.round(u.base * Math.pow(u.g, l) * (1 - 0.05 * perk('rabatt')));
 const spCost = (s, l) => l === 0 ? s.unlock : Math.round(s.base * Math.pow(s.g, l - 1));
 
@@ -2478,6 +2478,25 @@ function runVal(key) {
 }
 function misLive(m) { const d = misDef(m.id); return d.run ? Math.max(m.prog, runVal(d.key)) : m.prog + runVal(d.key); }
 const achVal = a => a.k === 'best' ? save.best : (save.stats[a.k] | 0);
+// German originals, kept before the English overlay replaces them (for the bilingual progress file)
+const DE_ACH = Object.fromEntries(ACH.map(a => [a.id, a.t])), DE_RANKS = RANK_NAMES.slice();
+// Optional progress file for the TrueGames launcher. Unused in a normal browser; the game never depends on it.
+// unlockedAt = first time an achievement was reached (not when its credits were claimed).
+function writeTrueGamesProgress() {
+  try {
+    const X = window.QS_EN || {}, now = new Date().toISOString(), cut = t => String(t).slice(0, 60);
+    save.achAt = save.achAt || {};
+    const achievements = ACH.map(a => {
+      if (achVal(a) >= a.n && !save.achAt[a.id]) save.achAt[a.id] = now;
+      return { id: a.id, title: { de: cut(DE_ACH[a.id]), en: cut((X.ACH && X.ACH[a.id] && X.ACH[a.id].t) || DE_ACH[a.id]) }, unlockedAt: save.achAt[a.id] || null };
+    });
+    const ri = rankInfo(save.xp | 0), ti = Math.min(DE_RANKS.length - 1, Math.floor((ri.r - 1) / 3));
+    const out = JSON.stringify({ v: 1, updatedAt: now, xp: save.xp | 0, level: ri.r,
+      levelTitle: { de: DE_RANKS[ti], en: (X.RANK_NAMES || DE_RANKS)[ti] }, achievements,
+      stats: { bestWave: { label: { de: 'Beste Welle', en: 'Best wave' }, value: save.best | 0 } } });
+    if (out.length <= 65536) localStorage.setItem('truegames.progress', out);
+  } catch (e) {}
+}
 function misTab() {
   const ri = rankInfo(save.xp);
   let h = `<div class="rankc"><div class="rk">${ri.r}</div><div class="ri"><b>${rankTitle(ri.r)} · ${T('Rang', 'Rank')} ${ri.r}${save.prest ? ' <span class="hz">' + '★'.repeat(Math.min(5, save.prest)) + (save.prest > 5 ? '+' : '') + '</span>' : ''}</b><div class="prog xp"><i style="width:${ri.cur / ri.need * 100}%"></i></div>
