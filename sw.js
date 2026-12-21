@@ -1,6 +1,6 @@
 // Network first, cache as offline fallback: updates arrive on the next start.
-const CACHE = 'querschlaeger-v13';
-const FILES = ['./', 'index.html', 'game.js', 'manifest.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'querschlaeger-v14';
+const FILES = ['./', 'index.html', 'game.js', 'manifest.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/chakra-petch-latin-500-normal.woff2', 'fonts/chakra-petch-latin-700-normal.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

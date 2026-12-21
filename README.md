@@ -14,4 +14,14 @@ Endlos-Weltraum-Shooter für das Handy als installierbare Web-App (PWA), mit ein
 
 Lokal: `python3 -m http.server` im Ordner starten und `http://localhost:8000` öffnen.
 
-Keine Build-Schritte, keine Abhängigkeiten: `index.html`, `game.js`, `manifest.json`, `sw.js`, `icons/`.
+Keine Build-Schritte, keine Abhängigkeiten: `index.html`, `game.js`, `manifest.json`, `sw.js`, `icons/`, `fonts/`.
+
+Ohne Werbung, ohne Käufe, ohne Tracking. Das Spiel lädt nichts von fremden Servern.
+
+## Katalog-Material
+
+`store/de/`: fünf Hochformat-Screenshots (1082×1922) und Cover (1920×1080, 1024×500).
+
+## Lizenzen
+
+Schrift Chakra Petch (Cadson Demak), SIL Open Font License 1.1, siehe `fonts/OFL.txt`.
