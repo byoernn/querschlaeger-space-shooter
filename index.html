@@ -108,7 +108,7 @@ h2{font-size:18px;margin:18px 0 0}
 .tog[aria-pressed=true]{background:var(--acc);color:#03111f}
 .danger{background:#ff3d7f22;color:#ffb3cb}
 
-.center{display:grid;place-items:center;background:#050813d0}
+.center{display:flex;background:#050813d0}.center>*{margin:auto}
 .card{width:min(100%,380px);text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px 20px}
 .card h2{font-size:34px;line-height:1.05;margin:0 0 6px}
 .card p{color:var(--mut);margin:0}
@@ -118,11 +118,12 @@ h2{font-size:18px;margin:18px 0 0}
 .stats span{font-size:13px;color:var(--mut)}
 .rec{color:var(--gold)!important;font-weight:700;margin-top:4px!important}
 .card .main{display:block;width:100%;min-height:56px;border-radius:14px;background:linear-gradient(90deg,#3ef0ff,#1a6bff);color:#03111f;font-weight:700;font-size:18px}
+.card .main:disabled{opacity:.5}
 .ghost{display:block;width:100%;min-height:52px;border-radius:14px;background:#ffffff12;font-weight:700;margin-top:10px}
 #chips{position:fixed;left:14px;top:calc(var(--st) + 40px);z-index:2;display:grid;gap:4px;pointer-events:none}
 .bchip{position:relative;overflow:hidden;font-size:13px;font-weight:700;padding:2px 9px;border-radius:7px;background:#3ef0ff1f;color:#bff8ff;white-space:nowrap}
 .bchip i{position:absolute;left:0;bottom:0;height:2px;background:var(--acc)}
-#toast{position:fixed;left:50%;top:calc(var(--st) + 96px);transform:translateX(-50%);z-index:3;pointer-events:none;text-align:center;background:#0a1026e6;border:2px solid var(--c,#3ef0ff);border-radius:14px;padding:8px 16px;min-width:200px;box-shadow:0 0 30px color-mix(in srgb,var(--c,#3ef0ff) 45%,transparent)}
+#toast{position:fixed;left:50%;top:calc(var(--st) + 96px);transform:translateX(-50%);z-index:25;pointer-events:none;text-align:center;background:#0a1026e6;border:2px solid var(--c,#3ef0ff);border-radius:14px;padding:8px 16px;min-width:200px;box-shadow:0 0 30px color-mix(in srgb,var(--c,#3ef0ff) 45%,transparent)}
 #toast b{display:block;font-size:19px;color:var(--c,#3ef0ff);line-height:1.2}
 #toast span{display:block;font-size:13px;color:#c7d3f0;min-height:1.2em}
 #toast.land{animation:land .35s ease}
@@ -155,7 +156,38 @@ h2{font-size:18px;margin:18px 0 0}
 .sbar{height:4px;background:#ffffff14;border-radius:2px;overflow:hidden;margin-top:3px}
 .sbar i{display:block;height:100%;background:var(--gold)}
 .sec em{font-style:normal;font-size:12px;font-weight:700;color:var(--gold)}
-@media (prefers-reduced-motion:reduce){#spBtn.ready,#banner.show,.mcard,#toast.land{animation-duration:0s}}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
+.cred.pop{animation:pop .25s ease}
+@keyframes pop{50%{transform:scale(1.12)}}
+.tabs button{position:relative}
+.tabs button.dot::after{content:'';position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--hot);box-shadow:0 0 8px var(--hot)}
+.rankc{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#ffd23f1c,#c45bff1c);border:1px solid #ffd23f44;border-radius:16px;padding:14px;margin-top:6px}
+.rk{flex:none;width:56px;height:56px;display:grid;place-items:center;font-size:26px;font-weight:700;color:#1a1200;background:linear-gradient(135deg,#fff3b0,var(--gold) 50%,#c98a00);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.rankc .ri b{font-size:17px}
+.prog.xp i{background:linear-gradient(90deg,var(--gold),#ff8a5c);transition:width .7s ease}
+.row.ready{background:#ffd23f12;border-radius:12px;padding-inline:10px}
+.row.doneA b{color:var(--mut)}
+.claim{animation:pulse2 1.2s infinite}
+@keyframes pulse2{50%{box-shadow:0 0 0 6px #ffd23f33,0 0 24px #ffd23f88}}
+.tally{display:flex;align-items:baseline;justify-content:center;gap:2px;margin:4px 0 12px}
+.tally b{font-size:34px;color:var(--gold);line-height:1}
+.tally span:last-child{color:var(--mut);font-size:14px;margin-left:6px}
+.xpbox{text-align:left;margin-bottom:8px}
+.xph{display:flex;justify-content:space-between;font-size:14px}
+.xph span{color:var(--gold);font-weight:700}
+.slot{margin:10px 0 4px;padding:14px;border-radius:18px;background:#05081399;border:1px solid var(--line)}
+.reels{--rh:64px;display:flex;gap:8px;justify-content:center}
+.reel{width:72px;height:var(--rh);overflow:hidden;border-radius:12px;background:linear-gradient(#ffffff08,#ffffff18,#ffffff08);border:2px solid #ffffff22}
+.strip svg{display:block;box-sizing:border-box;width:100%;height:var(--rh);padding:10px 14px}
+#slotRes{font-size:14px;margin:10px 0!important;min-height:1.4em}
+#slotRes.win{color:var(--acc)!important;font-weight:700;font-size:18px}
+#slotRes.jack{color:var(--gold)!important;font-weight:700;font-size:24px;animation:pop .4s ease 3}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:18px 0}
+.day{background:#ffffff0b;border-radius:10px;padding:8px 2px;display:grid;gap:2px;font-size:11px;color:var(--mut)}
+.day b{font-size:14px;color:var(--ink)}
+.day.past{opacity:.45}
+.day.now{background:#ffd23f22;outline:2px solid var(--gold);color:var(--gold)}
+@media (prefers-reduced-motion:reduce){#spBtn.ready,#banner.show,.mcard,#toast.land,.claim,.cred.pop,#slotRes.jack{animation-duration:0s}}
 </style>
 </head>
 <body>
@@ -192,7 +224,8 @@ h2{font-size:18px;margin:18px 0 0}
     <p class="tip">Halte den Daumen unter dein Schiff und ziehe: Es feuert in die Gegenrichtung, wie eine Steinschleuder. Geschosse prallen an den Wänden ab – so triffst du Gegner hinter Trümmern und Schilden über Winkel. Abpraller-Treffer bringen Bonus-Credits. Mit jedem Upgrade kommst du weiter – und mit dem Triebwerk schneller zurück zu deinem Rekord.</p>
     <button id="installBtn" hidden>Als App installieren</button>
     <nav class="tabs" id="tabs" role="tablist">
-      <button role="tab" data-t="schiff" aria-selected="true">Schiff</button>
+      <button role="tab" data-t="missionen" aria-selected="true">Missionen</button>
+      <button role="tab" data-t="schiff" aria-selected="false">Schiff</button>
       <button role="tab" data-t="waffen" aria-selected="false">Waffen</button>
       <button role="tab" data-t="spezial" aria-selected="false">Spezial</button>
       <button role="tab" data-t="aussehen" aria-selected="false">Aussehen</button>
@@ -228,13 +261,33 @@ h2{font-size:18px;margin:18px 0 0}
     <div class="stats">
       <div><b id="oWave">0</b><span>Welle</span></div>
       <div><b id="oKills">0</b><span>Abschüsse</span></div>
-      <div><b id="oCr">0</b><span>Credits</span></div>
+      <div><b id="oBank">0</b><span>Querschläger</span></div>
     </div>
-    <div class="build" id="oBuild"></div>
-    <button class="main" id="again">Nochmal fliegen</button>
-    <button class="ghost" id="toHangar">Zum Hangar – aufrüsten</button>
+    <div class="tally cred"><span class="gem"></span><b id="oCr">0</b><span>Credits</span></div>
+    <div class="xpbox"><div class="xph"><b id="oRank">Rang 1</b><span id="oXpT">+0 EP</span></div><div class="prog xp"><i id="oXp"></i></div><p id="oUp" class="rec" hidden></p></div>
+    <div id="oMis" class="build"></div>
+    <div class="slot">
+      <div class="reels" id="reels"><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div></div>
+      <p id="slotRes"></p>
+      <button class="main" id="spin">Belohnung drehen</button>
+    </div>
+    <div id="oAct" hidden>
+      <div class="build" id="oBuild"></div>
+      <button class="main" id="again">Nochmal fliegen</button>
+      <button class="ghost" id="toHangar">Zum Hangar – aufrüsten</button>
+    </div>
   </div>
 </section>
+
+<section id="daily" class="screen center" hidden>
+  <div class="card">
+    <h2>Tägliche Belohnung</h2>
+    <p>Komm jeden Tag zurück – die Belohnung steigt bis Tag 7.</p>
+    <div class="days" id="dayRow"></div>
+    <button class="main" id="dailyBtn">Abholen</button>
+  </div>
+</section>
+<canvas id="fx"></canvas>
 
 <script src="game.js"></script>
 </body>

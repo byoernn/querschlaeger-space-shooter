@@ -48,6 +48,7 @@ const SHAPES = [
   { id: 'falke', name: 'Falke', cost: 300, eng: [-5,5], ey: 18, pts: [[0,-24],[6,-10],[10,-2],[26,8],[26,14],[10,12],[7,18],[-7,18],[-10,12],[-26,14],[-26,8],[-10,-2],[-6,-10]] },
   { id: 'rochen', name: 'Rochen', cost: 600, eng: [0], ey: 19, pts: [[0,-22],[9,-10],[30,8],[24,13],[10,12],[5,19],[-5,19],[-10,12],[-24,13],[-30,8],[-9,-10]] },
   { id: 'kreuzer', name: 'Kreuzer', cost: 1000, eng: [-4,4], ey: 21, pts: [[0,-30],[7,-20],[8,-6],[20,0],[22,16],[10,16],[8,21],[-8,21],[-10,16],[-22,16],[-20,0],[-8,-6],[-7,-20]] },
+  { id: 'phantom', name: 'Phantom', cost: 0, rank: 7, eng: [0], ey: 18, pts: [[0,-30],[10,-6],[28,-14],[18,10],[6,8],[0,18],[-6,8],[-18,10],[-28,-14],[-10,-6]] },
   { id: 'stachel', name: 'Stachel', cost: 1600, eng: [0], ey: 20, pts: [[0,-32],[4,-14],[14,-6],[12,6],[22,20],[6,12],[0,20],[-6,12],[-22,20],[-12,6],[-14,-6],[-4,-14]] },
 ];
 const COLORS = [
@@ -57,6 +58,8 @@ const COLORS = [
   { id: 'gift', name: 'Gift', a: '#a8ff4f', b: '#0f9e6a', cost: 250 },
   { id: 'chrom', name: 'Chrom', a: '#ffffff', b: '#5d6a8c', cost: 400 },
   { id: 'glut', name: 'Glut', a: '#ff7a4a', b: '#a1102a', cost: 400 },
+  { id: 'aurora', name: 'Aurora', a: '#7dffcf', b: '#6a4dff', cost: 0, rank: 3 },
+  { id: 'koenig', name: 'Königlich', a: '#ffe27a', b: '#b03cff', cost: 0, rank: 10 },
 ];
 
 const ET = {
@@ -117,7 +120,7 @@ const BOOST_T = 10;
 // ================= Save =================
 const SAVE_KEY = 'querschlaeger.v1';
 const defSave = () => ({ credits: 0, best: 0, runs: 0, up: {}, sp: { nova: 1 }, equip: 'nova', shape: 'pfeil', color: 'eis',
-  owned: { shape: ['pfeil'], color: ['eis'] }, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true } });
+  owned: { shape: ['pfeil'], color: ['eis'] }, stats: {}, mis: [], misDone: 0, xp: 0, rank: 1, ach: {}, daily: { last: '', streak: 0 }, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true } });
 let save = defSave();
 function loadSave(fallback) {
   let d = null;
@@ -187,7 +190,7 @@ function resize() {
   OX = (VW - fw) / 2; S = fw / 400; W = 400; H = VH / S;
   SB = parseFloat(getComputedStyle($('probe')).paddingBottom) || 0; ST = parseFloat(getComputedStyle($('probe')).paddingTop) || 0;
   ship.x = W / 2; ship.y = H - Math.max(150, H * 0.24) - SB / S;
-  makeStars(); makeNebula(); amb = [];
+  makeStars(); makeNebula(); amb = []; if (typeof fxSize === 'function') fxSize();
 }
 function makeStars() {
   stars = [];
@@ -277,7 +280,7 @@ function newRun() {
     kills: 0, credits: 0, sp: 0, spId: save.equip, spLv: Math.max(1, save.sp[save.equip] | 0), spActive: 0, spDur: 1, spReadyNotified: false,
     aim: -PI / 2, firing: false, aimed: false, fireT: 0,
     bullets: [], eb: [], en: [], deb: [], parts: [], fx: [], rings: [], missiles: [], sats: [], nova: null,
-    t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, sec: 0, mods: {}, boost: {}, caps: [], rerolls: 1, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, dead: false, deadT: 0, wallFlash: [] };
+    t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, sec: 0, mods: {}, boost: {}, caps: [], rerolls: 1 + (save.rank >= 5 ? 1 : 0), rs: {}, misNote: {}, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, dead: false, deadT: 0, wallFlash: [] };
 }
 
 // ================= Spawning =================
@@ -433,6 +436,7 @@ function kill(e, src) {
     floatText(e.x, e.y - e.r - 8, 'Querschläger +' + bonus, '#ffd23f'); buzz('tick');
   }
   G.credits += e.val + bonus; G.kills++;
+  track('kills'); if (bonus) track('bank'); if (e.boss) track('bosses'); if (e.type === 'waechter') track('waechter');
   addCharge(e.boss ? 100 : e.val * 2.4);
   if (bonus && G.mods.resonanz) addCharge(e.val * 2.4 * G.mods.resonanz);
   if (G.mods.leech) G.hull = Math.min(G.st.hull, G.hull + 1.5 * G.mods.leech);
@@ -503,7 +507,7 @@ function collect(c) {
     else { addMod(k); name = MODS[k].n + ' ' + roman(g.mods[k]); desc = MODS[k].d; col = RAR[MODS[k].r].c; names = Object.values(MODS).map(x => x.n); }
   }
   particles(c.x, c.y, 18, col, 180, 0.6, 3); g.rings.push({ x: c.x, y: c.y, r: 6, max: 44, t: 0, col });
-  sfx('pickup'); buzz('pick');
+  sfx('pickup'); buzz('pick'); track('caps');
   toast(name, desc, col, names);
 }
 let toastTimer = null, rollTimer = null;
@@ -553,7 +557,7 @@ function buildHtml() {
 function activateSpecial() {
   if (state !== 'play' || !G || G.dead || G.sp < 100 || G.spActive > 0) return;
   const l = G.spLv; G.sp = 0; G.spReadyNotified = false;
-  sfx('special'); buzz('special');
+  sfx('special'); buzz('special'); track('specials');
   switch (G.spId) {
     case 'nova': G.nova = { r: 20, hit: new Set(), dmg: novaDmg(l) }; G.spActive = G.spDur = 1.2; G.shake = 14; break;
     case 'laser': G.spActive = G.spDur = laserDur(l); G.laserDps = laserDps(l); break;
@@ -717,7 +721,7 @@ function update(dt) {
       if (!o.orb || o.dead) continue;
       if ((b.x - o.x) ** 2 + (b.y - o.y) ** 2 < (o.r + 3) ** 2) {
         o.dead = true; particles(o.x, o.y, 12, '#ff8adf', 150, 0.45, 2.6); G.rings.push({ x: o.x, y: o.y, r: 3, max: 26, t: 0, col: '#ff8adf' });
-        addCharge(1.5); G.credits += 1; sfx('hit');
+        addCharge(1.5); G.credits += 1; sfx('hit'); track('orbs');
         if (b.p > 0) b.p--; else b.dead = true;
         break;
       }
@@ -1190,6 +1194,10 @@ let hudCache = {};
 function setIf(key, val, fn) { if (hudCache[key] !== val) { hudCache[key] = val; fn(val); } }
 function hud() {
   const g = G;
+  for (const m of save.mis) {
+    if (m.done || g.misNote[m.id]) continue;
+    if (misLive(m) >= m.n) { g.misNote[m.id] = 1; toast('Mission erfüllt!', misText(m), '#ffd23f', ['Mission erfüllt!']); buzz('record'); sfx('charged'); }
+  }
   setIf('hull', Math.max(0, g.hull / g.st.hull * 100).toFixed(1), v => hullI.style.width = v + '%');
   setIf('sh', Math.max(0, g.shield / g.shMax * 100).toFixed(1), v => shI.style.width = v + '%');
   setIf('wave', g.wave, v => { $('hWave').textContent = 'Welle ' + Math.max(1, v); $('hRec').textContent = g.best0 ? (v > g.best0 ? 'Neuer Rekord' : 'Rekord ' + g.best0) : ''; });
@@ -1208,6 +1216,7 @@ function show(id, on) { $(id).hidden = !on; }
 function startRun() {
   initAudio();
   newRun(); hudCache = {}; setSector(0);
+  if (save.rank >= 12) { const k = pickMods(1)[0]; if (k) { addMod(k); setTimeout(() => G && toast('Startmodul: ' + MODS[k].n, MODS[k].d, RAR[MODS[k].r].c, [MODS[k].n]), 600); } }
   state = 'play';
   show('hangar', false); show('over', false); show('pause', false); show('cards', false); $('toast').hidden = true; $('chips').innerHTML = ''; show('hud', true); show('spBtn', true);
   $('bossbar').hidden = true;
@@ -1222,6 +1231,18 @@ function bankRun() {
   save.credits += cr; save.runs++;
   const rec = G.wave > save.best;
   if (rec) save.best = G.wave;
+  G.misRun = [];
+  for (const m of save.mis) {
+    if (m.done) continue;
+    const d = misDef(m.id);
+    m.prog = d.run ? Math.max(m.prog, runVal(d.key)) : m.prog + runVal(d.key);
+    if (m.prog >= m.n) { m.prog = m.n; m.done = true; G.misRun.push(m); }
+  }
+  for (const k in G.rs) save.stats[k] = (save.stats[k] | 0) + G.rs[k];
+  G.xpOld = save.xp;
+  G.xpGain = G.wave * 10 + G.kills + (G.rs.bank | 0) * 2;
+  save.xp += G.xpGain;
+  G.rankUps = applyRankUps();
   persist();
   return rec;
 }
@@ -1233,10 +1254,31 @@ function die() {
 function showOver() {
   state = 'over';
   const rec = bankRun();
-  $('oWave').textContent = G.wave; $('oKills').textContent = fmtN(G.kills); $('oCr').textContent = fmtN(G.credits);
+  $('oWave').textContent = G.wave; $('oKills').textContent = fmtN(G.kills); $('oBank').textContent = fmtN(G.rs.bank | 0);
   $('oRec').hidden = !rec; $('oBuild').innerHTML = buildHtml();
-  show('hud', false); show('spBtn', false); $('bossbar').hidden = true;
+  show('hud', false); show('spBtn', false); $('bossbar').hidden = true; $('toast').hidden = true; $('chips').innerHTML = '';
   show('over', true);
+  $('over').scrollTop = 0;
+  countUp($('oCr'), 0, Math.floor(G.credits), 1000);
+  const a = rankInfo(G.xpOld), b = rankInfo(save.xp);
+  $('oRank').textContent = rankTitle(a.r) + ' · Rang ' + a.r; $('oXpT').textContent = '+' + fmtN(G.xpGain) + ' EP';
+  const xi = $('oXp'); xi.style.transition = 'none'; xi.style.width = (a.cur / a.need * 100) + '%'; void xi.offsetWidth; xi.style.transition = '';
+  $('oUp').hidden = true;
+  setTimeout(() => {
+    if (state !== 'over') return;
+    if (b.r > a.r) {
+      xi.style.width = '100%';
+      setTimeout(() => {
+        xi.style.transition = 'none'; xi.style.width = '0%'; void xi.offsetWidth; xi.style.transition = ''; xi.style.width = (b.cur / b.need * 100) + '%';
+        $('oRank').textContent = rankTitle(b.r) + ' · Rang ' + b.r;
+        $('oUp').textContent = 'Rang ' + b.r + ' erreicht! ' + G.rankUps.map(rankRewardText).join(' · ');
+        $('oUp').hidden = false;
+        const r = $('oRank').getBoundingClientRect(); confetti(r.x + r.width / 2, r.y, 70); sfx('buy'); buzz('record');
+      }, 700);
+    } else xi.style.width = (b.cur / b.need * 100) + '%';
+  }, 900);
+  $('oMis').innerHTML = G.misRun.map(m => `<span class="chip" style="--c:#ffd23f">Mission erfüllt: ${misText(m)}</span>`).join('') + (G.misRun.length ? '<span class="none">Belohnung im Hangar abholen</span>' : '');
+  slotReset();
 }
 function pauseGame() {
   if (state !== 'play' || !G || G.dead) return;
@@ -1245,7 +1287,7 @@ function pauseGame() {
   show('pause', true);
 }
 function toHangar() {
-  state = 'menu';
+  state = 'menu'; tab = save.mis.some(m => m.done) ? 'missionen' : tab;
   show('hud', false); show('spBtn', false); show('pause', false); show('over', false); $('bossbar').hidden = true;
   G = null;
   setSector(secOf(save.best)); renderHangar(); show('hangar', true);
@@ -1289,7 +1331,7 @@ cv.addEventListener('pointercancel', release);
 cv.addEventListener('contextmenu', e => e.preventDefault());
 
 // ================= Hangar =================
-let tab = 'schiff';
+let tab = 'missionen';
 const gem = '<span class="gem"></span>';
 function upRow(u) {
   const l = save.up[u.id] | 0, max = l >= u.max, c = upCost(u, l);
@@ -1324,15 +1366,18 @@ function renderHangar() {
   }).join('');
   for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.t === tab);
   const L = $('list');
-  if (tab === 'schiff' || tab === 'waffen') L.innerHTML = UPS.filter(u => u.tab === tab).map(upRow).join('');
+  const claimable = save.mis.some(m => m.done) || ACH.some(a => !save.ach[a.id] && achVal(a) >= a.n);
+  $('tabs').querySelector('[data-t=missionen]').classList.toggle('dot', claimable);
+  if (tab === 'missionen') L.innerHTML = misTab();
+  else if (tab === 'schiff' || tab === 'waffen') L.innerHTML = UPS.filter(u => u.tab === tab).map(upRow).join('');
   else if (tab === 'spezial') L.innerHTML = '<p class="tip" style="margin-top:6px">Eine Spezialwaffe ist ausgerüstet. Sie lädt sich durch Abschüsse auf – dann den runden Knopf antippen.</p>' + UPS.filter(u => u.tab === 'spezial').map(upRow).join('') + SPECIALS.map(spRow).join('');
   else if (tab === 'aussehen') {
     L.innerHTML = '<h2>Rumpfform</h2><div class="grid">' + SHAPES.map(s => {
       const own = save.owned.shape.includes(s.id);
-      return `<button class="tile" data-shape="${s.id}" aria-pressed="${save.shape === s.id}"><canvas width="180" height="150"></canvas>${s.name}<small class="${own ? 'own' : ''}">${own ? (save.shape === s.id ? 'Aktiv' : 'Besitz') : gem + fmtN(s.cost)}</small></button>`;
+      return `<button class="tile" data-shape="${s.id}" aria-pressed="${save.shape === s.id}"><canvas width="180" height="150"></canvas>${s.name}<small class="${own ? 'own' : ''}">${own ? (save.shape === s.id ? 'Aktiv' : 'Besitz') : s.rank ? 'ab Rang ' + s.rank : gem + fmtN(s.cost)}</small></button>`;
     }).join('') + '</div><h2>Lackierung</h2><div class="grid">' + COLORS.map(k => {
       const own = save.owned.color.includes(k.id);
-      return `<button class="tile" data-color="${k.id}" aria-pressed="${save.color === k.id}"><div class="sw" style="background:linear-gradient(135deg,${k.a},${k.b})"></div>${k.name}<small class="${own ? 'own' : ''}">${own ? (save.color === k.id ? 'Aktiv' : 'Besitz') : gem + fmtN(k.cost)}</small></button>`;
+      return `<button class="tile" data-color="${k.id}" aria-pressed="${save.color === k.id}"><div class="sw" style="background:linear-gradient(135deg,${k.a},${k.b})"></div>${k.name}<small class="${own ? 'own' : ''}">${own ? (save.color === k.id ? 'Aktiv' : 'Besitz') : k.rank ? 'ab Rang ' + k.rank : gem + fmtN(k.cost)}</small></button>`;
     }).join('') + '</div>';
     L.querySelectorAll('[data-shape] canvas').forEach(cn => {
       const c = cn.getContext('2d'), id = cn.parentElement.dataset.shape;
@@ -1356,6 +1401,7 @@ $('list').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   initAudio();
   const d = b.dataset;
+  if (d.claim !== undefined || d.ach) { claim(b); return; }
   if (d.up) {
     const u = UPS.find(x => x.id === d.up), l = save.up[u.id] | 0, c = upCost(u, l);
     if (l < u.max && save.credits >= c) { save.credits -= c; save.up[u.id] = l + 1; sfx('buy'); }
@@ -1366,11 +1412,11 @@ $('list').addEventListener('click', e => {
   else if (d.shape) {
     const s = SHAPES.find(x => x.id === d.shape);
     if (save.owned.shape.includes(s.id)) save.shape = s.id;
-    else if (save.credits >= s.cost) { save.credits -= s.cost; save.owned.shape.push(s.id); save.shape = s.id; sfx('buy'); }
+    else if (!s.rank && save.credits >= s.cost) { save.credits -= s.cost; save.owned.shape.push(s.id); save.shape = s.id; sfx('buy'); }
   } else if (d.color) {
     const k = COLORS.find(x => x.id === d.color);
     if (save.owned.color.includes(k.id)) save.color = k.id;
-    else if (save.credits >= k.cost) { save.credits -= k.cost; save.owned.color.push(k.id); save.color = k.id; sfx('buy'); }
+    else if (!k.rank && save.credits >= k.cost) { save.credits -= k.cost; save.owned.color.push(k.id); save.color = k.id; sfx('buy'); }
   } else if (d.opt) {
     if (d.opt === 'sound') save.opt.sound = !save.opt.sound;
     else if (d.opt === 'side') save.opt.side = save.opt.side === 'left' ? 'right' : 'left';
@@ -1379,7 +1425,7 @@ $('list').addEventListener('click', e => {
     else if (d.opt === 'vib') { save.opt.vib = !save.opt.vib; if (save.opt.vib) buzz('special'); }
     else if (d.opt === 'reset') {
       if (!resetArm) { resetArm = true; b.textContent = 'Wirklich?'; setTimeout(() => { resetArm = false; if (tab === 'optionen') renderHangar(); }, 3000); return; }
-      resetArm = false; save = defSave();
+      resetArm = false; save = defSave(); ensureMissions();
     }
   }
   persist(); renderHangar();
@@ -1403,6 +1449,222 @@ function drawPreview(t) {
   drawShip(pctx, cx, cy + Math.sin(t * 1.5) * 2 * sc, sc, save.shape, save.color, -PI / 2 + Math.sin(t * 0.9) * 0.9, t);
 }
 
+// ================= Missions, ranks, achievements =================
+const MIS = [
+  { id: 'kills', t: 'Zerstöre {n} Gegner', key: 'kills', base: 60 },
+  { id: 'bank', t: 'Erziele {n} Querschläger-Kills', key: 'bank', base: 15 },
+  { id: 'boss', t: 'Besiege {n} Bosse', key: 'bosses', base: 1, w: 1.5 },
+  { id: 'caps', t: 'Sammle {n} Bonus-Kapseln', key: 'caps', base: 5 },
+  { id: 'orbs', t: 'Schieße {n} Plasmakugeln ab', key: 'orbs', base: 6 },
+  { id: 'spec', t: 'Setze die Spezialwaffe {n}-mal ein', key: 'specials', base: 4 },
+  { id: 'waech', t: 'Zerstöre {n} Wächter', key: 'waechter', base: 8 },
+  { id: 'reach', t: 'Erreiche Welle {n}', key: 'wave', base: 7, run: true, w: 1.3 },
+  { id: 'runcr', t: 'Sammle {n} Credits in einem Flug', key: 'credits', base: 150, run: true },
+  { id: 'mods', t: 'Sammle {n} Module in einem Flug', key: 'mods', base: 3, run: true, w: 1.2 },
+];
+const ACH = [
+  { id: 'w10', t: 'Erreiche Welle 10', k: 'best', n: 10, cr: 100 },
+  { id: 'w20', t: 'Erreiche Welle 20', k: 'best', n: 20, cr: 250 },
+  { id: 'w30', t: 'Erreiche Welle 30', k: 'best', n: 30, cr: 500 },
+  { id: 'w45', t: 'Erreiche Welle 45', k: 'best', n: 45, cr: 900 },
+  { id: 'w61', t: 'Überlebe den Ereignishorizont', k: 'best', n: 61, cr: 2500 },
+  { id: 'k500', t: 'Zerstöre 500 Gegner', k: 'kills', n: 500, cr: 150 },
+  { id: 'k5000', t: 'Zerstöre 5.000 Gegner', k: 'kills', n: 5000, cr: 700 },
+  { id: 'b100', t: '100 Querschläger-Kills', k: 'bank', n: 100, cr: 200 },
+  { id: 'b1000', t: '1.000 Querschläger-Kills', k: 'bank', n: 1000, cr: 900 },
+  { id: 'boss10', t: 'Besiege 10 Bosse', k: 'bosses', n: 10, cr: 400 },
+  { id: 'cap50', t: 'Sammle 50 Bonus-Kapseln', k: 'caps', n: 50, cr: 200 },
+  { id: 'orb100', t: 'Schieße 100 Plasmakugeln ab', k: 'orbs', n: 100, cr: 250 },
+];
+const RANK_NAMES = ['Kadett', 'Pilot', 'Leutnant', 'Staffelführer', 'Kommandant', 'Kapitän', 'Admiral', 'Legende'];
+const rankTitle = r => RANK_NAMES[Math.min(RANK_NAMES.length - 1, Math.floor((r - 1) / 3))];
+const xpNeed = r => 120 + 50 * (r - 1);
+function rankInfo(xp) { let r = 1; while (xp >= xpNeed(r)) { xp -= xpNeed(r); r++; } return { r, cur: xp, need: xpNeed(r) }; }
+const RANK_REW = { 3: { color: 'aurora' }, 5: { reroll: 1 }, 7: { shape: 'phantom' }, 10: { color: 'koenig' }, 12: { startMod: 1 } };
+function rankRewardText(r) {
+  const x = RANK_REW[r] || {}; let t = '+' + fmtN(75 * r) + ' Credits';
+  if (x.color) t += ', Lackierung ' + COLORS.find(c => c.id === x.color).name;
+  if (x.shape) t += ', Rumpf ' + SHAPES.find(c => c.id === x.shape).name;
+  if (x.reroll) t += ', +1 Neu würfeln pro Flug';
+  if (x.startMod) t += ', Start mit Zufallsmodul';
+  return t;
+}
+function applyRankUps() {
+  const ri = rankInfo(save.xp), ups = [];
+  while (save.rank < ri.r) {
+    const r = ++save.rank, x = RANK_REW[r] || {};
+    save.credits += 75 * r;
+    if (x.color && !save.owned.color.includes(x.color)) save.owned.color.push(x.color);
+    if (x.shape && !save.owned.shape.includes(x.shape)) save.owned.shape.push(x.shape);
+    ups.push(r);
+  }
+  return ups;
+}
+const tier = () => Math.floor((save.misDone | 0) / 3);
+const misDef = id => MIS.find(m => m.id === id);
+const misText = m => misDef(m.id).t.replace('{n}', fmtN(m.n));
+const misReward = m => Math.round(40 * (1 + tier() * 0.6) * (misDef(m.id).w || 1) / 5) * 5;
+function newMission(excl) {
+  const pool = MIS.filter(m => !excl.includes(m.id)), m = pool[Math.random() * pool.length | 0];
+  const n = m.id === 'reach' ? Math.max(m.base + 3 * tier(), Math.min((save.best | 0) + 1, 8 + 4 * tier())) : Math.round(m.base * (1 + 0.5 * tier()));
+  return { id: m.id, n, prog: 0, done: false };
+}
+function ensureMissions() {
+  save.mis = (save.mis || []).filter(m => misDef(m.id));
+  while (save.mis.length < 3) save.mis.push(newMission(save.mis.map(m => m.id)));
+}
+function track(k, n) { G.rs[k] = (G.rs[k] | 0) + (n || 1); }
+function runVal(key) {
+  if (!G) return 0;
+  if (key === 'wave') return G.wave;
+  if (key === 'credits') return Math.floor(G.credits);
+  if (key === 'mods') return Object.values(G.mods).reduce((a, b) => a + b, 0);
+  return G.rs[key] | 0;
+}
+function misLive(m) { const d = misDef(m.id); return d.run ? Math.max(m.prog, runVal(d.key)) : m.prog + runVal(d.key); }
+const achVal = a => a.k === 'best' ? save.best : (save.stats[a.k] | 0);
+function misTab() {
+  const ri = rankInfo(save.xp);
+  let h = `<div class="rankc"><div class="rk">${ri.r}</div><div class="ri"><b>${rankTitle(ri.r)} · Rang ${ri.r}</b><div class="prog xp"><i style="width:${ri.cur / ri.need * 100}%"></i></div>
+  <p>${fmtN(ri.cur)} / ${fmtN(ri.need)} EP · Nächster Rang: ${rankRewardText(ri.r + 1)}</p></div></div><h2>Missionen</h2>`;
+  h += save.mis.map((m, i) => {
+    const p = Math.min(m.prog, m.n);
+    return `<div class="row${m.done ? ' ready' : ''}"><div class="ri"><div class="rh"><b>${misText(m)}</b><span class="lv">${fmtN(p)} / ${fmtN(m.n)}</span></div><div class="prog"><i style="width:${p / m.n * 100}%"></i></div><p>Belohnung: ${fmtN(misReward(m))} Credits · 50 EP</p></div>
+    ${m.done ? `<button class="buy claim" data-claim="${i}">Abholen</button>` : ''}</div>`;
+  }).join('');
+  h += '<h2>Erfolge</h2>' + ACH.map(a => {
+    const v = Math.min(achVal(a), a.n), got = save.ach[a.id], ok = v >= a.n;
+    return `<div class="row${ok && !got ? ' ready' : ''}${got ? ' doneA' : ''}"><div class="ri"><div class="rh"><b>${a.t}</b><span class="lv">${got ? 'Erledigt' : fmtN(v) + ' / ' + fmtN(a.n)}</span></div>${got ? '' : `<div class="prog"><i style="width:${v / a.n * 100}%"></i></div>`}<p>${fmtN(a.cr)} Credits</p></div>
+    ${ok && !got ? `<button class="buy claim" data-ach="${a.id}">Abholen</button>` : ''}</div>`;
+  }).join('');
+  return h;
+}
+function claim(b) {
+  const old = save.credits; let pay = 0, label = '';
+  if (b.dataset.ach) { const a = ACH.find(x => x.id === b.dataset.ach); if (save.ach[a.id] || achVal(a) < a.n) return; save.ach[a.id] = true; pay = a.cr; label = 'Erfolg: ' + a.t; }
+  else {
+    const i = +b.dataset.claim, m = save.mis[i]; if (!m || !m.done) return;
+    pay = misReward(m); label = 'Mission: ' + misText(m);
+    save.misDone = (save.misDone | 0) + 1; save.xp += 50;
+    save.mis.splice(i, 1, newMission(save.mis.map(x => x.id)));
+  }
+  save.credits += pay;
+  const ups = applyRankUps();
+  persist();
+  const r = b.getBoundingClientRect();
+  coinBurst(r.x + r.width / 2, r.y + r.height / 2, $('hgCred'), 14);
+  confetti(r.x + r.width / 2, r.y, 40); sfx('buy'); buzz('pick');
+  renderHangar();
+  countUp($('hgCred'), old, save.credits, 900);
+  if (ups.length) setTimeout(() => { toast('Rang ' + save.rank + ' erreicht!', ups.map(rankRewardText).join(' · '), '#ffd23f', RANK_NAMES); confetti(innerWidth / 2, innerHeight * 0.3, 90); buzz('record'); }, 500);
+  else toast('+' + fmtN(pay) + ' Credits', label, '#ffd23f', ['+' + fmtN(pay) + ' Credits']);
+}
+
+// ================= Daily reward =================
+const DAILY = [50, 75, 100, 150, 200, 300, 500];
+const dayStr = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+function checkDaily() {
+  const today = dayStr(new Date()), y = new Date(); y.setDate(y.getDate() - 1);
+  if (save.daily.last === today) return;
+  const day = save.daily.last === dayStr(y) ? save.daily.streak % 7 + 1 : 1;
+  $('dayRow').innerHTML = DAILY.map((v, i) => `<div class="day${i + 1 < day ? ' past' : ''}${i + 1 === day ? ' now' : ''}"><span>Tag ${i + 1}</span><b>${v}</b></div>`).join('');
+  $('dailyBtn').textContent = 'Abholen: ' + DAILY[day - 1] + ' Credits';
+  $('dailyBtn').onclick = () => {
+    const old = save.credits;
+    save.credits += DAILY[day - 1]; save.daily = { last: today, streak: day }; persist();
+    const r = $('dailyBtn').getBoundingClientRect();
+    show('daily', false);
+    coinBurst(r.x + r.width / 2, r.y, $('hgCred'), 16); confetti(r.x + r.width / 2, r.y, 60); initAudio(); sfx('buy'); buzz('record');
+    renderHangar(); countUp($('hgCred'), old, save.credits, 900);
+  };
+  show('daily', true);
+}
+
+// ================= Reward slot =================
+const SYM = {
+  gem: '<svg viewBox="0 0 40 40"><path d="M20 3 L35 20 L20 37 L5 20 Z" fill="#ffd23f" stroke="#fff3b0" stroke-width="2"/><path d="M20 3 L26 20 L20 37 L14 20 Z" fill="#ffe27a"/></svg>',
+  star: '<svg viewBox="0 0 40 40"><path d="M20 3 L25 15 L38 16 L28 25 L31 38 L20 31 L9 38 L12 25 L2 16 L15 15 Z" fill="#3ef0ff" stroke="#d8fcff" stroke-width="2" stroke-linejoin="round"/></svg>',
+  bolt: '<svg viewBox="0 0 40 40"><path d="M24 2 L8 23 L19 23 L15 38 L32 16 L21 16 Z" fill="#ff5fb0" stroke="#ffd0e8" stroke-width="2" stroke-linejoin="round"/></svg>',
+  cell: '<svg viewBox="0 0 40 40"><rect x="9" y="6" width="22" height="30" rx="6" fill="#0a1026" stroke="#a8ff4f" stroke-width="3"/><rect x="14" y="14" width="12" height="17" rx="2" fill="#a8ff4f"/><rect x="16" y="2" width="8" height="5" rx="2" fill="#a8ff4f"/></svg>',
+};
+const SYMK = Object.keys(SYM);
+function slotReset() {
+  const reels = $('reels').querySelectorAll('.strip');
+  reels.forEach(st => { st.style.transition = 'none'; st.style.transform = 'translateY(0)'; st.innerHTML = SYM[SYMK[Math.random() * 4 | 0]]; });
+  $('slotRes').textContent = 'Basis: ' + fmtN(slotBase()) + ' Credits · 2 gleiche ×2 · 3 gleiche ×5';
+  $('slotRes').className = '';
+  $('spin').hidden = false; $('spin').disabled = false; $('oAct').hidden = true;
+}
+const slotBase = () => 10 + (G ? G.wave : 1) * 3;
+$('spin').addEventListener('click', () => {
+  if (!G || $('spin').disabled) return;
+  initAudio(); $('spin').disabled = true;
+  const r0 = SYMK[Math.random() * 4 | 0], r1 = Math.random() < 0.4 ? r0 : SYMK[Math.random() * 4 | 0];
+  const r2 = Math.random() < 0.28 ? r0 : Math.random() < 0.2 ? r1 : SYMK[Math.random() * 4 | 0];
+  const res = [r0, r1, r2];
+  const strips = $('reels').querySelectorAll('.strip');
+  strips.forEach((st, i) => {
+    const seq = Array.from({ length: 19 }, () => SYMK[Math.random() * 4 | 0]).concat(res[i]);
+    st.innerHTML = seq.map(k => SYM[k]).join('');
+    st.style.transition = 'none'; st.style.transform = 'translateY(0)'; void st.offsetWidth;
+    st.style.transition = 'transform ' + (1 + i * 0.45) + 's cubic-bezier(.12,.75,.2,1)';
+    st.style.transform = 'translateY(calc(-19 * var(--rh)))';
+  });
+  let ticks = 0; const ti = setInterval(() => { sfx('boing'); if (++ticks > 16) clearInterval(ti); }, 110);
+  setTimeout(() => {
+    clearInterval(ti);
+    const same = res[0] === res[1] && res[1] === res[2] ? 3 : (res[0] === res[1] || res[1] === res[2] || res[0] === res[2]) ? 2 : 1;
+    const mult = same === 3 ? 5 : same === 2 ? 2 : 1, pay = slotBase() * mult;
+    save.credits += pay; persist();
+    const el = $('slotRes');
+    el.textContent = (same === 3 ? 'Jackpot! ' : same === 2 ? 'Paar! ' : '') + '+' + fmtN(pay) + ' Credits';
+    el.className = same === 3 ? 'jack' : same === 2 ? 'win' : '';
+    const r = $('reels').getBoundingClientRect();
+    if (mult > 1) { confetti(r.x + r.width / 2, r.y, same === 3 ? 140 : 50); buzz(same === 3 ? 'boss' : 'record'); }
+    coinBurst(r.x + r.width / 2, r.y + r.height / 2, $('oCr'), mult > 1 ? 18 : 8);
+    countUp($('oCr'), Math.floor(G.credits), Math.floor(G.credits) + pay, 800);
+    sfx('buy');
+    $('spin').hidden = true; $('oAct').hidden = false;
+  }, 2050);
+});
+
+// ================= FX overlay (confetti, coins) =================
+const fxc = $('fx'), fctx = fxc.getContext('2d');
+let fxP = [], fxCoins = [], fxDirty = false;
+function fxSize() { fxc.width = Math.round(VW * DPR); fxc.height = Math.round(VH * DPR); }
+function confetti(x, y, n) {
+  const cols = ['#ffd23f', '#3ef0ff', '#ff5fb0', '#a8ff4f', '#c45bff', '#ffffff'];
+  for (let i = 0; i < n && fxP.length < 400; i++) fxP.push({ x, y, vx: rnd(-1, 1) * rnd(80, 380), vy: -rnd(180, 620), rot: rnd(0, TAU), vr: rnd(-12, 12), w: rnd(5, 9), h: rnd(8, 14), col: cols[i % cols.length], life: rnd(1.4, 2.4) });
+}
+function coinBurst(x, y, toEl, n) {
+  const b = toEl.getBoundingClientRect();
+  for (let i = 0; i < n; i++) fxCoins.push({ x0: x, y0: y, x1: b.x + b.width / 2, y1: b.y + b.height / 2, t: -i * 0.04, dur: 0.75, cx: rnd(-90, 90), cy: rnd(-170, -60), el: toEl });
+}
+function countUp(el, from, to, ms) {
+  const t0 = performance.now();
+  const step = now => { const k = Math.min(1, (now - t0) / ms), e = 1 - (1 - k) ** 3; el.textContent = fmtN(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function drawFx(dt) {
+  if (!fxP.length && !fxCoins.length) { if (fxDirty) { fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, fxc.width, fxc.height); fxDirty = false; } return; }
+  fxDirty = true;
+  const c = fctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, fxc.width, fxc.height); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  for (const p of fxP) {
+    p.vy += 900 * dt; p.vx *= 0.985; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.life -= dt;
+    c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.globalAlpha = Math.min(1, p.life * 2); c.fillStyle = p.col; c.fillRect(-p.w / 2, -p.h / 2 * Math.abs(Math.cos(p.rot * 1.3)), p.w, p.h * Math.abs(Math.cos(p.rot * 1.3)) + 1); c.restore();
+  }
+  fxP = fxP.filter(p => p.life > 0 && p.y < VH + 40);
+  c.globalAlpha = 1;
+  for (const k of fxCoins) {
+    k.t += dt; if (k.t < 0) continue;
+    const u = Math.min(1, k.t / k.dur), e = u * u * (3 - 2 * u), v = 1 - e;
+    const x = v * v * k.x0 + 2 * v * e * (k.x0 + k.cx) + e * e * k.x1, y = v * v * k.y0 + 2 * v * e * (k.y0 + k.cy) + e * e * k.y1;
+    c.save(); c.translate(x, y); c.rotate(PI / 4); c.fillStyle = '#ffd23f'; c.strokeStyle = '#fff3b0'; c.lineWidth = 1.5; c.fillRect(-5, -5, 10, 10); c.strokeRect(-5, -5, 10, 10); c.restore();
+    if (u >= 1 && !k.done) { k.done = true; sfx('hit'); const p = k.el.closest('.cred') || k.el; p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); }
+  }
+  fxCoins = fxCoins.filter(k => !k.done);
+}
+
 // ================= Install (PWA) =================
 let deferredPrompt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('installBtn').hidden = false; });
@@ -1421,13 +1683,17 @@ function frame(now) {
     if (state === 'play' && G) { update(dt); hud(); }
     render(state === 'pause' || state === 'cards' ? 0 : dt);
     if (state === 'menu' && !$('hangar').hidden) drawPreview(now / 1000);
+    drawFx(dt);
   } catch (err) { console.error(err); }
   requestAnimationFrame(frame);
 }
 function boot(data) {
   loadSave(data && data.save);
+  ensureMissions();
   resize(); bgFrom = bgTo = secOf(save.best) % SECTORS.length;
+  if (save.mis.some(m => m.done)) tab = 'missionen';
   renderHangar();
+  checkDaily();
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 addEventListener('resize', () => { resize(); });
