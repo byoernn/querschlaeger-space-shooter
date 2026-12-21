@@ -142,6 +142,19 @@ h2{font-size:18px;margin:18px 0 0}
 .build{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0 16px}
 .chip{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;border:1.5px solid var(--c);color:var(--c)}
 .none{font-size:13px;color:var(--mut)}
+.smh{font-size:16px;margin:18px 0 8px;color:var(--mut)}
+.smap{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
+.smap::-webkit-scrollbar{display:none}
+.sec{flex:none;width:128px;scroll-snap-align:start;background:#ffffff0b;border-radius:14px;padding:10px;display:grid;gap:3px;border:2px solid transparent}
+.sec.cur{border-color:var(--gold)}
+.sec .orb{width:44px;height:44px;border-radius:50%;margin-bottom:4px;box-shadow:0 0 18px #ffffff22}
+.sec.lock .orb{filter:grayscale(1) brightness(.35)}
+.sec b{font-size:13px;line-height:1.15;overflow-wrap:anywhere}
+.sec span{font-size:12px;color:var(--mut)}
+.sec.lock b{color:var(--mut)}
+.sbar{height:4px;background:#ffffff14;border-radius:2px;overflow:hidden;margin-top:3px}
+.sbar i{display:block;height:100%;background:var(--gold)}
+.sec em{font-style:normal;font-size:12px;font-weight:700;color:var(--gold)}
 @media (prefers-reduced-motion:reduce){#spBtn.ready,#banner.show,.mcard,#toast.land{animation-duration:0s}}
 </style>
 </head>
@@ -174,6 +187,8 @@ h2{font-size:18px;margin:18px 0 0}
       <div class="heroInfo">Rekord: <b>Welle <span id="hgBest">0</span></b><br>Spezial: <b id="hgSpec">Nova-Schlag</b></div>
     </div>
     <button id="start">Start · Endlos-Modus</button>
+    <h2 class="smh">Sektorkarte</h2>
+    <div class="smap" id="smap"></div>
     <p class="tip">Halte den Daumen unter dein Schiff und ziehe: Es feuert in die Gegenrichtung, wie eine Steinschleuder. Geschosse prallen an den Wänden ab – so triffst du Gegner hinter Trümmern und Schilden über Winkel. Abpraller-Treffer bringen Bonus-Credits. Mit jedem Upgrade kommst du weiter – und mit dem Triebwerk schneller zurück zu deinem Rekord.</p>
     <button id="installBtn" hidden>Als App installieren</button>
     <nav class="tabs" id="tabs" role="tablist">

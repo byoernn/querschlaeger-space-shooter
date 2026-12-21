@@ -9,6 +9,7 @@ const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > PI) d -= TAU; if (d <
 const fmtN = n => Math.floor(n).toLocaleString('de-DE');
 
 // ================= Data =================
+const roman = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n] || n;
 const UPS = [
   { id: 'hull', tab: 'schiff', name: 'Hülle', info: 'Strukturpunkte des Rumpfs.', max: 15, base: 40, g: 1.42, val: l => 100 + 25 * l, fmt: v => v + ' HP' },
   { id: 'shield', tab: 'schiff', name: 'Schild', info: 'Energieschild, fängt Treffer vor der Hülle ab.', max: 15, base: 50, g: 1.42, val: l => 40 + 20 * l, fmt: v => v + ' SP' },
@@ -65,6 +66,25 @@ const ET = {
   waechter: { r: 17, hp: 45,  spd: 48,  val: 9,  col: '#4fd1ff', arc: 0.9 },
   lauerer:  { r: 14, hp: 34,  spd: 18,  val: 10, col: '#7dff9b', shoot: 2.4 },
 };
+
+// Sectors: 10 waves each, then the cycle repeats
+const SECTORS = [
+  { n: 'Asteroidengürtel', d: 'Felsbrocken als Deckung – für dich und den Feind.', bg: '#050813', star: '#ffffff', amb: 'dust', rock: ['#5a4232', '#8c6a4e'], metal: 0.45, debF: 1, boss: '#ff3d7f', bn: 'Felsbrecher',
+    neb: [['#4a1a8a', 0.2, 0.25, 0.6], ['#0d4a8a', 0.85, 0.55, 0.55], ['#8a1a4a', 0.3, 0.85, 0.45], ['#123d6b', 0.7, 0.05, 0.4]] },
+  { n: 'Violetter Nebel', d: 'Elektrische Stürme erhellen das Feld.', bg: '#0b0518', star: '#ffd6f6', amb: 'storm', rock: ['#4a2a5a', '#9a6ab0'], metal: 0.4, debF: 1, boss: '#ff5fd8', bn: 'Nebelhai',
+    neb: [['#a01a9a', 0.25, 0.3, 0.7], ['#5a1aa8', 0.8, 0.6, 0.6], ['#e0408a', 0.5, 0.95, 0.5], ['#2a1a8a', 0.75, 0.1, 0.45]] },
+  { n: 'Eisring', d: 'Eisbrocken werfen deine Schüsse zurück.', bg: '#03111a', star: '#dff8ff', amb: 'snow', rock: null, metal: 0.35, debF: 1.4, boss: '#7ad8ff', bn: 'Frostkoloss',
+    neb: [['#1a8aa8', 0.2, 0.2, 0.6], ['#0d5a8a', 0.8, 0.5, 0.6], ['#7ad8ff', 0.4, 0.95, 0.4], ['#1a4a6b', 0.8, 0.05, 0.4]] },
+  { n: 'Sonnenkorona', d: 'Glühende Hitze am Rand eines Sterns.', bg: '#120503', star: '#ffe2c0', amb: 'embers', rock: ['#3a1a10', '#d0602a'], metal: 0.35, debF: 0.8, boss: '#ffb347', bn: 'Sonnenfürst',
+    neb: [['#c8401a', 0.3, 1, 0.8], ['#ff8a1a', 0.75, 0.85, 0.5], ['#8a1a1a', 0.2, 0.3, 0.5], ['#ffb347', 0.6, 1.05, 0.6]] },
+  { n: 'Wrackfeld', d: 'Überall Metall – ideal für Querschläger.', bg: '#06090a', star: '#d8ffe8', amb: 'wrecks', rock: ['#3a3f44', '#7a8590'], metal: 0.8, debF: 1.6, boss: '#9dff4f', bn: 'Schrottkönig',
+    neb: [['#2a5a3a', 0.2, 0.3, 0.6], ['#3a3a5a', 0.8, 0.6, 0.6], ['#1a4a2a', 0.5, 0.9, 0.5]] },
+  { n: 'Ereignishorizont', d: 'Am Rand des Schwarzen Lochs.', bg: '#010103', star: '#e8e0ff', amb: 'hole', rock: ['#2a2040', '#6a5a9a'], metal: 0.5, debF: 1, boss: '#b48cff', bn: 'Leerenauge',
+    neb: [['#3a0a6a', 0.5, 0.12, 0.7], ['#0a0a3a', 0.5, 0.6, 0.8], ['#6a1a5a', 0.15, 0.9, 0.4]] },
+];
+const secOf = w => Math.floor((Math.max(1, w) - 1) / 10);
+const secDef = i => SECTORS[i % SECTORS.length];
+const secName = i => secDef(i).n + (i >= SECTORS.length ? ' ' + roman(Math.floor(i / SECTORS.length) + 1) : '');
 
 // In-run bonuses
 const RAR = [null, { n: 'Standard', c: '#5fb4ff' }, { n: 'Selten', c: '#c45bff' }, { n: 'Episch', c: '#ffd23f' }];
@@ -167,24 +187,81 @@ function resize() {
   OX = (VW - fw) / 2; S = fw / 400; W = 400; H = VH / S;
   SB = parseFloat(getComputedStyle($('probe')).paddingBottom) || 0; ST = parseFloat(getComputedStyle($('probe')).paddingTop) || 0;
   ship.x = W / 2; ship.y = H - Math.max(150, H * 0.24) - SB / S;
-  makeStars(); makeNebula();
+  makeStars(); makeNebula(); amb = [];
 }
 function makeStars() {
   stars = [];
   const n = Math.round(VW * VH / 3200);
   for (let i = 0; i < n; i++) { const z = Math.random(); stars.push({ x: Math.random() * VW, y: Math.random() * VH, z, s: z < 0.7 ? 1 : z < 0.94 ? 1.7 : 2.6 }); }
 }
-function makeNebula() {
-  neb = document.createElement('canvas');
+let nebCache = {}, bgFrom = 0, bgTo = 0, bgK = 1, amb = [], flash = 0, flashT = 3, bolt = null;
+function makeNebula() { nebCache = {}; }
+function nebOf(i) {
+  i %= SECTORS.length;
+  if (nebCache[i]) return nebCache[i];
+  const neb = nebCache[i] = document.createElement('canvas');
   neb.width = Math.max(1, Math.round(VW / 2)); neb.height = Math.max(1, Math.round(VH / 2));
   const c = neb.getContext('2d');
-  const blobs = [['#4a1a8a', 0.2, 0.25, 0.6], ['#0d4a8a', 0.85, 0.55, 0.55], ['#8a1a4a', 0.3, 0.85, 0.45], ['#123d6b', 0.7, 0.05, 0.4]];
-  for (const [col, x, y, r] of blobs) {
+  for (const [col, x, y, r] of SECTORS[i].neb) {
     const R = r * Math.max(neb.width, neb.height);
     const g = c.createRadialGradient(x * neb.width, y * neb.height, 0, x * neb.width, y * neb.height, R);
     g.addColorStop(0, col + '66'); g.addColorStop(1, col + '00');
     c.fillStyle = g; c.fillRect(0, 0, neb.width, neb.height);
   }
+  return neb;
+}
+function setSector(i) {
+  i %= SECTORS.length;
+  if (i === bgTo) return;
+  bgFrom = bgTo; bgTo = i; bgK = 0; amb = [];
+}
+function ambient(dt, sp, k) {
+  const c = ctx, a = secDef(bgTo).amb, d = DPR;
+  if (a === 'hole') {
+    const cx = cv.width / 2, cy = cv.height * 0.1, R = Math.min(cv.width, cv.height) * 0.42, t = performance.now() / 1000;
+    c.save(); c.globalAlpha = k; c.translate(cx, cy); c.scale(1, 0.32);
+    c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      c.rotate(t * 0.15 + i);
+      const g = c.createRadialGradient(0, 0, R * 0.3, 0, 0, R);
+      g.addColorStop(0, 'rgba(180,140,255,0)'); g.addColorStop(0.5, 'rgba(200,120,255,.22)'); g.addColorStop(0.62, 'rgba(255,200,240,.3)'); g.addColorStop(1, 'rgba(80,20,140,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fill();
+    }
+    c.globalCompositeOperation = 'source-over';
+    c.fillStyle = '#000'; c.beginPath(); c.arc(0, 0, R * 0.3, 0, TAU); c.fill();
+    c.restore(); return;
+  }
+  if (a === 'storm') {
+    flashT -= dt;
+    if (flashT <= 0) { flashT = rnd(3, 8); flash = 1; const x = rnd(0.1, 0.9) * cv.width; bolt = [[x, 0]]; let y = 0, bx = x; while (y < cv.height * 0.6) { y += rnd(20, 50) * d; bx += rnd(-30, 30) * d; bolt.push([bx, y]); } }
+    if (flash > 0) {
+      c.fillStyle = 'rgba(220,170,255,' + 0.18 * flash * k + ')'; c.fillRect(0, 0, cv.width, cv.height);
+      c.strokeStyle = 'rgba(255,230,255,' + flash * k + ')'; c.lineWidth = 2 * d; c.beginPath(); bolt.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+      flash -= dt * 3.5;
+    }
+    return;
+  }
+  const want = { dust: 24, snow: 70, embers: 55, wrecks: 4 }[a] || 0;
+  while (amb.length < want) {
+    const w = a === 'wrecks';
+    amb.push({ x: Math.random() * VW, y: Math.random() * VH, s: w ? rnd(40, 90) : rnd(1, a === 'dust' ? 3 : 2.5), v: w ? rnd(6, 14) : rnd(10, 40), ph: rnd(0, TAU), rot: rnd(0, TAU), pts: w ? Array.from({ length: 7 }, (_, i) => [Math.cos(i / 7 * TAU) * rnd(0.5, 1), Math.sin(i / 7 * TAU) * rnd(0.3, 0.7)]) : null });
+  }
+  c.globalAlpha = k;
+  const t = performance.now() / 1000;
+  for (const p of amb) {
+    if (a === 'embers') { p.y -= (p.v + 20) * dt * sp; p.x += Math.sin(t * 2 + p.ph) * 15 * dt; if (p.y < -5) { p.y = VH + 5; p.x = Math.random() * VW; } }
+    else { p.y += p.v * dt * sp * (a === 'snow' ? 2.2 : 1); p.x += (a === 'snow' ? 18 : 0) * dt; if (p.y > VH + p.s) { p.y = -p.s; p.x = Math.random() * VW; } if (p.x > VW) p.x -= VW; }
+    if (a === 'wrecks') {
+      c.save(); c.translate(p.x * d, p.y * d); c.rotate(p.rot + t * 0.03); c.scale(p.s * d, p.s * d);
+      c.beginPath(); p.pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath();
+      c.fillStyle = 'rgba(16,24,22,.55)'; c.fill(); c.lineWidth = 0.015; c.strokeStyle = 'rgba(150,190,170,.1)'; c.stroke();
+      c.restore();
+    } else {
+      c.fillStyle = a === 'embers' ? (Math.sin(t * 9 + p.ph) > 0 ? '#ffb347' : '#ff6a1a') : a === 'snow' ? 'rgba(230,248,255,.8)' : 'rgba(200,210,255,.18)';
+      c.beginPath(); c.arc(p.x * d, p.y * d, p.s * d, 0, TAU); c.fill();
+    }
+  }
+  c.globalAlpha = 1;
 }
 
 // ================= Game state =================
@@ -200,7 +277,7 @@ function newRun() {
     kills: 0, credits: 0, sp: 0, spId: save.equip, spLv: Math.max(1, save.sp[save.equip] | 0), spActive: 0, spDur: 1, spReadyNotified: false,
     aim: -PI / 2, firing: false, aimed: false, fireT: 0,
     bullets: [], eb: [], en: [], deb: [], parts: [], fx: [], rings: [], missiles: [], sats: [], nova: null,
-    t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, mods: {}, boost: {}, caps: [], rerolls: 1, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, dead: false, deadT: 0, wallFlash: [] };
+    t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, sec: 0, mods: {}, boost: {}, caps: [], rerolls: 1, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, dead: false, deadT: 0, wallFlash: [] };
 }
 
 // ================= Spawning =================
@@ -215,10 +292,10 @@ function mkEnemy(type, x, y) {
   if (n >= 11 && type !== 'lauerer' && Math.random() < Math.min(0.3, 0.03 * (n - 10))) { e.bubM = e.bub = e.mhp * 0.6; }
   return e;
 }
-function mkDebris(x, y, r, metal, vy) {
-  const pts = [], k = metal ? 7 : 9;
-  for (let i = 0; i < k; i++) { const a = i / k * TAU; const rr = r * (metal ? rnd(0.8, 1.1) : rnd(0.75, 1.1)); pts.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
-  return { x, y, r, metal, vy, hp: metal ? Infinity : 40 * hpMult(), rot: rnd(0, TAU), vr: rnd(-0.6, 0.6) * (metal ? 0.3 : 1), pts, flash: 0 };
+function mkDebris(x, y, r, metal, vy, ice) {
+  const pts = [], k = ice ? 10 : metal ? 7 : 9;
+  for (let i = 0; i < k; i++) { const a = i / k * TAU; const rr = r * (ice ? (i % 2 ? 0.55 : rnd(0.95, 1.2)) : metal ? rnd(0.8, 1.1) : rnd(0.75, 1.1)); pts.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+  return { x, y, r, metal: metal || !!ice, ice: !!ice, vy, hp: metal || ice ? Infinity : 40 * hpMult(), rot: rnd(0, TAU), vr: rnd(-0.6, 0.6) * (metal ? 0.3 : 1), pts, flash: 0, cols: secDef(G.sec).rock };
 }
 function startWave() {
   G.wave++;
@@ -239,13 +316,21 @@ function startWave() {
     for (let i = 0; i < cnt; i++) q.push({ d: gap * rnd(0.5, 1.5), type: pick() });
     if (n >= 7) for (let k = 0; k < Math.floor((n - 4) / 3); k++) q.splice(Math.random() * q.length | 0, 0, { d: 1.2, type: 'squad' });
   }
+  const ns = secOf(n), newSec = ns !== G.sec;
+  if (newSec) { G.sec = ns; setSector(ns); }
   G.fast = n < G.best0 - 1;
   if (G.fast) for (const it of q) it.d /= G.st.engine;
   G.queue = q; G.spawnT = G.fast ? 0.4 : 1;
   G.waveTotal = q.reduce((a, it) => a + (it.type === 'squad' ? 5 : 1), 0);
   const fastTxt = G.fast ? 'Schnellflug ×' + G.st.engine.toFixed(1) + ' · Rekord: Welle ' + G.best0 : '';
   const NEW = { 3: 'Neu: Jäger – schnell und wendig.', 4: 'Jäger fliegen jetzt im Zickzack.', 6: 'Neu: Wächter – ihr Frontschild zeigt zu dir. Triff sie über die Wände!', 8: 'Neu: Panzer – feuern Plasmakugeln. Schieß sie ab!', 9: 'Neu: Lauerer – versteckt hinter Trümmern.', 11: 'Neu: Blasenschilde, die sich aufladen.' };
-  if (n === G.best0 + 1 && G.best0 > 0) { banner('Neuer Rekord!', 'Welle ' + n + ' – so weit warst du noch nie.', 3); buzz('record'); }
+  if (newSec) {
+    const first = ns > (save.maxSec | 0);
+    let sub = secDef(ns).d;
+    if (first) { save.maxSec = ns; const bonus = 60 * (ns + 1); G.credits += bonus; sub = 'Neuer Sektor entdeckt! +' + bonus + ' Credits'; buzz('record'); persist(); }
+    banner('Sektor ' + (ns + 1) + ' · ' + secName(ns), fastTxt && !first ? fastTxt : sub, first ? 3.8 : G.fast ? 1.8 : 3);
+  }
+  else if (n === G.best0 + 1 && G.best0 > 0) { banner('Neuer Rekord!', 'Welle ' + n + ' – so weit warst du noch nie.', 3); buzz('record'); }
   else if (n === 1) banner('Welle 1', save.opt.aim === 'sling' ? 'Daumen unter das Schiff halten: Es feuert in die Gegenrichtung. Nutze die Wände für Querschläger!' : 'Finger aufs Feld halten: Das Schiff feuert dorthin. Nutze die Wände für Querschläger!', 5);
   else if (n % 5 === 0) banner('Welle ' + n + (n === 5 ? ' · Mini-Boss' : ' · Boss'), fastTxt || 'Sein Frontschild dreht sich – triff ihn über die Wände.');
   else banner('Welle ' + n, fastTxt || (!G.fast && NEW[n]) || '', G.fast ? 1.6 : NEW[n] ? 3.5 : 2.6);
@@ -274,10 +359,10 @@ function spawn(type) {
 }
 function spawnBoss() {
   const no = G.wave / 5, hm = hpMult() * (no === 1 ? 0.55 : 1);
-  const e = { type: 'boss', boss: true, no, x: W / 2, y: -80, r: no === 1 ? 38 : 46, hp: 700 * hm, mhp: 700 * hm, spd: 50, val: 120 * no, col: '#ff3d7f',
+  const e = { type: 'boss', boss: true, no, x: W / 2, y: -80, r: no === 1 ? 38 : 46, hp: 700 * hm, mhp: 700 * hm, spd: 50, val: 120 * no, col: secDef(G.sec).boss,
     t: 0, ph: 0, arc: 0.85, shoot: 0, fire: 0, atk: 2.5, phase: 0, bub: 0, bubM: 0, bubT: 0, flash: 0 };
   G.en.push(e); G.boss = e;
-  $('bossName').textContent = no === 1 ? 'Kanonenboot' : 'Schlachtschiff Klasse ' + (no - 1); $('bossbar').hidden = false;
+  $('bossName').textContent = no === 1 ? 'Kanonenboot' : secDef(G.sec).bn + (G.wave % 10 === 0 ? ' · Sektorboss' : ''); $('bossbar').hidden = false;
 }
 function facing(e) {
   const a = Math.atan2(ship.y - e.y, ship.x - e.x);
@@ -421,7 +506,6 @@ function collect(c) {
   sfx('pickup'); buzz('pick');
   toast(name, desc, col, names);
 }
-const roman = n => ['', 'I', 'II', 'III', 'IV', 'V'][n] || n;
 let toastTimer = null, rollTimer = null;
 function toast(name, desc, col, names) {
   const el = $('toast'), t = $('toastT'), d = $('toastD');
@@ -552,8 +636,9 @@ function update(dt) {
     }
     g.debrisT -= dt;
     if (g.debrisT <= 0) {
-      g.debrisT = rnd(4, 9) / (1 + g.wave * 0.03);
-      if (g.wave >= 2) { const metal = Math.random() < 0.45, r = rnd(13, 26); g.deb.push(mkDebris(rnd(r + 10, W - r - 10), -r - 10, r, metal, rnd(22, 40))); }
+      const sd = secDef(g.sec);
+      g.debrisT = rnd(4, 9) / (1 + g.wave * 0.03) / sd.debF;
+      if (g.wave >= 2) { const metal = Math.random() < sd.metal, r = rnd(13, 26); g.deb.push(mkDebris(rnd(r + 10, W - r - 10), -r - 10, r, metal, rnd(22, 40), !metal && !sd.rock)); }
     }
   }
 
@@ -915,14 +1000,19 @@ function drawDebris(d) {
   const c = ctx;
   c.save(); c.translate(d.x, d.y); c.rotate(d.rot);
   poly(c, d.pts);
-  if (d.metal) {
+  if (d.ice) {
+    c.globalCompositeOperation = 'lighter';
+    fs(c, 'rgba(120,200,255,.28)', '#dff8ff', 1.5);
+    c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-d.r * 0.4, -d.r * 0.3); c.lineTo(d.r * 0.2, d.r * 0.4); c.moveTo(0, -d.r * 0.6); c.lineTo(d.r * 0.3, -d.r * 0.1); c.stroke();
+    c.globalCompositeOperation = 'source-over';
+  } else if (d.metal) {
     const gr = c.createLinearGradient(-d.r, -d.r, d.r, d.r);
     gr.addColorStop(0, '#9aa6c4'); gr.addColorStop(0.5, '#4b5675'); gr.addColorStop(1, '#2a3150');
     fs(c, gr, '#c9d3ee', 1.5);
     c.strokeStyle = 'rgba(255,210,63,.55)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-d.r * 0.5, -d.r * 0.2); c.lineTo(d.r * 0.5, d.r * 0.2); c.stroke();
     c.fillStyle = '#e6ecff'; for (const [px, py] of d.pts.slice(0, 3)) { c.beginPath(); c.arc(px * 0.6, py * 0.6, 1.3, 0, TAU); c.fill(); }
   } else {
-    fs(c, d.flash > 0 ? '#a07a58' : '#5a4232', '#8c6a4e', 1.5);
+    fs(c, d.flash > 0 ? d.cols[1] : d.cols[0], d.cols[1], 1.5);
     c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.arc(d.r * 0.25, -d.r * 0.2, d.r * 0.25, 0, TAU); c.fill();
   }
   c.restore();
@@ -931,12 +1021,16 @@ function drawDebris(d) {
 function renderBg(dt) {
   const c = ctx;
   c.setTransform(1, 0, 0, 1, 0, 0);
-  c.fillStyle = '#050813'; c.fillRect(0, 0, cv.width, cv.height);
   const sp = state === 'play' ? (G && G.fast && G.between <= 0 ? 1 + G.st.engine : 1) : 0.35;
-  if (neb) {
-    c.globalAlpha = 0.9; c.drawImage(neb, 0, 0, cv.width, cv.height); c.globalAlpha = 1;
-  }
-  c.fillStyle = '#ffffff';
+  bgK = Math.min(1, bgK + dt / 2.5);
+  const A = SECTORS[bgFrom], B = SECTORS[bgTo];
+  c.fillStyle = A.bg; c.fillRect(0, 0, cv.width, cv.height);
+  c.globalAlpha = bgK; c.fillStyle = B.bg; c.fillRect(0, 0, cv.width, cv.height);
+  if (bgK < 1) { c.globalAlpha = 0.9 * (1 - bgK); c.drawImage(nebOf(bgFrom), 0, 0, cv.width, cv.height); }
+  c.globalAlpha = 0.9 * bgK; c.drawImage(nebOf(bgTo), 0, 0, cv.width, cv.height);
+  c.globalAlpha = 1;
+  ambient(dt, sp, bgK);
+  c.fillStyle = B.star;
   for (const s of stars) {
     s.y += (15 + s.z * 140) * dt * sp; if (s.y > VH) { s.y -= VH; s.x = Math.random() * VW; }
     c.globalAlpha = 0.25 + s.z * 0.75;
@@ -1113,7 +1207,7 @@ function hud() {
 function show(id, on) { $(id).hidden = !on; }
 function startRun() {
   initAudio();
-  newRun(); hudCache = {};
+  newRun(); hudCache = {}; setSector(0);
   state = 'play';
   show('hangar', false); show('over', false); show('pause', false); show('cards', false); $('toast').hidden = true; $('chips').innerHTML = ''; show('hud', true); show('spBtn', true);
   $('bossbar').hidden = true;
@@ -1154,7 +1248,7 @@ function toHangar() {
   state = 'menu';
   show('hud', false); show('spBtn', false); show('pause', false); show('over', false); $('bossbar').hidden = true;
   G = null;
-  renderHangar(); show('hangar', true);
+  setSector(secOf(save.best)); renderHangar(); show('hangar', true);
 }
 $('start').addEventListener('click', startRun);
 $('again').addEventListener('click', startRun);
@@ -1221,6 +1315,13 @@ function renderHangar() {
   $('hgCred').textContent = fmtN(save.credits);
   $('hgBest').textContent = save.best;
   $('hgSpec').textContent = SPECIALS.find(s => s.id === save.equip).name;
+  const bs = secOf(save.best);
+  $('smap').innerHTML = SECTORS.map((sd, i) => {
+    const from = i * 10 + 1, to = from + 9, got = save.best >= from, cur = save.best > 0 && i === bs % SECTORS.length && bs < SECTORS.length;
+    const pr = got ? Math.min(1, (save.best - from + 1) / 10) : 0, [c1, c2] = [sd.neb[0][0], sd.neb[1][0]];
+    return `<div class="sec${got ? '' : ' lock'}${cur ? ' cur' : ''}"><div class="orb" style="background:radial-gradient(circle at 35% 35%,${c1},${c2} 60%,${sd.bg})"></div>
+    <b>${got || i === 0 ? sd.n : 'Unbekannt'}</b><span>Welle ${from}–${to}</span><div class="sbar"><i style="width:${pr * 100}%"></i></div>${cur ? '<em>Dein Rekord</em>' : ''}</div>`;
+  }).join('');
   for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.t === tab);
   const L = $('list');
   if (tab === 'schiff' || tab === 'waffen') L.innerHTML = UPS.filter(u => u.tab === tab).map(upRow).join('');
@@ -1325,7 +1426,7 @@ function frame(now) {
 }
 function boot(data) {
   loadSave(data && data.save);
-  resize();
+  resize(); bgFrom = bgTo = secOf(save.best) % SECTORS.length;
   renderHangar();
   requestAnimationFrame(t => { last = t; frame(t); });
 }
