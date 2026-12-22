@@ -11,3 +11,10 @@ binding = "ASSETS"
 # Dateien genau unter ihrem Namen ausliefern, ohne Weiterleitung von /index.html auf /.
 # Der Service Worker legt index.html im Cache ab; eine Weiterleitung würde den Offline-Start brechen.
 html_handling = "none"
+
+# Diagnose (truegames-core, docs/diagnose.md 6.1): POST /api/v1/diag → truegames-diag.
+# Geheimnis DIAG_SALT (Salz für den IP-Hash der Ratenbegrenzung) steht nie hier: npx wrangler secret put DIAG_SALT
+[[services]]
+binding = "DIAG"
+service = "truegames-diag"
+entrypoint = "DiagService"

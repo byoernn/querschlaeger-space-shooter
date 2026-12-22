@@ -269,9 +269,11 @@ function loadSave(fallback) {
 // TrueGames diagnostics (truegames-core createDiag, OTLP log records, docs/diagnose.md in the core repo).
 // Off by default; only the player switches it on. Errors, warnings and load times are captured by the
 // module itself; the game adds its balancing data (waves, credits by source, damage, choices, purchases).
-// Nothing is sent by the game itself: file export, or hand-over to the TrueGames app.
-const GAME_ID = 'querschlaeger', GAME_VERSION = '0.19.0', DIAG_VER = 'p13';
-const TGD = window.TGDiag ? window.TGDiag.createDiag({ service: GAME_ID, version: GAME_VERSION, endpoint: null }) : null;
+// While on, the game sends them every 10 s to the TrueGames diagnostics service, but only on its own
+// Cloudflare origin (route /api/v1/diag in cloudflare/index-route.js). Elsewhere: file export or TrueGames app.
+const GAME_ID = 'querschlaeger', GAME_VERSION = '0.20.0', DIAG_VER = 'p14';
+const DIAG_SEND = /\.workers\.dev$/.test(location.hostname);
+const TGD = window.TGDiag ? window.TGDiag.createDiag({ service: GAME_ID, version: GAME_VERSION, endpoint: DIAG_SEND ? '/api/v1/diag' : null }) : null;
 try { localStorage.removeItem('querschlaeger.diag'); } catch (e) {} // old local log (until p12)
 const diagOn = () => !!(TGD && TGD.active);
 const r1 = v => Math.round(v * 10) / 10;
@@ -2321,7 +2323,7 @@ function renderHangar() {
     row(T('Zielmodus', 'Aiming'), o.aim === 'sling' ? T('Steinschleuder: Daumen unter das Schiff, es feuert in die Gegenrichtung.', 'Slingshot: thumb below the ship, it fires the opposite way.') : T('Direkt: Finger aufs Feld, das Schiff feuert dorthin.', 'Direct: finger on the field, the ship fires there.'), tg('aim', true, o.aim === 'sling' ? T('Schleuder', 'Sling') : T('Direkt', 'Direct'))) +
     row('Vibration', T('Haptisches Feedback bei Treffern, Rekord und wenig Hülle (Android).', 'Haptic feedback on hits, new bests and low hull (Android).'), tg('vib', o.vib)) +
     (TGD ? row(T('Diagnose', 'Diagnostics'), DIAG_PRIV(), tg('diag', diagOn())) +
-    (diagOn() ? row(T('Protokoll', 'Log'), T('Lauf ', 'Run ') + TGD.run + ' · ' + TGD.count + T(' Einträge', ' entries'),
+    (diagOn() ? row(T('Protokoll', 'Log'), T('Lauf ', 'Run ') + TGD.run + ' · ' + TGD.count + T(' Einträge', ' entries') + (DIAG_SEND ? (TGD.remote === 'on' ? T(' · wird gesendet', ' · being sent') : T(' · Versand aus', ' · sending off')) : ''),
       `<div class="btns"><button class="tog" data-diag="file">${T('Datei speichern', 'Save file')}</button><button class="tog" data-diag="share">${T('Teilen', 'Share')}</button><button class="tog" data-diag="copy">${T('Kopieren', 'Copy')}</button><button class="tog danger" data-diag="stop">${T('Beenden', 'Stop')}</button></div>`) : '') : '') +
     row(T('Dauerfeuer', 'Auto fire'), T('Feuert nach dem Loslassen weiter in die letzte Richtung.', 'Keeps firing in the last direction after you let go.'), tg('auto', o.auto)) +
     row(T('Statistik', 'Statistics'), save.runs + T(' Flüge · Rekord Welle ', ' runs · best wave ') + save.best) +
@@ -2330,8 +2332,11 @@ function renderHangar() {
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; renderHangar(); });
 let resetArm = false;
-const DIAG_PRIV = () => T('Freiwillig, standardmäßig aus. Wenn du sie einschaltest, speichert das Spiel technische Einträge in diesem Browser, zum Beispiel Fehlermeldungen, Ladezeiten und Werte deiner Flüge (Wellen, Credits, Schaden, Bildrate). Gespeichert sind nur eine zufällige Lauf-ID, die Version, der Browsertyp und diese Einträge. Keine IP-Adresse, keine Namen, keine Eingaben. Das Spiel sendet nichts von selbst: Du kannst die Einträge als Datei speichern oder teilen. In der TrueGames-App gehen sie an das Protokoll der App, das du dort selbst absendest. Nach 24 Stunden schaltet sich die Diagnose aus. „Beenden“ schaltet sie aus und löscht die Einträge in diesem Browser.',
-  'Optional, off by default. When you switch it on, the game stores technical entries in this browser, for example error messages, load times and values from your runs (waves, credits, damage, frame rate). Only a random run ID, the version, the browser type and these entries are stored. No IP address, no names, no input. The game sends nothing by itself: you can save or share the entries as a file. In the TrueGames app they go to the app’s log, which you send from there yourself. Diagnostics switch off after 24 hours. “Stop” switches them off and deletes the entries in this browser.');
+const DIAG_PRIV = () => DIAG_SEND
+  ? T('Freiwillig, standardmäßig aus. Wenn du sie einschaltest, speichert das Spiel technische Einträge in diesem Browser, zum Beispiel Fehlermeldungen, Ladezeiten und Werte deiner Flüge (Wellen, Credits, Schaden, Bildrate). Solange sie läuft, sendet es diese Einträge an den Diagnosedienst von TrueGames bei Cloudflare. Gespeichert sind nur eine zufällige Lauf-ID, die Version, der Browsertyp und die Einträge. Keine IP-Adresse, keine Namen, keine Eingaben. Cloudflare löscht die Einträge nach höchstens 7 Tagen. Nach 24 Stunden schaltet sich die Diagnose aus. „Beenden“ schaltet sie aus und löscht die Einträge in diesem Browser.',
+    'Optional, off by default. When you switch it on, the game stores technical entries in this browser, for example error messages, load times and values from your runs (waves, credits, damage, frame rate). While it runs, the game sends these entries to the TrueGames diagnostics service at Cloudflare. Only a random run ID, the version, the browser type and the entries are stored. No IP address, no names, no input. Cloudflare deletes the entries after 7 days at most. Diagnostics switch off after 24 hours. “Stop” switches them off and deletes the entries in this browser.')
+  : T('Freiwillig, standardmäßig aus. Wenn du sie einschaltest, speichert das Spiel technische Einträge in diesem Browser, zum Beispiel Fehlermeldungen, Ladezeiten und Werte deiner Flüge (Wellen, Credits, Schaden, Bildrate). Gespeichert sind nur eine zufällige Lauf-ID, die Version, der Browsertyp und diese Einträge. Keine IP-Adresse, keine Namen, keine Eingaben. Auf dieser Adresse sendet das Spiel nichts von selbst: Du kannst die Einträge als Datei speichern oder teilen. In der TrueGames-App gehen sie an das Protokoll der App, das du dort selbst absendest. Nach 24 Stunden schaltet sich die Diagnose aus. „Beenden“ schaltet sie aus und löscht die Einträge in diesem Browser.',
+    'Optional, off by default. When you switch it on, the game stores technical entries in this browser, for example error messages, load times and values from your runs (waves, credits, damage, frame rate). Only a random run ID, the version, the browser type and these entries are stored. No IP address, no names, no input. On this address the game sends nothing by itself: you can save or share the entries as a file. In the TrueGames app they go to the app’s log, which you send from there yourself. Diagnostics switch off after 24 hours. “Stop” switches them off and deletes the entries in this browser.');
 function diagJson() { return JSON.stringify(TGD.exportRequest(), null, 1); }
 function diagAction(k, b) {
   if (!diagOn()) { renderHangar(); return; }

@@ -50,6 +50,7 @@ Person ──Touch──▶ Querschläger (Browser, PWA oder WebView)
                        └── Vibration-API, Web Audio
 TrueGames-App ──liest nur──▶ localStorage['truegames.progress']
 Querschläger ──Diagnose, nur wenn an──▶ window.TrueGames (nur in der App)
+Querschläger ──Diagnose, nur wenn an──▶ eigener Worker /api/v1/diag ──Service Binding──▶ truegames-diag
 GitHub Pages ──liefert──▶ statische Dateien
 ```
 
@@ -59,6 +60,8 @@ GitHub Pages ──liefert──▶ statische Dateien
 | TrueGames-App | `localStorage['truegames.progress']`, Format v1 | App liest, Spiel schreibt |
 | TrueGames-App | `window.TrueGames.postMessage()` mit Diagnose-Einträgen, nur bei eingeschalteter Diagnose | Spiel sendet an die App |
 | GitHub Pages | Hosting der Dateien | Pages liefert |
+| Cloudflare Worker `querschlaeger` | Eigene Origin `querschlaeger.byoernn.workers.dev`, Static Assets, Route `POST /api/v1/diag` | Worker liefert und leitet weiter |
+| `truegames-diag` | Diagnosedienst von TrueGames, RPC `DiagService.ingest` | Worker sendet |
 | claude.ai-Artefakt | Spiegel der Dateien zum Testen | Kopie, kein Betrieb |
 
 Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
@@ -81,6 +84,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 | `index.html` | Bildschirme, Anzeigen, CSS, Spracherkennung im `<head>` |
 | `game.js` | Gesamte Spiellogik, etwa 2.700 Zeilen in einem Block mit `'use strict'` |
 | `lang-en.js` | Englische Texte für Datentabellen und HTML |
+| `cloudflare/index-route.js`, `wrangler.toml` | Worker: liefert `index.html` für `/`, leitet `POST /api/v1/diag` an `truegames-diag` weiter |
 | `tg-diag.js` | Kopie von `createDiag()` aus truegames-core 0.6.0, ohne Build zu einem Skript zusammengefügt. Nicht von Hand ändern. |
 | `sw.js` | Service Worker mit Dateiliste und Cache-Name |
 | `manifest.json`, `manifest-en.json` | PWA-Manifest auf Deutsch und Englisch |
@@ -222,15 +226,17 @@ Die Diagnose folgt dem TrueGames-Standard (`docs/diagnose.md` in truegames-core)
 | `game.buy`, `game.income` | Käufe und Credits im Hangar |
 
 - Die Einträge enthalten nur Zahlen und IDs, keine Namen und keine Eingaben.
-- Das Spiel sendet nichts von selbst (`endpoint: null`). „Datei speichern“ lädt die Datei `truegames-diag-querschlaeger-<Lauf-ID>.json` herunter. In der TrueGames-App gehen die Einträge stattdessen an `window.TrueGames`, weil die Android-WebView keine Blob-Downloads kann.
+- Versand: Auf der eigenen Origin (`*.workers.dev`) sendet das Kernmodul die Einträge alle 10 s und beim Verlassen an `/api/v1/diag`. Der Worker setzt `service.name = querschlaeger`, bildet einen Tageshash der IP-Adresse nur für die Ratenbegrenzung (Salz im Geheimnis `DIAG_SALT`) und leitet per Service Binding `DIAG` an `truegames-diag` weiter. Cloudflare löscht die Einträge nach höchstens 7 Tagen. Eine Cloud-Session findet sie über die Lauf-ID.
+- Auf anderen Adressen (GitHub Pages, claude.ai) sendet das Spiel nichts (`endpoint: null`).
+- „Datei speichern“ lädt die Datei `truegames-diag-querschlaeger-<Lauf-ID>.json` herunter. In der TrueGames-App gehen die Einträge stattdessen an `window.TrueGames`, weil die Android-WebView keine Blob-Downloads kann.
 - Zusätzlich gibt es „Teilen“ und „Kopieren“ in den Optionen.
 - Der alte lokale Protokollschlüssel `querschlaeger.diag` wird beim Start gelöscht.
 
 ### Datenschutz
 
-- Das Spiel sendet keine Daten an einen Server.
+- Ohne eingeschaltete Diagnose sendet das Spiel keine Daten an einen Server.
 - Die Schrift liegt lokal. Es gibt keine Anfragen an Google Fonts.
-- Den Datenschutztext der Diagnose zeigen die Optionen direkt beim Schalter.
+- Den Datenschutztext der Diagnose zeigen die Optionen direkt beim Schalter. Er hängt davon ab, ob die Adresse sendet.
 
 ### Fehler
 
@@ -261,7 +267,8 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 21.12.2026 | Diagnosemodus nur lokal, Weitergabe durch die Person | Kein Tracking | Automatisches Senden |
 | 22.12.2026 | Diagnose nach TrueGames-Standard, Balancing-Daten als eigene Einträge, ein Schalter | Ein Format für alle Spiele, Übergabe an die App | Zwei getrennte Protokolle |
 | 22.12.2026 | Kernmodul als Kopie `tg-diag.js` | Kein Build-Schritt im Spiel | Import über npm mit Bundler |
-| 22.12.2026 | Diagnose ohne Versand an den Collector | Entscheidung des Inhabers: kein eigener Server für die Diagnose | Route `/api/v1/diag` im Worker |
+| 22.12.2026 | Diagnose ohne Versand an den Collector | Damals kein eigener Server | Route `/api/v1/diag` im Worker |
+| 22.12.2026 | Versand an `truegames-diag` über den eigenen Worker, Route ohne Kernimport nachgebaut (wie `handleDiag`) | Entscheidung des Inhabers; das Spiel hat keinen Bundler | `handleDiag` aus dem Kern mit Build |
 
 ## 10. Qualitätsanforderungen
 
@@ -283,7 +290,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | Eine große Datei | `game.js` hat etwa 2.700 Zeilen. | Abschnitte mit klaren Überschriften. Vorschlag: Aufteilen in Module ohne Build. |
 | Balancing | Ein Protokoll vom 21.12.2026 zeigte zu viele Credits und Kapseln ab Welle 8. Die Änderungen vom 22.12.2026 sind noch nicht im Spiel geprüft. | Neue Diagnoseprotokolle mit Credits nach Quelle auswerten. |
 | Cache | Ein vergessener Cache-Name liefert alte Dateien. | Schritte in Kapitel 7. |
-| Kernmodul-Kopie | `tg-diag.js` veraltet, wenn sich der Kern ändert. | Bei neuer Kernversion die Kopie neu erzeugen, Version im Kopf der Datei. |
+| Kernmodul-Kopie | `tg-diag.js` und die Route in `cloudflare/index-route.js` veralten, wenn sich der Kern ändert. | Bei neuer Kernversion die Kopie neu erzeugen und die Route mit `handleDiag` vergleichen. |
 
 ## 12. Glossar
 
