@@ -1,0 +1,297 @@
+# Querschläger – Architektur
+
+Stand: 22.12.2026 · Status: Entwurf · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+
+Dieses Dokument beschreibt den technischen Aufbau von Querschläger. Regeln, Bildschirme und Inhalte beschreibt [spiel.md](spiel.md).
+
+## 1. Einführung und Ziele
+
+### Aufgabe
+
+Querschläger ist ein Endlos-Weltraum-Shooter für das Handy. Die Person spielt mit einer Hand. Das Schiff steht fest unten und feuert in eine Richtung, die die Person mit dem Daumen wählt. Geschosse prallen an den Wänden ab. Der englische Titel ist „Ricochet“.
+
+Das Spiel ist eine installierbare Web-App (PWA). Es läuft im Browser, als installierte App und in der WebView der TrueGames-App.
+
+### Qualitätsziele
+
+| Priorität | Ziel | Bedeutung |
+| --- | --- | --- |
+| 1 | Mit einer Hand spielbar | Jede Aktion im Flug geht mit einem Daumen. |
+| 2 | Flüssig | Das Spiel läuft auf einem Mittelklasse-Handy mit 60 Bildern pro Sekunde. |
+| 3 | Unabhängig und offline | Das Spiel lädt nichts von fremden Servern und läuft ohne Netz. |
+| 4 | Fair und datensparsam | Keine Werbung, keine Käufe, kein Tracking, keine Demo-Version. |
+| 5 | Leicht für Neue, tief für Erfahrene | Funktionen erscheinen schrittweise. Builds kombinieren viele Effekte. |
+
+### Beteiligte
+
+| Rolle | Erwartung |
+| --- | --- |
+| Inhaber | Gibt Funktionen frei, testet auf dem eigenen Android-Handy, betreibt GitHub Pages. |
+| Spielende | Kurze Flüge, klarer Fortschritt, keine Überforderung beim Einstieg. |
+| TrueGames-App | Zeigt das Spiel in der WebView und liest optional `truegames.progress`. |
+
+## 2. Randbedingungen
+
+- Das Spiel besteht aus statischen Dateien ohne Build-Schritt: HTML, CSS und JavaScript.
+- Das Spiel nutzt keine Bibliotheken und keine Fremd-Hosts.
+- Das Spiel speichert alles im `localStorage` des Geräts. Es gibt keinen Server.
+- Das Spiel darf nie von TrueGames abhängen.
+- Das Spiel darf keine Werbung, keine Käufe, keine Demo-Version und kein Tracking enthalten. Sonst bekommt es kein Prüfsiegel im TrueGames-Katalog.
+- Die Doku folgt [schreibregeln.md](schreibregeln.md).
+- Commits und Pushes gibt es nur mit Freigabe des Inhabers.
+
+## 3. Kontextabgrenzung
+
+```
+Person ──Touch──▶ Querschläger (Browser, PWA oder WebView)
+                       │
+                       ├── localStorage: Spielstand, Diagnoseprotokoll, truegames.progress
+                       ├── Service Worker: Offline-Cache
+                       └── Vibration-API, Web Audio
+TrueGames-App ──liest nur──▶ localStorage['truegames.progress']
+GitHub Pages ──liefert──▶ statische Dateien
+```
+
+| Nachbar | Schnittstelle | Richtung |
+| --- | --- | --- |
+| Browser oder WebView | Canvas 2D, Pointer Events, Web Audio, Vibration-API, Service Worker | Spiel nutzt |
+| TrueGames-App | `localStorage['truegames.progress']`, Format v1 | App liest, Spiel schreibt |
+| GitHub Pages | Hosting der Dateien | Pages liefert |
+| claude.ai-Artefakt | Spiegel der Dateien zum Testen | Kopie, kein Betrieb |
+
+Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
+
+## 4. Lösungsstrategie
+
+- Ein Canvas zeichnet das Spielfeld. HTML-Elemente zeigen Anzeigen, Hangar und Menüs.
+- Das logische Spielfeld ist 400 Einheiten breit. Ein Faktor skaliert es auf jede Bildschirmbreite.
+- Eine Zustandsvariable `state` steuert die Bildschirme: `menu`, `play`, `pause`, `cards`, `over`.
+- Datentabellen beschreiben alle Inhalte. Neue Gegner, Module oder Geschütze brauchen meist nur einen Tabelleneintrag.
+- Web Audio erzeugt Effekte und Musik zur Laufzeit. Es gibt keine Audiodateien.
+- Der Service Worker lädt zuerst aus dem Netz und fällt offline auf den Cache zurück.
+
+## 5. Bausteinsicht
+
+### Dateien
+
+| Datei | Aufgabe |
+| --- | --- |
+| `index.html` | Bildschirme, Anzeigen, CSS, Spracherkennung im `<head>` |
+| `game.js` | Gesamte Spiellogik, etwa 2.700 Zeilen in einem Block mit `'use strict'` |
+| `lang-en.js` | Englische Texte für Datentabellen und HTML |
+| `sw.js` | Service Worker mit Dateiliste und Cache-Name |
+| `manifest.json`, `manifest-en.json` | PWA-Manifest auf Deutsch und Englisch |
+| `fonts/` | Schrift Chakra Petch (500, 700) mit Lizenz `OFL.txt` |
+| `icons/` | App-Symbole |
+| `store/de/`, `store/en/` | Screenshots und Cover für den Katalog |
+
+### Abschnitte in `game.js`
+
+| Abschnitt | Aufgabe |
+| --- | --- |
+| Helpers | Hilfsfunktionen, Sprache (`T`, `fmtN`, `fmtD`) |
+| Data | Tabellen: `UPS`, `SPECIALS`, `GUNS`, `DEF`, `PARTS`, `PILOTS`, `HAZ`, `PERKS`, `SHAPES`, `COLORS`, `ET`, `INTEL`, `ELITE`, `SECTORS`, `BOOSTS`, `INSTANTS`, `MODS`, `SYN`, `EVENTS` |
+| Save | Spielstand laden und speichern |
+| Diagnostics | Optionales Flugprotokoll |
+| Audio | Effekte, Münzklang, Musik je Sektor |
+| Canvas | Größe, Sterne, Nebel, Atmosphäre je Sektor |
+| Game state | `newRun()` baut den Zustand eines Flugs |
+| Spawning | Wellen, Gegner, Bosse, Trümmer |
+| Combat | Geschosse, Treffer, Abschüsse, Schaden am Schiff |
+| Events | Schatzfrachter, Meteorschauer, Versorgungskiste |
+| Tutorial | Einführung in 6 Schritten |
+| Capsules & Modules | Kapseln, Boosts, Modulwahl |
+| Specials | Die 5 Spezialwaffen |
+| Update | Spielschleife je Bild |
+| Draw | Zeichnen von Feld, Gegnern, Geschossen, Ziellinie |
+| HUD | Anzeigen im Flug |
+| Flow | Start, Ende, Pause, Abrechnung |
+| Input | Pointer-Steuerung |
+| Hangar | Tabs, Käufe, Optionen |
+| Missions, ranks, achievements | Missionen, Rang, Erfolge, `truegames.progress` |
+| Daily reward, Reward slot | Tägliche Belohnung, Belohnungs-Dreh |
+| FX overlay | Konfetti und fliegende Münzen |
+| Loop | `frame()` und `boot()` |
+
+### Wichtige Funktionen
+
+| Funktion | Aufgabe |
+| --- | --- |
+| `eff(gun, second)` | Berechnet die Geschoss-Eigenschaften aus Geschütz, Upgrades, Modulen, Boosts und Pilot. |
+| `mkBullet()`, `fire()`, `fire2()` | Erzeugen Geschosse für das erste und zweite Geschütz. |
+| `kill(e, src)` | Wertet einen Abschuss aus: Credits, Kette, Trickschuss, Kapsel, Bauplan. |
+| `damage(amount, src)` | Verteilt Schaden auf Schild, Generator, Panzerung und Hülle. |
+| `persist()` | Schreibt Spielstand und `truegames.progress`. |
+| `applyEN()` | Überträgt `lang-en.js` in die Datentabellen. |
+
+## 6. Laufzeitsicht
+
+### Start
+
+1. Das Skript im `<head>` liest die gespeicherte Sprache. Wenn keine gespeichert ist, prüft es die Gerätesprache.
+2. Es setzt `<html lang>`, Titel und Manifest.
+3. `boot()` überträgt bei Englisch die englischen Texte.
+4. `boot()` lädt den Spielstand und füllt fehlende Missionen auf.
+5. `boot()` zeigt den Hangar und, falls fällig, die tägliche Belohnung.
+
+### Ein Flug
+
+1. `startRun()` baut den Zustand und startet bei Welle 1.
+2. Wenn der Rekord höher ist, fliegt das Schiff im Schnellflug bis kurz vor den Rekord.
+3. Jede Welle füllt eine Warteschlange mit Gegnern. `update()` setzt sie nacheinander ins Feld.
+4. Wenn alle Gegner weg sind, zahlt das Spiel den Wellenbonus.
+5. Nach Welle 2 und jeder 5. Welle wählt die Person ein Modul.
+6. Jede 5. Welle bringt einen Boss, jede 10. einen Sektorboss mit 3 Phasen.
+7. Wenn die Hülle leer ist, zeigt `showOver()` das Ergebnis.
+8. `bankRun()` bucht Credits, Statistik, Missionen und EP. Danach speichert `persist()`.
+
+### Speichern
+
+1. `persist()` ruft `writeTrueGamesProgress()` auf.
+2. `writeTrueGamesProgress()` merkt sich neu erreichte Erfolge mit Zeitpunkt in `save.achAt`.
+3. Es schreibt `truegames.progress`, wenn die Datei höchstens 64 KB groß ist.
+4. `persist()` schreibt den Spielstand nach `querschlaeger.v1`.
+
+## 7. Verteilungssicht
+
+- GitHub Pages liefert die Dateien aus dem Branch `main` (Adresse: https://byoernn.github.io/querschlaeger-space-shooter/ (prüfen)).
+- Später zieht das Spiel auf eine eigene Subdomain. Grund: Eine eigene Origin trennt den `localStorage` von anderen Spielen.
+- Der Service Worker cacht alle Dateien aus `FILES` in `sw.js`.
+
+Achtung: Wenn du eine Datei änderst und den Cache-Namen nicht erhöhst, bleiben alte Dateien offline im Cache.
+
+So veröffentlichst du eine neue Version:
+
+1. Erhöhe `CACHE` in `sw.js`, zum Beispiel von `querschlaeger-v17` auf `querschlaeger-v18`.
+2. Wenn du eine neue Datei anlegst, trage sie in `FILES` ein.
+3. Committe und pushe nach Freigabe des Inhabers.
+
+## 8. Querschnittliche Konzepte
+
+### Sprachen
+
+- Das Spiel kennt Deutsch und Englisch.
+- Wenn ein Spielstand eine Sprache enthält (`save.opt.lang`), gilt diese.
+- Sonst gilt: Gerätesprache Deutsch ergibt Deutsch, jede andere Sprache ergibt Englisch.
+- Deutsche Texte stehen in den Tabellen von `game.js`. Englische Texte stehen in `lang-en.js`.
+- Texte im Code nutzen `T('deutsch', 'english')`.
+- `fmtN()` und `fmtD()` formatieren Zahlen je Sprache.
+- Ein Sprachwechsel in den Optionen lädt die Seite neu.
+
+### Spielstand
+
+| Schlüssel | Inhalt |
+| --- | --- |
+| `querschlaeger.v1` | Spielstand: Credits, Upgrades, Ausrüstung, Statistik, Optionen |
+| `querschlaeger.diag` | Diagnoseprotokoll, nur wenn der Diagnosemodus an ist |
+| `truegames.progress` | Fortschrittsdatei für die TrueGames-App |
+
+`loadSave()` ergänzt fehlende Felder aus `defSave()`. So bleiben alte Spielstände nach Updates gültig.
+
+### Fortschrittsdatei `truegames.progress` (v1)
+
+- Felder: `v`, `updatedAt`, `xp`, `level`, `levelTitle`, `achievements`, `stats.bestWave`.
+- Alle Titel stehen auf Deutsch und Englisch, unabhängig von der gewählten Sprache.
+- `unlockedAt` ist der Zeitpunkt des ersten Erreichens, nicht des Abholens.
+- Gesperrte Erfolge haben `unlockedAt: null`.
+- IDs passen auf `[a-z0-9_]{1,40}`. Titel haben höchstens 60 Zeichen.
+- Wenn das Schreiben scheitert, fängt `try/catch` den Fehler ab. Der Spielstand speichert trotzdem.
+
+### Diagnosemodus
+
+- Die Person schaltet ihn in den Optionen ein.
+- Das Protokoll bleibt auf dem Gerät. Die Person kann es kopieren, herunterladen oder teilen.
+- Es enthält je Flug: Gerät, Ausgangslage, Wellen, Schaden nach Quelle, Credits nach Quelle, Modulwahl, Kapseln, Ereignisse, Bosszeiten.
+- Es enthält im Hangar: Käufe und Credits aus Slot, Missionen, Erfolgen, Rang und täglicher Belohnung.
+- Das Protokoll ist nur auf Deutsch. Es dient der Auswertung, nicht den Spielenden.
+
+### Datenschutz
+
+- Das Spiel sendet keine Daten.
+- Die Schrift liegt lokal. Es gibt keine Anfragen an Google Fonts.
+
+### Fehler
+
+- `frame()` fängt Fehler je Bild ab. So stoppt ein Fehler nicht die Spielschleife.
+- Wenn der Diagnosemodus an ist, landen Fehler im Protokoll.
+
+### Debug-Zugang
+
+Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Tests nutzen es für Bosse, Schaden, Wellen und Gegner.
+
+## 9. Architekturentscheidungen
+
+| Datum | Entscheidung | Begründung | Verworfen |
+| --- | --- | --- | --- |
+| 20.12.2026 | Statische Dateien ohne Build | Einfach zu hosten, kein Werkzeug nötig | Framework mit Build |
+| 20.12.2026 | Canvas 2D statt WebGL | Reicht für 60 Bilder pro Sekunde, einfacher | WebGL |
+| 20.12.2026 | Klänge und Musik per Web Audio | Keine Audiodateien, kleine Größe | Audiodateien |
+| 20.12.2026 | Steinschleuder-Steuerung als Standard | Daumen verdeckt das Ziel nicht | Direktes Zielen (bleibt als Option) |
+| 20.12.2026 | Jeder Flug startet bei Welle 1, Schnellflug bis zum Rekord | Fortschritt fühlt sich schnell an, Upgrades zählen | Start beim Rekord |
+| 21.12.2026 | Suchkopf lenkt erst nach dem ersten Abprall | Zielen über Winkel bleibt der Kern | Sofortige Zielsuche |
+| 21.12.2026 | Schrift lokal statt Google Fonts | Offline vollständig, keine IP-Übertragung | Google Fonts |
+| 21.12.2026 | Englisch für alle Gerätesprachen außer Deutsch | Internationale Spielende verstehen Englisch eher | Deutsch als Rückfall (Vorschlag der Katalog-Sitzung) |
+| 21.12.2026 | Englische Texte als Überlagerung in `lang-en.js` | Deutsche Tabellen bleiben lesbar, wenig Umbau | Schlüssel-Tabellen mit `t(key)` |
+| 21.12.2026 | Fortschrittsdatei zweisprachig | Die App wählt die Sprache selbst | Nur die aktive Sprache |
+| 21.12.2026 | Diagnosemodus nur lokal, Weitergabe durch die Person | Kein Tracking | Automatisches Senden |
+
+## 10. Qualitätsanforderungen
+
+| Szenario | Prüfung |
+| --- | --- |
+| Ein Flug mit 49 Geschossen läuft auf einem HMD Skyline mit mindestens 30 Bildern pro Sekunde. | Diagnoseprotokoll vom 21.12.2026: Schnitt 60, Minimum 30. |
+| Die englische Version zeigt keinen deutschen Text. | Playwright-Test durchsucht alle Tabs und das Ergebnis nach deutschen Wörtern. |
+| Einführung, Ereignisse, Geschütze, Gegner, Ausrüstung, Bosse und Diagnose laufen ohne JavaScript-Fehler. | Playwright-Tests mit Pixel-7-Emulation. |
+| Ohne Netz startet das Spiel nach dem ersten Besuch. | Service Worker cacht `FILES`. |
+| Das Spiel stellt keine Anfrage an fremde Hosts. | Playwright-Test zählt externe Anfragen: 0. |
+
+## 11. Risiken und technische Schulden
+
+| Thema | Risiko oder Schuld | Gegenmaßnahme |
+| --- | --- | --- |
+| Tests | Die Playwright-Tests liegen nicht im Repo. | Vorschlag: Tests nach `tests/` verschieben und dokumentieren. |
+| Code-Kommentare | Die Kommentare in `game.js` sind auf Englisch. Die Schreibregeln verlangen Deutsch. | Vorschlag: Kommentare schrittweise übersetzen. |
+| Sprachkataloge | Texte stehen im Code (`T()`) und in `lang-en.js`. Die Schreibregeln verlangen `de.json` und `en.json`. | Vorschlag: Bei der nächsten Sprache auf Kataloge umstellen. |
+| Eine große Datei | `game.js` hat etwa 2.700 Zeilen. | Abschnitte mit klaren Überschriften. Vorschlag: Aufteilen in Module ohne Build. |
+| Balancing | Ein Protokoll zeigt zu viele Credits und Kapseln ab Welle 8. | Nächste Phase: Balancing mit Protokollen prüfen. |
+| Cache | Ein vergessener Cache-Name liefert alte Dateien. | Schritte in Kapitel 7. |
+
+## 12. Glossar
+
+| Begriff | Bedeutung |
+| --- | --- |
+| Abpraller | Ein Geschoss prallt an einer Wand ab. Upgrade „Abpraller“ legt fest, wie oft. |
+| Aufklärungsdatei | Tab mit Wissen über Gegner. Abschüsse decken Schwachstelle und Taktik auf. |
+| Bauplan | Beute von Bossen. Schaltet ein Schiffsteil frei. |
+| Boost | Zeitlich begrenzter Effekt aus einer Kapsel, 10 s lang. |
+| Bandenschuss | Treffer mit einem Geschoss, das vorher abgeprallt ist. |
+| Credits | Währung für Käufe im Hangar. |
+| Defensivplatz | Platz für einen Gegenstand der Verteidigung: Schildgenerator oder Panzerung. |
+| Diagnosemodus | Option, die Flüge lokal protokolliert. |
+| EP | Erfahrungspunkte. Sie heben den Rang. |
+| Elite-Gegner | Gegner mit Zusatzeigenschaft ab Welle 15, dreifache Credits. |
+| Erfolg | Dauerhaftes Ziel mit einmaliger Belohnung. |
+| Erschwernis | Freiwillige Regel, die Flüge schwerer macht und Belohnungen erhöht. |
+| Flug | Ein Durchgang von Welle 1 bis zur Zerstörung oder zum Abbruch. |
+| Fortschrittsdatei | Eintrag `truegames.progress` für die TrueGames-App. |
+| Geschütz | Hauptwaffe des Schiffs, zum Beispiel Blaster oder Mörser. |
+| Hangar | Hauptbildschirm zwischen den Flügen. |
+| Kapsel | Fallender Gegenstand. Wer sie trifft, bekommt Boost, Sofort-Effekt oder Modul. |
+| Kette | Zahl schneller Abschüsse hintereinander. Sie erhöht die Credits. |
+| Mission | Wechselndes Ziel mit Belohnung in Credits und EP. |
+| Modul | Effekt für den aktuellen Flug, stapelbar in Stufen. |
+| Pilot | Figur im Cockpit mit Vor- und Nachteilen. |
+| Querschläger | Abschuss mit einem abgeprallten Geschoss. Bringt Bonus-Credits. Auch der Spieltitel. |
+| Rang | Stufe der Person, steigt mit EP. |
+| Schiffsteil | Festes Modul für jeden Flug, aus einem Bauplan. |
+| Schnellflug | Beschleunigter Flug durch Wellen unter dem Rekord. |
+| Sektor | Abschnitt aus 10 Wellen mit eigener Optik, Musik und Boss. |
+| Sektorboss | Boss jeder 10. Welle mit 3 Phasen und goldenem Schwachpunkt. |
+| Spezialwaffe | Starke Waffe, lädt sich durch Abschüsse auf. Genau eine ist ausgerüstet. |
+| Sternensprung | Neustart ab Rekord Welle 40 für Sternenstaub. |
+| Sternenstaub | Währung für dauerhafte Boni nach einem Sternensprung. |
+| Synergie | Benannte Kombination zweier Geschoss-Eigenschaften. |
+| Trickschuss | Doppelbande, Billardmeister oder Mehrfachtreffer eines Geschosses. |
+| Upgrade | Dauerhafte Verbesserung im Hangar, zum Beispiel Hülle oder Schaden. |
+| Welle | Gruppe von Gegnern. Nach jeder Welle gibt es einen Bonus. |
+| WebView | Eingebetteter Browser in einer App, hier in der TrueGames-App. |

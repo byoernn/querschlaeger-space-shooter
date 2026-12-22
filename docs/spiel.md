@@ -1,0 +1,200 @@
+# Querschläger – Spielbeschreibung
+
+Stand: 22.12.2026 · Status: Entwurf · Schreibregeln: [schreibregeln.md](schreibregeln.md) · Begriffe: [Glossar](architektur.md#12-glossar)
+
+Dieses Dokument beschreibt Regeln, Bildschirme, Bedienung, Gegnerverhalten und Inhalte. Alle Zahlen stammen aus `game.js` mit Stand vom 22.12.2026.
+
+## 1. Regeln
+
+### Ziel
+
+Die Person fliegt Welle um Welle, bis die Hülle des Schiffs leer ist. Jeder Flug startet bei Welle 1. Credits aus dem Flug kauft sie im Hangar in Upgrades um. So kommt sie im nächsten Flug weiter.
+
+### Schiff und Schaden
+
+- Das Schiff steht fest unten in der Mitte und bewegt sich nicht.
+- Treffer gehen zuerst auf den Schild, dann auf den Schildgenerator, dann auf die Hülle.
+- Eine Panzerung verringert den Schaden an der Hülle.
+- Wenn das Schiff 2,5 s lang keinen Treffer bekommt, lädt der Schild nach.
+- Wenn die Hülle unter 25 % fällt, vibriert das Handy wie ein Herzschlag.
+
+### Geschosse
+
+- Geschosse prallen an den Seitenwänden und an Metalltrümmern ab.
+- Upgrade „Abpraller“ legt die Zahl der Abpraller fest, Upgrade „Durchschlag“ die Zahl durchdrungener Gegner.
+- Ein Abschuss mit abgeprallten Geschossen ist ein Querschläger. Er bringt Bonus-Credits: 50 % des Gegnerwerts je Abpraller, höchstens 4 Abpraller.
+- Trickschüsse: Doppelbande (2 Abpraller), Billardmeister (3 und mehr), Doppeltreffer, Dreifachtreffer und Kettenreaktion (mehrere Abschüsse mit einem Geschoss).
+
+### Kette
+
+- Schnelle Abschüsse hintereinander bilden eine Kette.
+- Wenn 2,6 s lang kein Abschuss kommt oder die Hülle Schaden nimmt, reißt die Kette.
+- Jeder Abschuss in der Kette erhöht die Credits um 2 %, höchstens um 50 % ab 25 Abschüssen.
+
+### Wellen und Sektoren
+
+- 10 Wellen bilden einen Sektor. Nach 6 Sektoren beginnt der Kreis von vorn, mit römischer Ziffer.
+- Nach jeder Welle gibt es 5 Credits je Wellennummer.
+- Nach Welle 2 und jeder 5. Welle wählt die Person ein Modul aus 3 Karten.
+- Welle 5 bringt den Mini-Boss „Kanonenboot“. Jede weitere 5. Welle bringt einen Boss.
+- Jede 10. Welle bringt einen Sektorboss mit 3 Phasen. Sein goldener Schwachpunkt sitzt hinten. Treffer dort zählen 2,5-fach.
+- Wenn die Person einen Sektor zum ersten Mal erreicht, bekommt sie 60 Credits je Sektornummer.
+
+### Schnellflug
+
+Wenn die Welle mindestens 2 unter dem Rekord liegt, kommen die Gegner schneller. Upgrade „Triebwerk“ legt das Tempo fest.
+
+### Ereignisse
+
+Ab Welle 4 startet mit 35 % Chance ein Ereignis in der Welle.
+
+| Ereignis | Ab Welle | Ablauf |
+| --- | --- | --- |
+| Schatzfrachter | 4 | Fliegt quer übers Feld und flieht. Abschuss bringt viele Credits und eine Kapsel. |
+| Meteorschauer | 4 | Brocken fallen 6 s lang. Steinbrocken bringen Credits, Metallbrocken lenken Geschosse um. |
+| Versorgungskiste | 6 | Treibt langsam nach unten. Abschuss öffnet eine Modulwahl. Höchstens 1 je Sektor. |
+
+### Kapseln
+
+Abschüsse lassen mit 7 % Chance eine Kapsel fallen. Bosse lassen immer 2 fallen. Die Person sammelt eine Kapsel ein, indem sie sie trifft.
+
+| Art | Anteil | Wirkung |
+| --- | --- | --- |
+| Boost | 60 % | 10 s lang: Dreifachschuss, Turbo-Feuer, Gummiwände, Sprenggeschosse, Zeitlupe oder Panzerbrecher |
+| Sofort-Effekt | 25 % | Reparatur, Credit-Kiste oder Energiezelle |
+| Modul | 15 % | Zufälliges Modul für den Flug |
+
+## 2. Bildschirme
+
+| Bildschirm | Inhalt |
+| --- | --- |
+| Hangar | Schiff, Credits, Rekord, Startknopf, Sektorkarte, Tabs |
+| Flug | Spielfeld, Balken für Hülle, Schild und Generator, Welle, Credits, Kette, Spezialknopf, Pause |
+| Pause | Welle, Credits, aktueller Build, Weiter, Flug beenden |
+| Modulwahl | 3 Karten mit Seltenheit, Stufe und Wirkung, Neu würfeln |
+| Ergebnis | Welle, Abschüsse, Querschläger, Credits, EP, Rang, Missionen, Belohnungs-Dreh |
+| Tägliche Belohnung | 7 Tage, 50 bis 500 Credits |
+
+### Tabs im Hangar
+
+Die Tabs erscheinen schrittweise. So sieht eine neue Person am Anfang wenig.
+
+| Tab | Inhalt | Sichtbar ab |
+| --- | --- | --- |
+| Missionen | Rang, 3 Missionen, Erfolge | Start |
+| Schiff | Hülle, Schild, Regeneration, Triebwerk | Start |
+| Waffen | Schaden, Feuerrate, Mehrfachschuss, Abpraller, Durchschlag; Geschütze ab Rekord Welle 5 | Start |
+| Spezial | Spezialwaffen und Aufladung | 1. Flug |
+| Aussehen | Rumpfform und Lackierung | 2. Flug |
+| Aufklärung | Aufklärungsdatei | 2. Flug |
+| Ausrüstung | Pilot, Defensivplatz, Schiffsteile, zweites Geschütz | Rekord Welle 10 oder Sternensprung |
+| Kommando | Erschwernisse, Sternensprung, Sternenboni | Rekord Welle 30 oder Sternensprung |
+| Optionen | Sprache, Ton, Steuerung, Vibration, Diagnosemodus, Statistik, Löschen | Start |
+
+Ein Punkt am Tab zeigt Neues: abholbare Belohnungen, neue Geschütze, neue Aufklärung, neue Piloten.
+
+## 3. Bedienung
+
+### Steinschleuder (Standard)
+
+1. Halte den Daumen unter das Schiff.
+2. Ziehe: Das Schiff feuert in die Gegenrichtung.
+3. Lies die Ziellinie: Sie zeigt die Flugbahn mit allen Abprallern bis zur Reichweite.
+4. Lass los: Das Schiff hört auf zu feuern.
+
+### Weitere Bedienung
+
+- **Direkt:** Wenn die Option „Zielmodus“ auf „Direkt“ steht, feuert das Schiff zum Finger.
+- **Spezialwaffe:** Tippe kurz auf das Schiff oder auf den runden Knopf. Die Option „Spezial-Knopf“ legt seine Seite fest.
+- **Dauerfeuer:** Wenn die Option an ist, feuert das Schiff nach dem Loslassen weiter.
+- **Tastatur:** Leertaste löst die Spezialwaffe aus. Escape oder P pausiert.
+- **Vibration:** Android vibriert bei Treffern, Rekord, Boss und wenig Hülle. Die Option schaltet das ab.
+
+### Einführung
+
+Beim ersten Flug führt die Einführung durch 6 Schritte: Feuern, Zielen, Wächter über die Wand, Kapsel, Spezialwaffe, Start. Die Person kann sie überspringen und in den Optionen wiederholen.
+
+## 4. Gegnerverhalten
+
+### Gegner
+
+| Gegner | Ab Welle | Verhalten | Schwachstelle |
+| --- | --- | --- | --- |
+| Drohne | 1 | Langsam, schießt ab Welle 2 gezielt | Wenig Panzerung |
+| Jäger | 3 | Schnell, rammt; ab Welle 4 im Zickzack; Staffeln ab Welle 7 | Wenig Hülle |
+| Wächter | 6 | Frontschild zeigt immer zum Schiff | Seiten und Rückseite |
+| Panzer | 8 | Dicke Hülle, feuert Plasmakugeln | Kugeln lassen sich abschießen |
+| Lauerer | 9 | Versteckt sich hinter Metalltrümmern | Von oben offen |
+| Spiegel | 13 | Wirft direkte Treffer zurück | Nur abgeprallte Geschosse treffen |
+| Heiler | 23 | Bleibt oben und heilt andere Gegner | Wenig Hülle, schießt nicht |
+| Träger | 33 | Mutterschiff, setzt Drohnen aus; Panzerplatten stoppen Durchschlag | Explosionen |
+| Minenleger | 43 | Legt Minen, die Geschosse abfangen | Minen platzen bei einem Treffer |
+| Kristall | 53 | Zerfällt in 2 kleinere Kristalle, zweimal | Bruchstücke haben wenig Hülle |
+
+- Ab Welle 11 tragen manche Gegner einen Blasenschild, der sich auflädt.
+- Ab Welle 15 erscheinen Elite-Gegner: schnell, gepanzert, Gummihülle, explosiv oder mit Schild.
+- Die Hülle der Gegner wächst je Welle um den Faktor `1 + 0,09·k + 0,0032·k²` mit k = Welle − 1.
+
+### Bosse
+
+| Sektor | Boss | Angriff |
+| --- | --- | --- |
+| 1 Asteroidengürtel | Felsbrecher | Wirft Metallbrocken als Deckung und schwere Felsen |
+| 2 Violetter Nebel | Nebelhai | Sturmangriff zur Seite mit Schussvorhang |
+| 3 Eisring | Frostkoloss | Eiswand, die Geschosse zurückwirft, und Schussring |
+| 4 Sonnenkorona | Sonnenfürst | 3 Flammenfächer |
+| 5 Wrackfeld | Schrottkönig | Drohnenstaffel und Schrott als Deckung |
+| 6 Ereignishorizont | Leerenauge | Teleport und Spirale |
+
+## 5. Inhalte
+
+### Geschütze
+
+| Geschütz | Ab Rekord | Preis | Stärke | Schwäche |
+| --- | --- | --- | --- | --- |
+| Blaster | – | – | Ausgewogen | – |
+| Lanze | 10 | 600 | +3 Durchschlag, sehr schnell | Prallt nicht ab |
+| Streukanone | 15 | 900 | 4 Kugeln je Schuss | Kurze Reichweite |
+| Splitterwerfer | 20 | 1.300 | 3 Splitter, 2 Generationen | Langsame Geschosse |
+| Mörser | 25 | 1.800 | Explosion trifft Gruppen | Langsame Feuerrate |
+| Minenleger | 35 | 1.500 | Minen fangen Feindgeschosse ab | Nur im zweiten Geschützplatz |
+
+Das zweite Geschütz wird ab Rekord Welle 35 frei. Es feuert mit halber Rate und 70 % Schaden.
+
+### Spezialwaffen
+
+Nova-Schlag, Hyperlaser, Super-Schild, Satelliten, Raketenschwarm. Jede hat 5 Stufen. Genau eine ist ausgerüstet.
+
+### Module
+
+13 Module in 3 Seltenheiten: Standard, Selten, Episch. Sie gelten für einen Flug und stapeln sich bis zu einer Höchststufe. Beispiele: Verstärker, Splitter, Querschläger-Kern, Kettenblitz, Frostmunition, Sprengkopf, Suchkopf.
+
+### Synergien
+
+Wenn zwei Eigenschaften zusammenkommen, meldet das Spiel eine Synergie: Streubomben, Flipperkaskade, Blitzspeer, Frostbomben, Jagdgeschosse, Funkenregen, Pingpong-Granaten, Eissturm, Schrapnell.
+
+### Ausrüstung
+
+| Bereich | Inhalt | Freischaltung |
+| --- | --- | --- |
+| Pilot | Rekrut, Querschläger-Ass, Falke, Sprengmeisterin, Bollwerk, Tüftler | Beim ersten Sichten des Gegners, gegen den der Pilot hilft |
+| Defensivplatz | Schildgenerator, Stahl-, Reaktiv-, Ablativ-, Spiegelpanzer | Kauf, 700 bis 1.400 Credits |
+| Schiffsteile | 10 Teile aus Bauplänen | 1. Platz ab Rang 4, 2. Platz ab Rang 8 |
+
+### Rang und Belohnungen
+
+- 8 Rangtitel: Kadett, Pilot, Leutnant, Staffelführer, Kommandant, Kapitän, Admiral, Legende.
+- Jeder Rang bringt 75 Credits je Rangnummer.
+- Rang 3: Lackierung Aurora. Rang 5: +1 Neu würfeln. Rang 7: Rumpf Phantom. Rang 10: Lackierung Königlich. Rang 12: Start mit Zufallsmodul.
+- 15 Erfolge mit einmaliger Belohnung.
+
+### Kommando
+
+- 6 Erschwernisse erhöhen Credits und EP, zusammen bis ×2,35.
+- Ab Rekord Welle 40 kann die Person einen Sternensprung machen. Sie bekommt 1 Sternenstaub je 3 Wellen über 30.
+- Der Sternensprung setzt Credits, Upgrades und Rekord zurück. Alles andere bleibt.
+- 5 Sternenboni: Handelsabkommen, Akademie, Werftvertrag, Sprungtriebwerk, Vorratslager.
+
+### Sprachen
+
+Deutsch und Englisch. Der englische Titel ist „Ricochet“.

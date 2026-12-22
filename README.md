@@ -1,34 +1,30 @@
 # Querschläger – Space Shooter
 
-Endlos-Weltraum-Shooter für das Handy als installierbare Web-App (PWA), mit einer Hand spielbar.
+Stand: 22.12.2026 · Status: spielbar, in Entwicklung · Englischer Titel: Ricochet
 
-- Das Schiff steht fest unten und feuert in die Richtung des Fingers.
-- Geschosse prallen an den Wänden ab: Gegner hinter Trümmern und Schilden über Winkel treffen. Abpraller-Treffer bringen Bonus-Credits.
-- Gegner: Jäger (schnell), Drohne (mittel), Panzer (langsam), Wächter (Frontschild), Lauerer (hinter Trümmern), Blasenschilde, Boss jede 5. Welle.
-- Hangar: Hülle, Schild, Regeneration, Schaden, Feuerrate, Mehrfachschuss, Abpraller, Durchschlag, Spezial-Aufladung, Rumpfform, Lackierung.
-- Spezialwaffen (eine ausrüstbar): Nova-Schlag, Hyperlaser, Super-Schild, Satelliten, Raketenschwarm.
+Querschläger ist ein Endlos-Weltraum-Shooter für das Handy. Du spielst mit einer Hand. Das Schiff steht fest unten und feuert in die Gegenrichtung deines Daumens. Geschosse prallen an den Wänden ab. So triffst du Gegner hinter Trümmern und Schilden über Winkel.
 
-## Spielen / installieren
+Das Spiel ist eine installierbare Web-App (PWA). Es hat keine Werbung, keine Käufe und kein Tracking. Es lädt nichts von fremden Servern.
 
-Über GitHub Pages öffnen und im Browser-Menü „Zum Startbildschirm hinzufügen“ wählen. Danach läuft das Spiel auch offline.
+## Spielen
 
-Lokal: `python3 -m http.server` im Ordner starten und `http://localhost:8000` öffnen.
+1. Öffne die Seite über GitHub Pages.
+2. Wähle im Browser-Menü „Zum Startbildschirm hinzufügen“.
+3. Starte das Spiel vom Startbildschirm. Danach läuft es auch offline.
 
-Keine Build-Schritte, keine Abhängigkeiten: `index.html`, `game.js`, `lang-en.js`, `manifest.json`, `manifest-en.json`, `sw.js`, `icons/`, `fonts/`.
+## Lokal starten
 
-Ohne Werbung, ohne Käufe, ohne Tracking. Das Spiel lädt nichts von fremden Servern.
+1. Öffne ein Terminal im Repo-Ordner.
+2. Führe `python3 -m http.server` aus.
+3. Öffne `http://localhost:8000`.
 
-## Sprachen
+Das Spiel braucht keinen Build-Schritt und keine Abhängigkeiten.
 
-Deutsch und Englisch (englischer Titel: **Ricochet**). Die Sprache folgt dem Gerät (Deutsch → Deutsch, sonst Englisch) und lässt sich unter Optionen umschalten. Englische Texte stehen in `lang-en.js`, das englische Manifest in `manifest-en.json`.
+## Dokumentation
 
-## Fortschrittsdatei (optional)
-
-Nach jedem Speichern schreibt das Spiel zusätzlich `localStorage['truegames.progress']` (Format v1): EP, Rang mit Titel, alle Erfolge mit Zeitpunkt des ersten Erreichens und die beste Welle, Titel jeweils auf Deutsch und Englisch. Ein Launcher wie TrueGames kann das anzeigen. Im Browser bleibt der Eintrag ungenutzt; das Spiel hängt von nichts davon ab.
-
-## Katalog-Material
-
-`store/de/` und `store/en/`: je fünf Hochformat-Screenshots (1082×1922) und Cover (1920×1080, 1024×500).
+- [docs/README.md](docs/README.md): Übersicht und offene Punkte
+- [docs/architektur.md](docs/architektur.md): Aufbau nach arc42, mit Glossar
+- [docs/spiel.md](docs/spiel.md): Regeln, Bildschirme, Bedienung, Inhalte
 
 ## Lizenzen
 
