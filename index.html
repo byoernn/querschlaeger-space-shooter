@@ -142,6 +142,9 @@ h2{font-size:18px;margin:18px 0 0}
 @keyframes cpop{0%{transform:scale(1.5)}100%{transform:scale(1)}}
 .lockrow{opacity:.55}
 #rec{position:fixed;left:14px;bottom:calc(var(--sb) + 8px);z-index:3;font-size:11px;font-weight:700;color:#ff5d73;pointer-events:none;letter-spacing:.08em}
+#diagBand{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 8px);z-index:20;display:flex;gap:8px;align-items:center;background:#2a0f18ee;border:1px solid #ff5d73;color:#ffd0d7;border-radius:12px;padding:4px 6px 4px 12px;font-size:12px;font-weight:600;white-space:nowrap;max-width:calc(100% - 16px)}
+body.diagon #hangar{padding-bottom:calc(var(--sb) + 80px)}
+#diagBand button{min-height:32px;padding:0 10px;border-radius:9px;background:#ffffff18;color:#fff;font-weight:700;font-size:12px}
 #rec::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff5d73;margin-right:5px;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.2}}
 .opt .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -250,6 +253,7 @@ input[type=range]{width:150px;height:44px;accent-color:var(--acc)}
 <button id="spBtn" hidden aria-label="Spezialwaffe auslösen"><svg id="spIco" viewBox="0 0 24 24"></svg></button>
 <div id="banner"><b id="banT"></b><span id="banS"></span></div>
 
+<div id="diagBand" hidden><span>Diagnose aktiv · <b id="diagRun"></b></span><button data-diag="file">Datei speichern</button><button data-diag="stop">Beenden</button></div>
 <section id="hangar" class="screen">
   <div class="wrap">
     <header class="top">
@@ -335,6 +339,7 @@ input[type=range]{width:150px;height:44px;accent-color:var(--acc)}
 </section>
 <canvas id="fx"></canvas>
 
+<script src="tg-diag.js"></script>
 <script src="lang-en.js"></script>
 <script src="game.js"></script>
 </body>

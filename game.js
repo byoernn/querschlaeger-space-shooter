@@ -266,17 +266,18 @@ function loadSave(fallback) {
   }
 }
 // ================= Diagnostics =================
-// Opt-in play log for balancing: runs, waves, damage, frame rate, choices, purchases, errors.
-const DIAG_KEY = 'querschlaeger.diag', DIAG_VER = 'p12';
-let DL = null;
-function diagLoad() { if (DL) return DL; try { DL = JSON.parse(localStorage.getItem(DIAG_KEY)); } catch (e) {} if (!DL || !DL.runs) DL = { runs: [], buys: [], err: [] }; return DL; }
-function diagInc(k, v) { if (!diagOn() || !v) return; const L = diagLoad(); L.inc = L.inc || {}; L.inc[k] = (L.inc[k] || 0) + v; diagSave(); }
-function diagSave() { if (!DL) return; DL.runs = DL.runs.slice(-15); DL.buys = DL.buys.slice(-150); DL.err = DL.err.slice(-30); try { localStorage.setItem(DIAG_KEY, JSON.stringify(DL)); } catch (e) {} }
-const diagOn = () => !!(save.opt && save.opt.diag);
+// TrueGames diagnostics (truegames-core createDiag, OTLP log records, docs/diagnose.md in the core repo).
+// Off by default; only the player switches it on. Errors, warnings and load times are captured by the
+// module itself; the game adds its balancing data (waves, credits by source, damage, choices, purchases).
+// Nothing is sent by the game itself: file export, or hand-over to the TrueGames app.
+const GAME_ID = 'querschlaeger', GAME_VERSION = '0.19.0', DIAG_VER = 'p13';
+const TGD = window.TGDiag ? window.TGDiag.createDiag({ service: GAME_ID, version: GAME_VERSION, endpoint: null }) : null;
+try { localStorage.removeItem('querschlaeger.diag'); } catch (e) {} // old local log (until p12)
+const diagOn = () => !!(TGD && TGD.active);
 const r1 = v => Math.round(v * 10) / 10;
-function diagErr(msg) { if (!diagOn()) return; diagLoad().err.push({ t: new Date().toISOString(), st: state, w: G ? G.wave : 0, m: String(msg).slice(0, 300) }); diagSave(); }
-addEventListener('error', e => diagErr((e.message || 'Fehler') + ' @' + (e.lineno || '?')));
-addEventListener('unhandledrejection', e => diagErr('Promise: ' + (e.reason && e.reason.message || e.reason)));
+// One record per entry; body is compact JSON with numbers and ids only (no names, no free text)
+function dlog(ev, data, level) { if (diagOn()) TGD.log(level || 'INFO', ev, typeof data === 'string' ? data : JSON.stringify(data)); }
+function diagInc(k, v) { if (v) dlog('game.income', { k, v }); }
 function diagStart() {
   if (!diagOn() || !G) { if (G) G.dg = null; return; }
   const g = G;
@@ -291,7 +292,11 @@ function diagStart() {
 function diagWaveReset() { const d = G.dg; Object.assign(d, { wt: performance.now(), k0: G.kills, c0: G.credits, hl: 0, sl: 0, fs: 0, fn: 0, fmin: 999, enMax: 0, bMax: 0 }); }
 function diagWaveEnd() {
   const g = G, d = g.dg; if (!d || !g.wave) return;
-  d.run.waves.push([g.wave, r1((performance.now() - d.wt) / 1000), g.kills - d.k0, Math.round(g.credits - d.c0), Math.round(d.hl), Math.round(d.sl), d.fn ? Math.round(d.fs / d.fn) : 0, d.fmin === 999 ? 0 : d.fmin, d.enMax, d.bMax, g.fast ? 1 : 0]);
+  const w = [g.wave, r1((performance.now() - d.wt) / 1000), g.kills - d.k0, Math.round(g.credits - d.c0), Math.round(d.hl), Math.round(d.sl), d.fn ? Math.round(d.fs / d.fn) : 0, d.fmin === 999 ? 0 : d.fmin, d.enMax, d.bMax, g.fast ? 1 : 0];
+  d.run.waves.push(w);
+  // [wave, seconds, kills, credits, hull damage, shield damage, fps avg, fps min, max enemies, max bullets, fast flight]
+  dlog('game.wave', w);
+  if (w[6]) TGD.metric('perf.fps', w[6], '1/s');
 }
 function diagFrame(dt, raw) {
   const d = G && G.dg; if (!d || G.dead) return;
@@ -307,14 +312,10 @@ function diagEnd() {
   d.done = true; diagWaveEnd();
   d.run.end = { wave: g.wave, dur: Math.round((performance.now() - d.t0) / 1000), kills: g.kills, cr: Math.floor(g.credits), mult: r1(g.crMult || 1), cause: g.dead ? (d.last || '?') : 'abgebrochen',
     mods: Object.assign({}, g.mods), syn: synList(), combo: g.comboMax, trick: g.rs.trick | 0, bank: g.rs.bank | 0, caps: g.rs.caps | 0, xp: g.xpGain | 0, rec: g.wave > g.best0 };
-  diagLoad().runs.push(d.run); diagSave();
-}
-function diagText() {
-  const L = diagLoad();
-  const head = ['Querschläger – Diagnoseprotokoll', 'Version ' + DIAG_VER + ' · ' + new Date().toISOString(), 'Flüge: ' + L.runs.length + ' · Käufe: ' + L.buys.length + ' · Fehler: ' + L.err.length,
-    'waves-Spalten: [Welle, Sekunden, Abschüsse, Credits, Hüllenschaden, Schildschaden, FPS-Schnitt, FPS-Min, max Gegner, max Geschosse, Schnellflug]', 'src = Credits im Flug nach Quelle, inc = Credits im Hangar (Slot, Missionen, Erfolge, Rang, täglich)', ''];
-  for (const r of L.runs) head.push('Flug ' + r.t.slice(0, 16).replace('T', ' ') + ': Welle ' + (r.end ? r.end.wave : '?') + ', ' + (r.end ? r.end.cause : '?') + ', ' + (r.end ? r.end.dur + ' s' : ''));
-  return head.join('\n') + '\n\n' + JSON.stringify(L);
+  const r = d.run;
+  dlog('game.run', { v: r.v, t: r.t, dev: r.dev, end: r.end, src: r.src, hits: r.hits });
+  dlog('game.cfg', r.cfg);
+  for (const k of ['cards', 'caps', 'ev', 'boss']) if (r[k].length) dlog('game.' + k, r[k]);
 }
 function persist() { if (typeof writeTrueGamesProgress === 'function') writeTrueGamesProgress(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 const upCost = (u, l) => Math.round(u.base * Math.pow(u.g, l) * (1 - 0.05 * perk('rabatt')));
@@ -2000,7 +2001,7 @@ function startRun() {
   G.syn = synList();
   for (let i = 0; i < perk('start'); i++) { const k = pickMods(1)[0]; if (k) addMod(k); }
   if (save.rank >= 12) { const k = pickMods(1)[0]; if (k) { addMod(k); setTimeout(() => G && toast(T('Startmodul: ', 'Starting module: ') + MODS[k].n, MODS[k].d, RAR[MODS[k].r].c, [MODS[k].n]), 600); } }
-  diagStart(); $('rec').hidden = !diagOn();
+  diagStart(); $('rec').hidden = !diagOn(); if (diagOn()) $('rec').textContent = 'DIAG ' + TGD.run;
   state = 'play';
   show('hangar', false); show('over', false); show('pause', false); show('cards', false); $('toast').hidden = true; $('chips').innerHTML = ''; show('hud', true); show('spBtn', true); $('combo').hidden = true;
   $('bossbar').hidden = true;
@@ -2309,7 +2310,6 @@ function renderHangar() {
     const o = save.opt;
     const tg = (k, on, lbl) => `<button class="tog" data-opt="${k}" aria-pressed="${on}">${lbl === undefined ? (on ? ON : OFF) : lbl}</button>`;
     const row = (b, p, ctl) => `<div class="opt"><div><b>${b}</b><p>${p}</p></div>${ctl || ''}</div>`;
-    const dl = diagLoad();
     L.innerHTML =
     row('Sprache · Language', T('Deutsch. Tippen für Englisch.', 'English. Tap for German.'), tg('lang', true, EN ? 'English' : 'Deutsch')) +
     row(T('Ton', 'Sound'), T('Musik und Effekte insgesamt.', 'Music and effects overall.'), tg('sound', o.sound)) +
@@ -2320,9 +2320,9 @@ function renderHangar() {
     row(T('Spezial-Knopf', 'Special button'), T('Auf die Seite deines Daumens.', 'On the side of your thumb.'), tg('side', true, o.side === 'left' ? T('Links', 'Left') : T('Rechts', 'Right'))) +
     row(T('Zielmodus', 'Aiming'), o.aim === 'sling' ? T('Steinschleuder: Daumen unter das Schiff, es feuert in die Gegenrichtung.', 'Slingshot: thumb below the ship, it fires the opposite way.') : T('Direkt: Finger aufs Feld, das Schiff feuert dorthin.', 'Direct: finger on the field, the ship fires there.'), tg('aim', true, o.aim === 'sling' ? T('Schleuder', 'Sling') : T('Direkt', 'Direct'))) +
     row('Vibration', T('Haptisches Feedback bei Treffern, Rekord und wenig Hülle (Android).', 'Haptic feedback on hits, new bests and low hull (Android).'), tg('vib', o.vib)) +
-    row(T('Diagnosemodus', 'Diagnostic mode'), T('Zeichnet deine Flüge auf (Wellen, Schaden, FPS, Entscheidungen, Fehler) – nur lokal auf diesem Gerät.', 'Records your runs (waves, damage, FPS, choices, errors) – only locally on this device.'), tg('diag', !!o.diag)) +
-    (o.diag ? row(T('Protokoll', 'Log'), dl.runs.length + T(' Flüge · ', ' runs · ') + dl.buys.length + T(' Käufe · ', ' purchases · ') + dl.err.length + T(' Fehler', ' errors'),
-      `<div class="btns"><button class="tog" data-diag="copy">${T('Kopieren', 'Copy')}</button><button class="tog" data-diag="dl">${T('Herunterladen', 'Download')}</button><button class="tog" data-diag="share">${T('Teilen', 'Share')}</button><button class="tog danger" data-diag="clear">${T('Leeren', 'Clear')}</button></div>`) : '') +
+    (TGD ? row(T('Diagnose', 'Diagnostics'), DIAG_PRIV(), tg('diag', diagOn())) +
+    (diagOn() ? row(T('Protokoll', 'Log'), T('Lauf ', 'Run ') + TGD.run + ' · ' + TGD.count + T(' Einträge', ' entries'),
+      `<div class="btns"><button class="tog" data-diag="file">${T('Datei speichern', 'Save file')}</button><button class="tog" data-diag="share">${T('Teilen', 'Share')}</button><button class="tog" data-diag="copy">${T('Kopieren', 'Copy')}</button><button class="tog danger" data-diag="stop">${T('Beenden', 'Stop')}</button></div>`) : '') : '') +
     row(T('Dauerfeuer', 'Auto fire'), T('Feuert nach dem Loslassen weiter in die letzte Richtung.', 'Keeps firing in the last direction after you let go.'), tg('auto', o.auto)) +
     row(T('Statistik', 'Statistics'), save.runs + T(' Flüge · Rekord Welle ', ' runs · best wave ') + save.best) +
     row(T('Fortschritt löschen', 'Delete progress'), T('Setzt Credits, Upgrades und Aussehen zurück.', 'Resets credits, upgrades and style.'), `<button class="tog danger" data-opt="reset">${T('Löschen', 'Delete')}</button>`);
@@ -2330,26 +2330,37 @@ function renderHangar() {
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; renderHangar(); });
 let resetArm = false;
+const DIAG_PRIV = () => T('Freiwillig, standardmäßig aus. Wenn du sie einschaltest, speichert das Spiel technische Einträge in diesem Browser, zum Beispiel Fehlermeldungen, Ladezeiten und Werte deiner Flüge (Wellen, Credits, Schaden, Bildrate). Gespeichert sind nur eine zufällige Lauf-ID, die Version, der Browsertyp und diese Einträge. Keine IP-Adresse, keine Namen, keine Eingaben. Das Spiel sendet nichts von selbst: Du kannst die Einträge als Datei speichern oder teilen. In der TrueGames-App gehen sie an das Protokoll der App, das du dort selbst absendest. Nach 24 Stunden schaltet sich die Diagnose aus. „Beenden“ schaltet sie aus und löscht die Einträge in diesem Browser.',
+  'Optional, off by default. When you switch it on, the game stores technical entries in this browser, for example error messages, load times and values from your runs (waves, credits, damage, frame rate). Only a random run ID, the version, the browser type and these entries are stored. No IP address, no names, no input. The game sends nothing by itself: you can save or share the entries as a file. In the TrueGames app they go to the app’s log, which you send from there yourself. Diagnostics switch off after 24 hours. “Stop” switches them off and deletes the entries in this browser.');
+function diagJson() { return JSON.stringify(TGD.exportRequest(), null, 1); }
 function diagAction(k, b) {
-  const txt = diagText();
-  if (k === 'clear') { DL = { runs: [], buys: [], err: [] }; diagSave(); renderHangar(); return; }
+  if (!diagOn()) { renderHangar(); return; }
+  if (k === 'stop') { TGD.stop(); renderHangar(); return; }
   const done = m => { b.textContent = m; setTimeout(() => renderHangar(), 1800); };
-  const download = () => {
-    const name = 'querschlaeger-protokoll-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    done(T('Gespeichert', 'Saved'));
-  };
-  if (k === 'dl') { download(); return; }
+  const name = 'truegames-diag-' + GAME_ID + '-' + TGD.run + '.json';
+  if (k === 'file') { const r = TGD.exportFile(); done(r === 'app' ? T('An App übergeben', 'Sent to app') : r ? T('Gespeichert', 'Saved') : T('Nicht möglich', 'Not possible')); return; }
+  const txt = diagJson();
   if (k === 'share') {
     try {
-      const f = new File([txt], 'querschlaeger-protokoll.txt', { type: 'text/plain' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: T('Querschläger-Protokoll', 'Ricochet log') }).then(() => done(T('Geteilt', 'Shared')), () => {}); return; }
+      const f = new File([txt], name, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: T('Querschläger-Diagnose', 'Ricochet diagnostics') }).then(() => done(T('Geteilt', 'Shared')), () => {}); return; }
     } catch (e) {}
-    download(); return;
+    const r = TGD.exportFile(); done(r === 'app' ? T('An App übergeben', 'Sent to app') : T('Gespeichert', 'Saved')); return;
   }
   const fallback = () => { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); done(ok ? T('Kopiert', 'Copied') : T('Nicht möglich', 'Not possible')); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => done(T('Kopiert', 'Copied')), fallback); else fallback();
+}
+// Band while diagnostics run (hangar and menus; in flight the small DIAG marker)
+let bandSt = '';
+function diagBand() {
+  const el = $('diagBand'); if (!el) return;
+  el.hidden = !diagOn() || state === 'play';
+  document.body.classList.toggle('diagon', !el.hidden);
+  if (diagOn()) $('diagRun').textContent = TGD.run;
+}
+if (TGD) {
+  TGD.on(() => { diagBand(); if (typeof tab !== 'undefined' && tab === 'optionen' && state !== 'play') renderHangar(); });
+  $('diagBand').addEventListener('click', e => { const b = e.target.closest('button'); if (b) diagAction(b.dataset.diag, b); });
 }
 $('list').addEventListener('input', e => {
   const v = e.target.dataset && e.target.dataset.vol; if (!v) return;
@@ -2422,7 +2433,7 @@ $('list').addEventListener('click', e => {
     else if (d.opt === 'side') save.opt.side = save.opt.side === 'left' ? 'right' : 'left';
     else if (d.opt === 'auto') save.opt.auto = !save.opt.auto;
     else if (d.opt === 'aim') save.opt.aim = save.opt.aim === 'sling' ? 'direct' : 'sling';
-    else if (d.opt === 'diag') save.opt.diag = !save.opt.diag;
+    else if (d.opt === 'diag') { if (diagOn()) TGD.stop(); else { TGD.start(); dlog('game.start', { v: DIAG_VER, lang: EN ? 'en' : 'de' }); } diagBand(); }
     else if (d.opt === 'vib') { save.opt.vib = !save.opt.vib; if (save.opt.vib) buzz('special'); }
     else if (d.opt === 'lang') { save.opt.lang = EN ? 'de' : 'en'; persist(); location.reload(); return; }
     else if (d.opt === 'reset') {
@@ -2430,7 +2441,7 @@ $('list').addEventListener('click', e => {
       resetArm = false; save = defSave(); ensureMissions();
     }
   }
-  if (diagOn() && (save.credits !== crB || save.stars !== starB)) { const k = Object.keys(d)[0]; diagLoad().buys.push([new Date().toISOString().slice(5, 16), k + ':' + d[k], crB - save.credits, save.best, save.stars !== starB ? starB - save.stars : 0]); diagSave(); }
+  if (diagOn() && (save.credits !== crB || save.stars !== starB)) { const k = Object.keys(d)[0]; dlog('game.buy', [k + ':' + d[k], crB - save.credits, save.best, save.stars !== starB ? starB - save.stars : 0]); }
   persist(); renderHangar();
 });
 
@@ -2710,11 +2721,12 @@ let last = performance.now();
 function frame(now) {
   const last0 = last, dt = Math.min(0.033, (now - last) / 1000); last = now;
   try {
+    if (state !== bandSt) { bandSt = state; diagBand(); }
     if (state === 'play' && G) { update(dt); hud(); if (G.dg) diagFrame(dt, (now - last0) / 1000); }
     render(state === 'pause' || state === 'cards' ? 0 : dt);
     if (state === 'menu' && !$('hangar').hidden) drawPreview(now / 1000);
     drawFx(dt);
-  } catch (err) { console.error(err); diagErr(err && err.stack ? err.stack.split('\n').slice(0, 3).join(' | ') : err); }
+  } catch (err) { console.error(err); }
   requestAnimationFrame(frame);
 }
 // English overlay: merge lang-en.js into the data tables (by id, key or index)
@@ -2741,6 +2753,11 @@ function boot(data) {
   if (save.mis.some(m => m.done)) tab = 'missionen';
   renderHangar();
   checkDaily();
+  if (TGD) {
+    // ?diag=1 asks once to switch diagnostics on
+    if (/[?&]diag=1\b/.test(location.search) && !diagOn() && confirm(T('Diagnose einschalten? Das Spiel speichert dann technische Einträge in diesem Browser. Details unter Optionen.', 'Switch on diagnostics? The game then stores technical entries in this browser. Details under Options.'))) { TGD.start(); dlog('game.start', { v: DIAG_VER, lang: EN ? 'en' : 'de' }); }
+    diagBand();
+  }
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 addEventListener('resize', () => { resize(); });

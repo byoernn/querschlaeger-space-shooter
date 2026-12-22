@@ -45,10 +45,11 @@ Das Spiel ist eine installierbare Web-App (PWA). Es läuft im Browser, als insta
 ```
 Person ──Touch──▶ Querschläger (Browser, PWA oder WebView)
                        │
-                       ├── localStorage: Spielstand, Diagnoseprotokoll, truegames.progress
+                       ├── localStorage: Spielstand, Diagnosepuffer, truegames.progress
                        ├── Service Worker: Offline-Cache
                        └── Vibration-API, Web Audio
 TrueGames-App ──liest nur──▶ localStorage['truegames.progress']
+Querschläger ──Diagnose, nur wenn an──▶ window.TrueGames (nur in der App)
 GitHub Pages ──liefert──▶ statische Dateien
 ```
 
@@ -56,6 +57,7 @@ GitHub Pages ──liefert──▶ statische Dateien
 | --- | --- | --- |
 | Browser oder WebView | Canvas 2D, Pointer Events, Web Audio, Vibration-API, Service Worker | Spiel nutzt |
 | TrueGames-App | `localStorage['truegames.progress']`, Format v1 | App liest, Spiel schreibt |
+| TrueGames-App | `window.TrueGames.postMessage()` mit Diagnose-Einträgen, nur bei eingeschalteter Diagnose | Spiel sendet an die App |
 | GitHub Pages | Hosting der Dateien | Pages liefert |
 | claude.ai-Artefakt | Spiegel der Dateien zum Testen | Kopie, kein Betrieb |
 
@@ -79,6 +81,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 | `index.html` | Bildschirme, Anzeigen, CSS, Spracherkennung im `<head>` |
 | `game.js` | Gesamte Spiellogik, etwa 2.700 Zeilen in einem Block mit `'use strict'` |
 | `lang-en.js` | Englische Texte für Datentabellen und HTML |
+| `tg-diag.js` | Kopie von `createDiag()` aus truegames-core 0.6.0, ohne Build zu einem Skript zusammengefügt. Nicht von Hand ändern. |
 | `sw.js` | Service Worker mit Dateiliste und Cache-Name |
 | `manifest.json`, `manifest-en.json` | PWA-Manifest auf Deutsch und Englisch |
 | `fonts/` | Schrift Chakra Petch (500, 700) mit Lizenz `OFL.txt` |
@@ -92,7 +95,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 | Helpers | Hilfsfunktionen, Sprache (`T`, `fmtN`, `fmtD`) |
 | Data | Tabellen: `UPS`, `SPECIALS`, `GUNS`, `DEF`, `PARTS`, `PILOTS`, `HAZ`, `PERKS`, `SHAPES`, `COLORS`, `ET`, `INTEL`, `ELITE`, `SECTORS`, `BOOSTS`, `INSTANTS`, `MODS`, `SYN`, `EVENTS` |
 | Save | Spielstand laden und speichern |
-| Diagnostics | Optionales Flugprotokoll |
+| Diagnostics | Diagnose nach TrueGames-Standard mit Balancing-Daten der Flüge |
 | Audio | Effekte, Münzklang, Musik je Sektor |
 | Canvas | Größe, Sterne, Nebel, Atmosphäre je Sektor |
 | Game state | `newRun()` baut den Zustand eines Flugs |
@@ -185,7 +188,7 @@ So veröffentlichst du eine neue Version:
 | Schlüssel | Inhalt |
 | --- | --- |
 | `querschlaeger.v1` | Spielstand: Credits, Upgrades, Ausrüstung, Statistik, Optionen |
-| `querschlaeger.diag` | Diagnoseprotokoll, nur wenn der Diagnosemodus an ist |
+| `truegames.diag.v1` | Diagnosepuffer des Kernmoduls, nur solange die Diagnose läuft, höchstens 400 KB |
 | `truegames.progress` | Fortschrittsdatei für die TrueGames-App |
 
 `loadSave()` ergänzt fehlende Felder aus `defSave()`. So bleiben alte Spielstände nach Updates gültig.
@@ -199,23 +202,40 @@ So veröffentlichst du eine neue Version:
 - IDs passen auf `[a-z0-9_]{1,40}`. Titel haben höchstens 60 Zeichen.
 - Wenn das Schreiben scheitert, fängt `try/catch` den Fehler ab. Der Spielstand speichert trotzdem.
 
-### Diagnosemodus
+### Diagnose
 
-- Die Person schaltet ihn in den Optionen ein.
-- Das Protokoll bleibt auf dem Gerät. Die Person kann es kopieren, herunterladen oder teilen.
-- Es enthält je Flug: Gerät, Ausgangslage, Wellen, Schaden nach Quelle, Credits nach Quelle, Modulwahl, Kapseln, Ereignisse, Bosszeiten.
-- Es enthält im Hangar: Käufe und Credits aus Slot, Missionen, Erfolgen, Rang und täglicher Belohnung.
-- Das Protokoll ist nur auf Deutsch. Es dient der Auswertung, nicht den Spielenden.
+Die Diagnose folgt dem TrueGames-Standard (`docs/diagnose.md` in truegames-core). Das Format ist OTLP/JSON mit LogRecords.
+
+- Standardmäßig aus. Die Person schaltet sie unter Optionen ein, oder mit `?diag=1` in der Adresse nach einer Rückfrage.
+- Beim Einschalten entsteht eine Lauf-ID mit 10 Zeichen. Nach 24 Stunden schaltet sich die Diagnose selbst aus.
+- Solange sie läuft, zeigt der Hangar unten das Band „Diagnose aktiv · Lauf-ID“ mit „Datei speichern“ und „Beenden“. Im Flug zeigt ein kleines Zeichen „DIAG“ mit Lauf-ID.
+- Das Kernmodul erfasst Fehler, abgelehnte Promises, `console.error`, `console.warn` und Ladezeiten.
+- Das Spiel ergänzt Einträge mit `event.name`:
+
+| Eintrag | Inhalt im `body` (JSON) |
+| --- | --- |
+| `game.start` | Version des Protokolls, Sprache |
+| `game.wave` | Je Welle: Welle, Sekunden, Abschüsse, Credits, Hüllen- und Schildschaden, Bildrate, Höchstzahl Gegner und Geschosse, Schnellflug. Dazu der Messwert `perf.fps`. |
+| `game.run` | Je Flug: Gerätegröße, Ende, Credits nach Quelle, Schaden nach Quelle |
+| `game.cfg` | Ausgangslage des Flugs: Upgrades, Geschütze, Pilot, Ausrüstung, Erschwernisse |
+| `game.cards`, `game.caps`, `game.ev`, `game.boss` | Modulwahl, Kapseln, Ereignisse, Bosszeiten |
+| `game.buy`, `game.income` | Käufe und Credits im Hangar |
+
+- Die Einträge enthalten nur Zahlen und IDs, keine Namen und keine Eingaben.
+- Das Spiel sendet nichts von selbst (`endpoint: null`). „Datei speichern“ lädt die Datei `truegames-diag-querschlaeger-<Lauf-ID>.json` herunter. In der TrueGames-App gehen die Einträge stattdessen an `window.TrueGames`, weil die Android-WebView keine Blob-Downloads kann.
+- Zusätzlich gibt es „Teilen“ und „Kopieren“ in den Optionen.
+- Der alte lokale Protokollschlüssel `querschlaeger.diag` wird beim Start gelöscht.
 
 ### Datenschutz
 
-- Das Spiel sendet keine Daten.
+- Das Spiel sendet keine Daten an einen Server.
 - Die Schrift liegt lokal. Es gibt keine Anfragen an Google Fonts.
+- Den Datenschutztext der Diagnose zeigen die Optionen direkt beim Schalter.
 
 ### Fehler
 
 - `frame()` fängt Fehler je Bild ab. So stoppt ein Fehler nicht die Spielschleife.
-- Wenn der Diagnosemodus an ist, landen Fehler im Protokoll.
+- Wenn die Diagnose an ist, landen Fehler als Einträge `js.error` oder `console.error` im Puffer.
 
 ### Debug-Zugang
 
@@ -239,6 +259,9 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 21.12.2026 | Englische Texte als Überlagerung in `lang-en.js` | Deutsche Tabellen bleiben lesbar, wenig Umbau | Schlüssel-Tabellen mit `t(key)` |
 | 21.12.2026 | Fortschrittsdatei zweisprachig | Die App wählt die Sprache selbst | Nur die aktive Sprache |
 | 21.12.2026 | Diagnosemodus nur lokal, Weitergabe durch die Person | Kein Tracking | Automatisches Senden |
+| 22.12.2026 | Diagnose nach TrueGames-Standard, Balancing-Daten als eigene Einträge, ein Schalter | Ein Format für alle Spiele, Übergabe an die App | Zwei getrennte Protokolle |
+| 22.12.2026 | Kernmodul als Kopie `tg-diag.js` | Kein Build-Schritt im Spiel | Import über npm mit Bundler |
+| 22.12.2026 | Diagnose ohne Versand an den Collector | Entscheidung des Inhabers: kein eigener Server für die Diagnose | Route `/api/v1/diag` im Worker |
 
 ## 10. Qualitätsanforderungen
 
@@ -260,6 +283,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | Eine große Datei | `game.js` hat etwa 2.700 Zeilen. | Abschnitte mit klaren Überschriften. Vorschlag: Aufteilen in Module ohne Build. |
 | Balancing | Ein Protokoll vom 21.12.2026 zeigte zu viele Credits und Kapseln ab Welle 8. Die Änderungen vom 22.12.2026 sind noch nicht im Spiel geprüft. | Neue Diagnoseprotokolle mit Credits nach Quelle auswerten. |
 | Cache | Ein vergessener Cache-Name liefert alte Dateien. | Schritte in Kapitel 7. |
+| Kernmodul-Kopie | `tg-diag.js` veraltet, wenn sich der Kern ändert. | Bei neuer Kernversion die Kopie neu erzeugen, Version im Kopf der Datei. |
 
 ## 12. Glossar
 
@@ -272,7 +296,8 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | Bandenschuss | Treffer mit einem Geschoss, das vorher abgeprallt ist. |
 | Credits | Währung für Käufe im Hangar. |
 | Defensivplatz | Platz für einen Gegenstand der Verteidigung: Schildgenerator oder Panzerung. |
-| Diagnosemodus | Option, die Flüge lokal protokolliert. |
+| Diagnose | Freiwilliges Erfassen technischer Einträge und der Werte von Flügen. Schalter unter Optionen. |
+| Lauf-ID | Zufällige Kennung eines Diagnoselaufs aus 10 Zeichen. |
 | EP | Erfahrungspunkte. Sie heben den Rang. |
 | Elite-Gegner | Gegner mit Zusatzeigenschaft ab Welle 15, dreifache Credits. |
 | Erfolg | Dauerhaftes Ziel mit einmaliger Belohnung. |
