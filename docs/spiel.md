@@ -22,8 +22,10 @@ Die Person fliegt Welle um Welle, bis die Hülle des Schiffs leer ist. Jeder Flu
 
 - Geschosse prallen an den Seitenwänden und an Metalltrümmern ab.
 - Upgrade „Abpraller“ legt die Zahl der Abpraller fest, Upgrade „Durchschlag“ die Zahl durchdrungener Gegner.
-- Ein Abschuss mit abgeprallten Geschossen ist ein Querschläger. Er bringt Bonus-Credits: 50 % des Gegnerwerts je Abpraller, höchstens 4 Abpraller.
+- Jeder Abpraller erhöht den Schaden des Geschosses um 25 %, höchstens 4-mal.
+- Ein Abschuss mit abgeprallten Geschossen ist ein Querschläger. Er bringt Bonus-Credits: 30 % des Gegnerwerts bei 1 Abpraller, sonst 50 % je Abpraller, höchstens 4 Abpraller.
 - Trickschüsse: Doppelbande (2 Abpraller), Billardmeister (3 und mehr), Doppeltreffer, Dreifachtreffer und Kettenreaktion (mehrere Abschüsse mit einem Geschoss).
+- Ein indirekter Treffer bringt keinen Querschläger-Bonus und zählt nicht als Trickschuss.
 
 ### Kette
 
@@ -56,7 +58,7 @@ Ab Welle 4 startet mit 35 % Chance ein Ereignis in der Welle.
 
 ### Kapseln
 
-Abschüsse lassen mit 7 % Chance eine Kapsel fallen. Bosse lassen immer 2 fallen. Die Person sammelt eine Kapsel ein, indem sie sie trifft.
+Abschüsse lassen mit 5 % Chance eine Kapsel fallen. Das Modul Bergungsdrohne erhöht die Chance um 3 % je Stufe. Bosse lassen immer 2 fallen. Die Person sammelt eine Kapsel ein, indem sie sie trifft.
 
 | Art | Anteil | Wirkung |
 | --- | --- | --- |
@@ -134,6 +136,7 @@ Beim ersten Flug führt die Einführung durch 6 Schritte: Feuern, Zielen, Wächt
 - Ab Welle 11 tragen manche Gegner einen Blasenschild, der sich auflädt.
 - Ab Welle 15 erscheinen Elite-Gegner: schnell, gepanzert, Gummihülle, explosiv oder mit Schild.
 - Die Hülle der Gegner wächst je Welle um den Faktor `1 + 0,09·k + 0,0032·k²` mit k = Welle − 1.
+- Gegner schießen mit jeder Welle 2 % häufiger. Ab Welle 8 kommen je Welle weitere 1,5 % dazu.
 
 ### Bosse
 
@@ -157,6 +160,7 @@ Beim ersten Flug führt die Einführung durch 6 Schritte: Feuern, Zielen, Wächt
 | Streukanone | 15 | 900 | 4 Kugeln je Schuss | Kurze Reichweite |
 | Splitterwerfer | 20 | 1.300 | 3 Splitter, 2 Generationen | Langsame Geschosse |
 | Mörser | 25 | 1.800 | Explosion trifft Gruppen | Langsame Feuerrate |
+| Bumerang | 30 | 2.200 | Trifft auf Hin- und Rückweg, +1 Durchschlag | Nur 1 Abpraller |
 | Minenleger | 35 | 1.500 | Minen fangen Feindgeschosse ab | Nur im zweiten Geschützplatz |
 
 Das zweite Geschütz wird ab Rekord Welle 35 frei. Es feuert mit halber Rate und 70 % Schaden.
@@ -167,18 +171,31 @@ Nova-Schlag, Hyperlaser, Super-Schild, Satelliten, Raketenschwarm. Jede hat 5 St
 
 ### Module
 
-13 Module in 3 Seltenheiten: Standard, Selten, Episch. Sie gelten für einen Flug und stapeln sich bis zu einer Höchststufe. Beispiele: Verstärker, Splitter, Querschläger-Kern, Kettenblitz, Frostmunition, Sprengkopf, Suchkopf.
+16 Module in 3 Seltenheiten: Standard, Selten, Episch. Sie gelten für einen Flug und stapeln sich bis zu einer Höchststufe. Beispiele: Verstärker, Splitter, Querschläger-Kern, Kettenblitz, Frostmunition, Sprengkopf, Suchkopf.
+
+### Flugbahnen
+
+Diese Module ändern die Flugbahn. Die Ziellinie zeigt die Bahn mit an. Die Flugbahn-Module erscheinen erst ab Welle 11 in der Auswahl.
+
+| Modul | Wirkung | Höchststufe |
+| --- | --- | --- |
+| Drall | Geschosse fliegen einen Bogen zur Mitte, 0,5 rad/s, Stufe 2: 0,8 rad/s. An der Wand kehrt sich der Bogen um. | 2 |
+| Wellenschuss | Geschosse schlängeln sich, 12 px Ausschlag, Stufe 2: 18 px. | 2 |
+| Schwung | Jeder Abprall an der Wand: +15 % Schaden je Stufe und +6 % Tempo, höchstens 4-mal. | 3 |
+| Suchkopf | Nach dem ersten Abprall lenkt das Geschoss zum nächsten Gegner im Umkreis von 230 px, Stufe 2: 320 px und doppelte Lenkkraft. | 2 |
+
+Der Bumerang kehrt nach 0,7 s um und fliegt zum Schiff zurück. Auf dem Rückweg trifft er Gegner noch einmal.
 
 ### Synergien
 
-Wenn zwei Eigenschaften zusammenkommen, meldet das Spiel eine Synergie: Streubomben, Flipperkaskade, Blitzspeer, Frostbomben, Jagdgeschosse, Funkenregen, Pingpong-Granaten, Eissturm, Schrapnell.
+Wenn zwei Eigenschaften zusammenkommen, meldet das Spiel eine Synergie: Streubomben, Flipperkaskade, Blitzspeer, Frostbomben, Jagdgeschosse, Funkenregen, Pingpong-Granaten, Eissturm, Schrapnell, Effet (Drall + Querschläger-Kern), Funkenteppich (Wellenschuss + Splitter), Flipperkönig (Schwung + mindestens 3 Abpraller), Sense (Bumerang + Durchschlag).
 
 ### Ausrüstung
 
 | Bereich | Inhalt | Freischaltung |
 | --- | --- | --- |
 | Pilot | Rekrut, Querschläger-Ass, Falke, Sprengmeisterin, Bollwerk, Tüftler | Beim ersten Sichten des Gegners, gegen den der Pilot hilft |
-| Defensivplatz | Schildgenerator, Stahl-, Reaktiv-, Ablativ-, Spiegelpanzer | Kauf, 700 bis 1.400 Credits |
+| Defensivplatz | Schildgenerator, Stahl-, Reaktiv-, Ablativ-, Spiegelpanzer | Kauf, 1.200 bis 2.400 Credits |
 | Schiffsteile | 10 Teile aus Bauplänen | 1. Platz ab Rang 4, 2. Platz ab Rang 8 |
 
 ### Rang und Belohnungen

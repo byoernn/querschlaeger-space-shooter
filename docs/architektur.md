@@ -119,6 +119,8 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 | --- | --- |
 | `eff(gun, second)` | Berechnet die Geschoss-Eigenschaften aus Geschütz, Upgrades, Modulen, Boosts und Pilot. |
 | `mkBullet()`, `fire()`, `fire2()` | Erzeugen Geschosse für das erste und zweite Geschütz. |
+| `onWall(b)` | Wertet einen Abprall an der Wand aus: Zähler, Drall-Richtung, Schwung. |
+| `rayPath(a, maxB, maxLen, k)` | Berechnet die Ziellinie, bei Drall als Kurve. |
 | `kill(e, src)` | Wertet einen Abschuss aus: Credits, Kette, Trickschuss, Kapsel, Bauplan. |
 | `damage(amount, src)` | Verteilt Schaden auf Schild, Generator, Panzerung und Hülle. |
 | `persist()` | Schreibt Spielstand und `truegames.progress`. |
@@ -229,6 +231,8 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 20.12.2026 | Steinschleuder-Steuerung als Standard | Daumen verdeckt das Ziel nicht | Direktes Zielen (bleibt als Option) |
 | 20.12.2026 | Jeder Flug startet bei Welle 1, Schnellflug bis zum Rekord | Fortschritt fühlt sich schnell an, Upgrades zählen | Start beim Rekord |
 | 21.12.2026 | Suchkopf lenkt erst nach dem ersten Abprall | Zielen über Winkel bleibt der Kern | Sofortige Zielsuche |
+| 22.12.2026 | Flugbahn-Module zeigen ihre Bahn in der Ziellinie | Die Person muss weiter genau zielen können | Bahn ohne Vorschau |
+| 22.12.2026 | Indirekte Treffer zählen nicht als Querschläger oder Trickschuss | Boni belohnen echtes Zielen, weniger Dauermeldungen | Alle Abschüsse gleich zählen |
 | 21.12.2026 | Schrift lokal statt Google Fonts | Offline vollständig, keine IP-Übertragung | Google Fonts |
 | 21.12.2026 | Englisch für alle Gerätesprachen außer Deutsch | Internationale Spielende verstehen Englisch eher | Deutsch als Rückfall (Vorschlag der Katalog-Sitzung) |
 | 21.12.2026 | Englische Texte als Überlagerung in `lang-en.js` | Deutsche Tabellen bleiben lesbar, wenig Umbau | Schlüssel-Tabellen mit `t(key)` |
@@ -253,7 +257,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | Code-Kommentare | Die Kommentare in `game.js` sind auf Englisch. Die Schreibregeln verlangen Deutsch. | Vorschlag: Kommentare schrittweise übersetzen. |
 | Sprachkataloge | Texte stehen im Code (`T()`) und in `lang-en.js`. Die Schreibregeln verlangen `de.json` und `en.json`. | Vorschlag: Bei der nächsten Sprache auf Kataloge umstellen. |
 | Eine große Datei | `game.js` hat etwa 2.700 Zeilen. | Abschnitte mit klaren Überschriften. Vorschlag: Aufteilen in Module ohne Build. |
-| Balancing | Ein Protokoll zeigt zu viele Credits und Kapseln ab Welle 8. | Nächste Phase: Balancing mit Protokollen prüfen. |
+| Balancing | Ein Protokoll vom 21.12.2026 zeigte zu viele Credits und Kapseln ab Welle 8. Die Änderungen vom 22.12.2026 sind noch nicht im Spiel geprüft. | Neue Diagnoseprotokolle mit Credits nach Quelle auswerten. |
 | Cache | Ein vergessener Cache-Name liefert alte Dateien. | Schritte in Kapitel 7. |
 
 ## 12. Glossar
@@ -272,10 +276,12 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | Elite-Gegner | Gegner mit Zusatzeigenschaft ab Welle 15, dreifache Credits. |
 | Erfolg | Dauerhaftes Ziel mit einmaliger Belohnung. |
 | Erschwernis | Freiwillige Regel, die Flüge schwerer macht und Belohnungen erhöht. |
+| Flugbahn-Modul | Modul, das die Bahn der Geschosse ändert: Drall, Wellenschuss, Schwung. |
 | Flug | Ein Durchgang von Welle 1 bis zur Zerstörung oder zum Abbruch. |
 | Fortschrittsdatei | Eintrag `truegames.progress` für die TrueGames-App. |
 | Geschütz | Hauptwaffe des Schiffs, zum Beispiel Blaster oder Mörser. |
 | Hangar | Hauptbildschirm zwischen den Flügen. |
+| Indirekter Treffer | Schaden durch Explosion oder Kettenblitz statt durch das Geschoss selbst. |
 | Kapsel | Fallender Gegenstand. Wer sie trifft, bekommt Boost, Sofort-Effekt oder Modul. |
 | Kette | Zahl schneller Abschüsse hintereinander. Sie erhöht die Credits. |
 | Mission | Wechselndes Ziel mit Belohnung in Credits und EP. |

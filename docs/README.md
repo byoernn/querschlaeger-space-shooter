@@ -10,8 +10,8 @@ Stand: 22.12.2026 · Status: Entwurf
 
 ## Offene Punkte
 
-- [ ] Nächste Phase: neue Flugbahnen (Drall, Wellenschuss, Schwung, stärkerer Suchkopf, Geschütz Bumerang) und Balancing. Freigegeben am 22.12.2026.
-- [ ] Balancing: weniger Kapseln, kleinerer Bonus für einfache Abpraller, Trickschüsse nur bei direkten Treffern, teurere Ausrüstung, mehr Druck ab Welle 8.
+- [x] Neue Flugbahnen (Drall, Wellenschuss, Schwung, stärkerer Suchkopf, Geschütz Bumerang) und Balancing, umgesetzt am 22.12.2026.
+- [ ] Balancing mit neuen Diagnoseprotokollen prüfen.
 - [ ] Frage an den Inhaber: Braucht der Kauf von Ausrüstung eine Bestätigung?
 - [ ] Vorschlag: Playwright-Tests ins Repo verschieben (`tests/`).
 - [ ] Vorschlag: Kommentare in `game.js` auf Deutsch übersetzen (Schreibregeln, Abschnitt 5).

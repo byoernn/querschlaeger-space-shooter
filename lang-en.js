@@ -57,6 +57,7 @@ window.QS_EN = {
     streu: { name: 'Scattergun', info: 'A fan of pellets – devastating up close.', pro: '4 pellets per shot', con: 'Short range' },
     splitter: { name: 'Splinter Launcher', info: 'Bursts into splinters on impact, and they burst again.', pro: '3 splinters, two generations', con: 'Slow projectiles' },
     moerser: { name: 'Mortar', info: 'Grenades that explode on impact – they bounce too.', pro: 'Blasts hit whole groups', con: 'Very slow fire rate' },
+    bumerang: { name: 'Boomerang', info: 'Discs fly to full range and return to your ship – hitting again on the way back.', pro: 'Hits going out and coming back, +1 pierce', con: 'Only 1 bounce' },
     minenleger: { name: 'Minelayer', info: 'Drops floating mines in front of your ship: they catch enemy shots and explode on enemies.', pro: 'Active shield screen', con: 'Second gun slot only' },
   },
   DEF: {
@@ -152,9 +153,12 @@ window.QS_EN = {
     frost: { n: 'Frost Rounds', d: 'Enemies you hit are slowed' },
     explo: { n: 'Warhead', d: 'Projectiles explode on impact' },
     crit: { n: 'Precision', d: '10% chance of triple damage' },
-    homing: { n: 'Seeker', d: 'Projectiles home in after their first bounce' },
+    homing: { n: 'Seeker', d: 'Projectiles home in after their first bounce, stronger and wider at level 2' },
+    drall: { n: 'Spin', d: 'Projectiles curve toward the middle – around shields' },
+    welle: { n: 'Wave Shot', d: 'Projectiles snake along and hit in a wider path' },
+    schwung: { n: 'Momentum', d: 'Every wall bounce: +15% damage and more speed' },
   },
-  SYN: ['Cluster Bombs', 'Pinball Cascade', 'Lightning Spear', 'Frost Bombs', 'Hunter Rounds', 'Spark Shower', 'Ping-Pong Grenades', 'Ice Storm', 'Shrapnel'],
+  SYN: ['Cluster Bombs', 'Pinball Cascade', 'Lightning Spear', 'Frost Bombs', 'Hunter Rounds', 'Spark Shower', 'Ping-Pong Grenades', 'Ice Storm', 'Shrapnel', 'Spin Shot', 'Spark Carpet', 'Pinball King', 'Scythe'],
   EVENTS: {
     frachter: { n: 'Treasure Freighter', d: 'Shoot it down before it escapes!', first: 'A freighter full of credits! It flees after a few seconds – shoot it down before then.' },
     meteor: { n: 'Meteor Shower', d: 'Rocks drop credits, metal deflects shots.', first: 'Blast the rocks for credits. Metal rocks deflect your shots – use them!' },
