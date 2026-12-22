@@ -12,7 +12,6 @@ Stand: 22.12.2026 · Status: Entwurf
 
 - [x] Neue Flugbahnen (Drall, Wellenschuss, Schwung, stärkerer Suchkopf, Geschütz Bumerang) und Balancing, umgesetzt am 22.12.2026.
 - [ ] Balancing mit neuen Diagnoseprotokollen prüfen.
-- [ ] Frage an den Inhaber: Braucht der Kauf von Ausrüstung eine Bestätigung?
 - [ ] Vorschlag: Playwright-Tests ins Repo verschieben (`tests/`).
 - [ ] Vorschlag: Kommentare in `game.js` auf Deutsch übersetzen (Schreibregeln, Abschnitt 5).
 - [ ] Vorschlag: Spieltexte in Sprachkataloge `de.json` und `en.json` auslagern (Schreibregeln, Abschnitt 5).

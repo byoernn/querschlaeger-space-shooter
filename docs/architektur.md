@@ -232,6 +232,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 20.12.2026 | Jeder Flug startet bei Welle 1, Schnellflug bis zum Rekord | Fortschritt fühlt sich schnell an, Upgrades zählen | Start beim Rekord |
 | 21.12.2026 | Suchkopf lenkt erst nach dem ersten Abprall | Zielen über Winkel bleibt der Kern | Sofortige Zielsuche |
 | 22.12.2026 | Flugbahn-Module zeigen ihre Bahn in der Ziellinie | Die Person muss weiter genau zielen können | Bahn ohne Vorschau |
+| 22.12.2026 | Käufe im Hangar ohne Bestätigung | Wer mehrere Upgrades verteilt, ist sonst zu langsam | Bestätigung vor jedem Kauf |
 | 22.12.2026 | Indirekte Treffer zählen nicht als Querschläger oder Trickschuss | Boni belohnen echtes Zielen, weniger Dauermeldungen | Alle Abschüsse gleich zählen |
 | 21.12.2026 | Schrift lokal statt Google Fonts | Offline vollständig, keine IP-Übertragung | Google Fonts |
 | 21.12.2026 | Englisch für alle Gerätesprachen außer Deutsch | Internationale Spielende verstehen Englisch eher | Deutsch als Rückfall (Vorschlag der Katalog-Sitzung) |
