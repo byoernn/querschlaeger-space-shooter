@@ -84,6 +84,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 | `index.html` | Bildschirme, Anzeigen, CSS, Spracherkennung im `<head>` |
 | `game.js` | Gesamte Spiellogik, etwa 2.700 Zeilen in einem Block mit `'use strict'` |
 | `lang-en.js` | Englische Texte für Datentabellen und HTML |
+| `tools/session-deploy.py` | Deploy aus einer Cloud-Session: bettet die Spieldateien ins Worker-Skript ein, weil der Upload von Static Assets dort scheitert |
 | `cloudflare/index-route.js`, `wrangler.toml` | Worker: liefert `index.html` für `/`, leitet `POST /api/v1/diag` an `truegames-diag` weiter |
 | `tg-diag.js` | Kopie von `createDiag()` aus truegames-core 0.6.0, ohne Build zu einem Skript zusammengefügt. Nicht von Hand ändern. |
 | `sw.js` | Service Worker mit Dateiliste und Cache-Name |
@@ -268,6 +269,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 22.12.2026 | Diagnose nach TrueGames-Standard, Balancing-Daten als eigene Einträge, ein Schalter | Ein Format für alle Spiele, Übergabe an die App | Zwei getrennte Protokolle |
 | 22.12.2026 | Kernmodul als Kopie `tg-diag.js` | Kein Build-Schritt im Spiel | Import über npm mit Bundler |
 | 22.12.2026 | Diagnose ohne Versand an den Collector | Damals kein eigener Server | Route `/api/v1/diag` im Worker |
+| 22.12.2026 | Deploy aus der Session mit eingebetteten Dateien (`tools/session-deploy.py`) | Der Proxy der Cloud-Sessions ersetzt das Upload-JWT für Static Assets; Workers Builds ist noch nicht verbunden | Workers Builds (macht der Inhaber im Dashboard) |
 | 22.12.2026 | Versand an `truegames-diag` über den eigenen Worker, Route ohne Kernimport nachgebaut (wie `handleDiag`) | Entscheidung des Inhabers; das Spiel hat keinen Bundler | `handleDiag` aus dem Kern mit Build |
 
 ## 10. Qualitätsanforderungen
@@ -290,6 +292,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | Eine große Datei | `game.js` hat etwa 2.700 Zeilen. | Abschnitte mit klaren Überschriften. Vorschlag: Aufteilen in Module ohne Build. |
 | Balancing | Ein Protokoll vom 21.12.2026 zeigte zu viele Credits und Kapseln ab Welle 8. Die Änderungen vom 22.12.2026 sind noch nicht im Spiel geprüft. | Neue Diagnoseprotokolle mit Credits nach Quelle auswerten. |
 | Cache | Ein vergessener Cache-Name liefert alte Dateien. | Schritte in Kapitel 7. |
+| Deploy | Der Worker ist nicht mit dem Repo verbunden. Ein Push auf `main` deployt nicht. Die Bilder in `store/` liefert der Worker nicht aus. | Inhaber verbindet den Worker unter Workers & Pages → querschlaeger → Settings → Builds mit dem Repo, Deploy-Befehl `npx wrangler deploy`. Bis dahin `tools/session-deploy.py`. |
 | Kernmodul-Kopie | `tg-diag.js` und die Route in `cloudflare/index-route.js` veralten, wenn sich der Kern ändert. | Bei neuer Kernversion die Kopie neu erzeugen und die Route mit `handleDiag` vergleichen. |
 
 ## 12. Glossar

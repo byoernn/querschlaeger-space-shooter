@@ -14,6 +14,7 @@ Stand: 22.12.2026 · Status: Entwurf
 - [x] Diagnose nach TrueGames-Standard (Kern 0.6.0), umgesetzt am 22.12.2026.
 - [ ] Balancing mit neuen Diagnoseprotokollen prüfen.
 - [x] Diagnose-Versand über den eigenen Worker an `truegames-diag`, deployt am 22.12.2026 (Kern 0.7.3).
+- [ ] Inhaber: Worker `querschlaeger` im Cloudflare-Dashboard mit dem Repo verbinden (Workers Builds, Deploy-Befehl `npx wrangler deploy`, wie Käsekästchen). Bis dahin deployt eine Session mit `tools/session-deploy.py`.
 - [ ] Vorschlag: Playwright-Tests ins Repo verschieben (`tests/`).
 - [ ] Vorschlag: Kommentare in `game.js` auf Deutsch übersetzen (Schreibregeln, Abschnitt 5).
 - [ ] Vorschlag: Spieltexte in Sprachkataloge `de.json` und `en.json` auslagern (Schreibregeln, Abschnitt 5).
