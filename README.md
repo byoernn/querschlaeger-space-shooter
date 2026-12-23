@@ -12,6 +12,10 @@ Das Spiel ist eine installierbare Web-App (PWA). Es hat keine Werbung, keine Kä
 2. Wähle im Browser-Menü „Zum Startbildschirm hinzufügen“.
 3. Starte das Spiel vom Startbildschirm. Danach läuft es auch offline.
 
+## Tests
+
+`node tests/alle.js` startet alle Browser-Tests. Details in [tests/README.md](tests/README.md).
+
 ## Lokal starten
 
 1. Öffne ein Terminal im Repo-Ordner.

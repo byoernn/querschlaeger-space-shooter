@@ -90,6 +90,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 | `fonts/` | Schrift Chakra Petch (500, 700) mit Lizenz `OFL.txt` |
 | `icons/` | App-Symbole |
 | `store/de/`, `store/en/` | Screenshots und Cover für den Katalog |
+| `tests/` | Browser-Tests mit Playwright, Runner `tests/alle.js` |
 
 ### Abschnitte in `game.js`
 
@@ -279,7 +280,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | --- | --- |
 | Ein Flug mit 49 Geschossen läuft auf einem HMD Skyline mit mindestens 30 Bildern pro Sekunde. | Diagnoseprotokoll vom 21.12.2026: Schnitt 60, Minimum 30. |
 | Die englische Version zeigt keinen deutschen Text. | Playwright-Test durchsucht alle Tabs und das Ergebnis nach deutschen Wörtern. |
-| Einführung, Ereignisse, Geschütze, Gegner, Ausrüstung, Bosse und Diagnose laufen ohne JavaScript-Fehler. | Playwright-Tests mit Pixel-7-Emulation. |
+| Einführung, Ereignisse, Geschütze, Gegner, Ausrüstung, Bosse und Diagnose laufen ohne JavaScript-Fehler. | `node tests/alle.js`, 10 Playwright-Tests mit Pixel-7-Emulation (`tests/README.md`). |
 | Ohne Netz startet das Spiel nach dem ersten Besuch. | Service Worker cacht `FILES`. |
 | Das Spiel stellt keine Anfrage an fremde Hosts. | Playwright-Test zählt externe Anfragen: 0. |
 
@@ -287,7 +288,6 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 
 | Thema | Risiko oder Schuld | Gegenmaßnahme |
 | --- | --- | --- |
-| Tests | Die Playwright-Tests liegen nicht im Repo. | Vorschlag: Tests nach `tests/` verschieben und dokumentieren. |
 | Code-Kommentare | Die Kommentare in `game.js` sind auf Englisch. Die Schreibregeln verlangen Deutsch. | Vorschlag: Kommentare schrittweise übersetzen. |
 | Sprachkataloge | Texte stehen im Code (`T()`) und in `lang-en.js`. Die Schreibregeln verlangen `de.json` und `en.json`. | Vorschlag: Bei der nächsten Sprache auf Kataloge umstellen. |
 | Eine große Datei | `game.js` hat etwa 2.700 Zeilen. | Abschnitte mit klaren Überschriften. Vorschlag: Aufteilen in Module ohne Build. |
