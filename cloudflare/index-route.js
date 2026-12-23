@@ -26,7 +26,7 @@ async function diagRoute(request, env) {
   let payload;
   try { payload = JSON.parse(text); } catch { return json({ error: 'invalid' }, 400); }
   try {
-    const r = await env.DIAG.ingest(payload, { service: GAME_ID, ipKey: await ipKey(request, env.DIAG_SALT || GAME_ID) });
+    const r = await env.DIAG.ingest(payload, { service: GAME_ID, ipKey: await ipKey(request, env.TG_SALT || GAME_ID) });
     return json(r.body, r.status);
   } catch {
     return json({ error: 'server_error' }, 502);

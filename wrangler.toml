@@ -13,7 +13,7 @@ binding = "ASSETS"
 html_handling = "none"
 
 # Diagnose (truegames-core, docs/diagnose.md 6.1): POST /api/v1/diag → truegames-diag.
-# Geheimnis DIAG_SALT (Salz für den IP-Hash der Ratenbegrenzung) steht nie hier: npx wrangler secret put DIAG_SALT
+# Geheimnis TG_SALT (Salz für den IP-Hash der Ratenbegrenzung, Name wie im Kern) steht nie hier: npx wrangler secret put TG_SALT
 [[services]]
 binding = "DIAG"
 service = "truegames-diag"

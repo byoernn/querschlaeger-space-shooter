@@ -164,7 +164,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 
 - Hauptadresse: Cloudflare Worker `querschlaeger` unter https://querschlaeger.byoernn.workers.dev mit Static Assets aus dem Repo (`wrangler.toml`, `cloudflare/index-route.js`). Eine eigene Origin trennt den `localStorage` von anderen Spielen.
 - Cloudflare Workers Builds deployt jeden Push auf `main` mit `npx wrangler deploy`, ohne Build-Befehl. `.assetsignore` hält Doku, Werkzeuge und Konfiguration fern.
-- Geheimnis `DIAG_SALT` steht nur im Worker (Settings → Variables and Secrets), nie im Repo.
+- Geheimnis `TG_SALT` steht nur im Worker (Settings → Variables and Secrets), nie im Repo.
 - GitHub Pages ist seit dem 23.12.2026 abgeschaltet. Spielstände der alten Adresse `byoernn.github.io` gehen nicht auf die neue Adresse über (Entscheidung des Inhabers).
 - Der Service Worker cacht alle Dateien aus `FILES` in `sw.js`.
 
@@ -227,7 +227,7 @@ Die Diagnose folgt dem TrueGames-Standard (`docs/diagnose.md` in truegames-core)
 | `game.buy`, `game.income` | Käufe und Credits im Hangar |
 
 - Die Einträge enthalten nur Zahlen und IDs, keine Namen und keine Eingaben.
-- Versand: Auf der eigenen Origin (`*.workers.dev`) sendet das Kernmodul die Einträge alle 10 s und beim Verlassen an `/api/v1/diag`. Der Worker setzt `service.name = querschlaeger`, bildet einen Tageshash der IP-Adresse nur für die Ratenbegrenzung (Salz im Geheimnis `DIAG_SALT`) und leitet per Service Binding `DIAG` an `truegames-diag` weiter. Cloudflare löscht die Einträge nach höchstens 7 Tagen. Eine Cloud-Session findet sie über die Lauf-ID.
+- Versand: Auf der eigenen Origin (`*.workers.dev`) sendet das Kernmodul die Einträge alle 10 s und beim Verlassen an `/api/v1/diag`. Der Worker setzt `service.name = querschlaeger`, bildet einen Tageshash der IP-Adresse nur für die Ratenbegrenzung (Salz im Geheimnis `TG_SALT`) und leitet per Service Binding `DIAG` an `truegames-diag` weiter. Cloudflare löscht die Einträge nach höchstens 7 Tagen. Eine Cloud-Session findet sie über die Lauf-ID.
 - Auf anderen Adressen (lokal, claude.ai-Artefakt) sendet das Spiel nichts (`endpoint: null`).
 - „Datei speichern“ lädt die Datei `truegames-diag-querschlaeger-<Lauf-ID>.json` herunter. In der TrueGames-App gehen die Einträge stattdessen an `window.TrueGames`, weil die Android-WebView keine Blob-Downloads kann.
 - Zusätzlich gibt es „Teilen“ und „Kopieren“ in den Optionen.
