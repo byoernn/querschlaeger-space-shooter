@@ -82,7 +82,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 | --- | --- |
 | `index.html` | Bildschirme, Anzeigen, CSS, Spracherkennung im `<head>` |
 | `game.js` | Gesamte Spiellogik, etwa 2.700 Zeilen in einem Block mit `'use strict'` |
-| `lang-en.js` | Englische Texte für Datentabellen und HTML |
+| `lang/de.json`, `lang/en.json` | Sprachkataloge: alle Spieltexte, Tabellentexte und (nur Englisch) HTML-Texte |
 | `cloudflare/index-route.js`, `wrangler.toml` | Worker: liefert `index.html` für `/`, leitet `POST /api/v1/diag` an `truegames-diag` weiter |
 | `tg-diag.js` | Kopie von `createDiag()` aus truegames-core 0.6.0, ohne Build zu einem Skript zusammengefügt. Nicht von Hand ändern. |
 | `sw.js` | Service Worker mit Dateiliste und Cache-Name |
@@ -96,7 +96,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 
 | Abschnitt (Kommentar `// ===== … =====`) | Aufgabe |
 | --- | --- |
-| Hilfsfunktionen | Sprache (`T`, `fmtN`, `fmtD`) |
+| Hilfsfunktionen | Sprache (`msg`, `fmtN`, `fmtD`) |
 | Daten | Tabellen: `UPS`, `SPECIALS`, `GUNS`, `DEF`, `PARTS`, `PILOTS`, `HAZ`, `PERKS`, `SHAPES`, `COLORS`, `ET`, `INTEL`, `ELITE`, `SECTORS`, `BOOSTS`, `INSTANTS`, `MODS`, `SYN`, `EVENTS` |
 | Spielstand | Laden und speichern |
 | Diagnose | Diagnose nach TrueGames-Standard mit Balancing-Daten der Flüge |
@@ -131,7 +131,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 | `kill(e, src)` | Wertet einen Abschuss aus: Credits, Kette, Trickschuss, Kapsel, Bauplan. |
 | `damage(amount, src)` | Verteilt Schaden auf Schild, Generator, Panzerung und Hülle. |
 | `persist()` | Schreibt Spielstand und `truegames.progress`. |
-| `applyEN()` | Überträgt `lang-en.js` in die Datentabellen. |
+| `applyCat()` | Überträgt die Tabellentexte des Katalogs in die Datentabellen, auf Englisch auch die HTML-Texte. |
 
 ## 6. Laufzeitsicht
 
@@ -184,8 +184,11 @@ So veröffentlichst du eine neue Version:
 - Das Spiel kennt Deutsch und Englisch.
 - Wenn ein Spielstand eine Sprache enthält (`save.opt.lang`), gilt diese.
 - Sonst gilt: Gerätesprache Deutsch ergibt Deutsch, jede andere Sprache ergibt Englisch.
-- Deutsche Texte stehen in den Tabellen von `game.js`. Englische Texte stehen in `lang-en.js`.
-- Texte im Code nutzen `T('deutsch', 'english')`.
+- Alle Spieltexte stehen in den Sprachkatalogen `lang/de.json` und `lang/en.json`. `index.html` lädt beide und startet danach `game.js`. Die Fortschrittsdatei braucht beide Sprachen.
+- Ein Katalog hat den Teil `text` (Schlüssel → Text) und je Datentabelle einen Teil mit demselben Namen, zum Beispiel `UPS` oder `MODS`. `en.json` hat zusätzlich `html` (CSS-Selektor → Text).
+- Code holt Texte mit `msg('schluessel')`. Platzhalter: `msg('welle_geschafft', { n: 12 })` ersetzt `{n}`. Fehlt ein englischer Text, gilt der deutsche.
+- `applyCat()` mischt beim Start die Tabellentexte nach id, Schlüssel oder Index in die Datentabellen. In `game.js` stehen dort nur Zahlen und IDs.
+- Die deutschen HTML-Texte stehen in `index.html` als Grundzustand.
 - `fmtN()` und `fmtD()` formatieren Zahlen je Sprache.
 - Ein Sprachwechsel in den Optionen lädt die Seite neu.
 
@@ -264,13 +267,14 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 22.12.2026 | Indirekte Treffer zählen nicht als Querschläger oder Trickschuss | Boni belohnen echtes Zielen, weniger Dauermeldungen | Alle Abschüsse gleich zählen |
 | 21.12.2026 | Schrift lokal statt Google Fonts | Offline vollständig, keine IP-Übertragung | Google Fonts |
 | 21.12.2026 | Englisch für alle Gerätesprachen außer Deutsch | Internationale Spielende verstehen Englisch eher | Deutsch als Rückfall (Vorschlag der Katalog-Sitzung) |
-| 21.12.2026 | Englische Texte als Überlagerung in `lang-en.js` | Deutsche Tabellen bleiben lesbar, wenig Umbau | Schlüssel-Tabellen mit `t(key)` |
+| 21.12.2026 | Englische Texte als Überlagerung in `lang-en.js` | Deutsche Tabellen bleiben lesbar, wenig Umbau | Schlüssel-Tabellen mit `t(key)` (abgelöst am 23.12.2026) |
 | 21.12.2026 | Fortschrittsdatei zweisprachig | Die App wählt die Sprache selbst | Nur die aktive Sprache |
 | 21.12.2026 | Diagnosemodus nur lokal, Weitergabe durch die Person | Kein Tracking | Automatisches Senden |
 | 22.12.2026 | Diagnose nach TrueGames-Standard, Balancing-Daten als eigene Einträge, ein Schalter | Ein Format für alle Spiele, Übergabe an die App | Zwei getrennte Protokolle |
 | 22.12.2026 | Kernmodul als Kopie `tg-diag.js` | Kein Build-Schritt im Spiel | Import über npm mit Bundler |
 | 22.12.2026 | Diagnose ohne Versand an den Collector | Damals kein eigener Server | Route `/api/v1/diag` im Worker |
 | 23.12.2026 | GitHub Pages abgeschaltet, ohne Übernahme der Spielstände | Eine Adresse, eigene Origin | Übernahme-Knopf auf der alten Seite |
+| 23.12.2026 | Sprachkataloge `lang/de.json` und `lang/en.json`, beide vor dem Start geladen | Schreibregeln: keine Spieltexte im Code; eine neue Sprache braucht nur eine Datei | Texte im Code mit `T()`, Katalog nur bei Bedarf laden |
 | 22.12.2026 | Deploy über Cloudflare Workers Builds: jeder Push auf `main` führt `npx wrangler deploy` aus | Wie die anderen TrueGames-Spiele; `wrangler deploy` mit Static Assets scheitert in Cloud-Sessions am Proxy | Deploy aus der Session mit eingebetteten Dateien (Notlösung vom 22.12.2026, entfernt) |
 | 22.12.2026 | Versand an `truegames-diag` über den eigenen Worker, Route ohne Kernimport nachgebaut (wie `handleDiag`) | Entscheidung des Inhabers; das Spiel hat keinen Bundler | `handleDiag` aus dem Kern mit Build |
 
@@ -288,7 +292,6 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 
 | Thema | Risiko oder Schuld | Gegenmaßnahme |
 | --- | --- | --- |
-| Sprachkataloge | Texte stehen im Code (`T()`) und in `lang-en.js`. Die Schreibregeln verlangen `de.json` und `en.json`. | Vorschlag: Bei der nächsten Sprache auf Kataloge umstellen. |
 | Eine große Datei | `game.js` hat etwa 2.700 Zeilen. | Abschnitte mit klaren Überschriften. Vorschlag: Aufteilen in Module ohne Build. |
 | Balancing | Ein Protokoll vom 21.12.2026 zeigte zu viele Credits und Kapseln ab Welle 8. Die Änderungen vom 22.12.2026 sind noch nicht im Spiel geprüft. | Neue Diagnoseprotokolle mit Credits nach Quelle auswerten. |
 | Cache | Ein vergessener Cache-Name liefert alte Dateien. | Schritte in Kapitel 7. |
@@ -329,6 +332,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | Sektor | Abschnitt aus 10 Wellen mit eigener Optik, Musik und Boss. |
 | Sektorboss | Boss jeder 10. Welle mit 3 Phasen und goldenem Schwachpunkt. |
 | Spezialwaffe | Starke Waffe, lädt sich durch Abschüsse auf. Genau eine ist ausgerüstet. |
+| Sprachkatalog | Datei mit allen Spieltexten einer Sprache: `lang/de.json` oder `lang/en.json`. |
 | Sternensprung | Neustart ab Rekord Welle 40 für Sternenstaub. |
 | Sternenstaub | Währung für dauerhafte Boni nach einem Sternensprung. |
 | Synergie | Benannte Kombination zweier Geschoss-Eigenschaften. |

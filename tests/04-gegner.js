@@ -10,6 +10,8 @@ module.exports = async ({ browser, url, out }) => {
     __dbg.setWave(53); const G = __dbg.G(); G.st.hull = G.hull = 1e9; G.queue = []; G.between = 999;
     let x = 50; for (const t of ['spiegel', 'heiler', 'traeger', 'minen', 'kristall']) { __dbg.spawnE(t, x, 120); x += 75; }
     __dbg.spawnE('drohne', 120, 60, 'gummi'); __dbg.spawnE('jaeger', 280, 40, 'schnell');
+    // sichere Ziele: Welle 53 hat viel Leben, ohne sie hängt ein Abschuss vom Zufall ab
+    for (let i = 0; i < 4; i++) { __dbg.spawnE('drohne', 80 + i * 80, 260); const e = G.en[G.en.length - 1]; e.hp = e.mhp = 1; e.bub = 0; }
   });
   await p.waitForTimeout(3000);
   await p.mouse.move(180, H - 50); await p.mouse.down();

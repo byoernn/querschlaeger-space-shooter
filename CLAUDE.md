@@ -6,6 +6,6 @@
 - Wenn du Regeln, Inhalte oder Zahlen im Spiel änderst, passe `docs/spiel.md` an.
 - Vor jedem Commit: `node tests/alle.js` muss grün sein (`tests/README.md`).
 - Wenn du Dateien änderst, erhöhe `CACHE` in `sw.js`. Neue Dateien gehören in `FILES`.
-- Spieltexte brauchen Deutsch und Englisch: `T('…', '…')` im Code, Tabellentexte in `lang-en.js`.
+- Spieltexte stehen nie im Code, sondern in `lang/de.json` und `lang/en.json` (beide Sprachen). Im Code: `msg('schluessel')`, Tabellentexte unter dem Namen der Tabelle.
 - Das Spiel darf keine Werbung, keine Käufe, keine Demo-Version und kein Tracking enthalten. Es darf nie von TrueGames abhängen.
 - Committen und pushen nur auf ausdrückliche Anweisung des Inhabers.

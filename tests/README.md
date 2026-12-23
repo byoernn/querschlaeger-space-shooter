@@ -24,7 +24,7 @@ node tests/alle.js 09 diag    # nur Tests, deren Dateiname einen der Teile enth�
 | `04-gegner.js` | Späte Gegnertypen und Elite-Gegner, Aufklärungsdatei |
 | `05-ausruestung.js` | Reaktivpanzer, Pilot, Bauplan vom Boss, Minenleger, Schildgenerator |
 | `06-kommando.js` | Erschwernisse, Sektorbosse mit Phasen, Credits nach Abbruch, Sternensprung |
-| `07-sprachen.js` | Englisch ohne deutschen Text, Titel und Manifest, Umschalten auf Deutsch |
+| `07-sprachen.js` | Kataloge vollständig (jeder `msg`-Schlüssel, gleiche Schlüssel in beiden), Englisch ohne deutschen Text, Titel und Manifest, Umschalten auf Deutsch |
 | `08-fortschritt.js` | Fortschrittsdatei `truegames.progress` v1 |
 | `09-flugbahnen.js` | Drall, Wellenschuss, Schwung, Synergie Effet, Bumerang |
 | `10-diagnose.js` | Diagnose: Band, OTLP-Einträge, Schwärzung, Datei, Übergabe an die App, Beenden, `?diag=1`, kein Versand lokal |

@@ -1,12 +1,27 @@
-// Sprache: Englisch für Nicht-Deutsch, kein deutscher Text in allen Tabs und im Ergebnis, Umschalten.
+// Sprache: Kataloge vollständig, Englisch für Nicht-Deutsch, kein deutscher Text in allen Tabs und im Ergebnis, Umschalten.
 const assert = require('assert/strict');
 const { seite } = require('./helfer');
+const fs = require('fs'), path = require('path');
+
+// Jeder Schlüssel aus msg('…') steht in beiden Katalogen; beide Kataloge haben dieselben Schlüssel.
+function katalogePruefen() {
+  const root = path.join(__dirname, '..'), lies = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
+  const de = lies('lang/de.json'), en = lies('lang/en.json'), code = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  for (const k of new Set([...code.matchAll(/\bmsg\('(\w+)'/g)].map(m => m[1]))) {
+    assert.ok(k in de.text, 'de.json fehlt text.' + k);
+    assert.ok(k in en.text, 'en.json fehlt text.' + k);
+  }
+  const schluessel = (o, p = '') => o && typeof o === 'object' ? Object.keys(o).flatMap(k => schluessel(o[k], p + '.' + k)) : [p];
+  const { html, ...enOhneHtml } = en;
+  assert.deepEqual(schluessel(enOhneHtml).sort(), schluessel(de).sort(), 'de.json und en.json haben verschiedene Schlüssel');
+}
 
 const SAVE = { credits: 5000, best: 45, runs: 20, rank: 9, xp: 4000, prest: 1, stars: 3, starsTot: 3, perk: { credit: 1 }, guns: ['blaster', 'lanze'], gun2: 'lanze', pilots: ['rekrut', 'ass', 'falke'], parts: ['zielcomp', 'kryo'], partsOn: ['zielcomp'], defs: ['gen'], def: 'gen',
   sp: { nova: 2, laser: 1 }, intel: { drohne: 20, jaeger: 5, waechter: 2, spiegel: 1, elite: 3 }, daily: { last: 'x', streak: 0 }, seen: { tab_spezial: 1 } };
 const GERMAN = /[äöüÄÖÜß]|\b(Welle|Rekord|Stufe|Abholen|Ausrüsten|Schaden|Gegner|Flüge|Einbauen|Sektor|Unbekannt|Belohnung|Kette|und|der|die|das|mit|für|nicht)\b/;
 
 module.exports = async ({ browser, url, out }) => {
+  katalogePruefen();
   const bad = [];
   for (const loc of ['en-US', 'de-DE']) {
     const { p, ctx, errs } = await seite(browser, url, { locale: loc, save: SAVE });

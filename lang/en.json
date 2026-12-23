@@ -1,0 +1,919 @@
+{
+ "text": {
+  "1_neu_wuerfeln_pro_flug": ", +1 reroll per run",
+  "ab_rang": "Rank ",
+  "ab_rekord_welle_40_setze_credits_upgrade": "From a best of wave 40: reset credits, upgrades and your best to earn stardust for permanent bonuses. Guns, specials, loadout, pilots, blueprints, style and rank are kept.",
+  "ab_welle": "from wave",
+  "abholen": "Claim",
+  "abholen_2": "Claim: ",
+  "ablegen": "Remove",
+  "abschuesse": " kills",
+  "aktiv": "Active",
+  "alle_module_voll_20_credits": "All modules maxed · +20 credits",
+  "als_festes_schiffsteil": " as a permanent ship part",
+  "an": "On",
+  "an_app_uebergeben": "Sent to app",
+  "auf_die_seite_deines_daumens": "On the side of your thumb.",
+  "aufklaerungsdatei_ergaenzt": " · Intel file updated",
+  "aus": "Off",
+  "ausbauen": "Uninstall",
+  "ausgeruestet": "Equipped",
+  "ausruesten": "Equip",
+  "basis": "Base: ",
+  "bauplaene_gefunden_bosse_lassen_sie_fall": "blueprints found. Bosses drop them – sector bosses always do on your first win.",
+  "bauplan": "Blueprint: ",
+  "beenden": "Stop",
+  "bei_explosionen_und_treffern": "On explosions and hits.",
+  "beim_naechsten_flug_noch_einmal_zeigen": "Show it again on the next run.",
+  "belohnung": "Reward",
+  "belohnung_im_hangar_abholen": "Claim the reward in the hangar",
+  "bereit_los_geht_s_welle_1": "Ready? Here we go – wave 1!",
+  "besitz": "Owned",
+  "beste_welle": "Best wave",
+  "bildschirmwackeln": "Screen shake",
+  "billardmeister": "Billiard Master",
+  "bonus_kapsel_schiess_sie_an_um_sie_einzu": "Bonus capsule! Shoot it to collect it.",
+  "credits_2_gleiche_2_3_gleiche_5": " credits · 2 of a kind ×2 · 3 of a kind ×5",
+  "credits_bonus": " bonus credits",
+  "credits_und_ep": "Credits and XP",
+  "datei_speichern": "Save file",
+  "dauerfeuer": "Auto fire",
+  "daumen_hier": "Thumb here",
+  "daumen_unter_das_schiff_halten_es_feuert": "Hold your thumb below the ship: it fires the opposite way. Use the walls for ricochets!",
+  "defensivplatz": "Defense slot",
+  "dein_rekord": "Your best",
+  "der_boss_wird_wuetend": "The boss is getting angry.",
+  "der_erste_teileplatz_wird_mit_rang_4_fre": "The first part slot opens at rank 4, the second at rank 8.",
+  "der_schild_des_waechters_zeigt_zu_dir_tr": "The Warden’s shield faces you. Hit it off the wall!",
+  "der_zweite_geschuetzplatz_wird_ab_rekord": "The second gun slot opens at a best of wave 35.",
+  "deutsch_tippen_fuer_englisch": "English. Tap for German.",
+  "diagnose": "Diagnostics",
+  "diagnose_einschalten_das_spiel_speichert": "Switch on diagnostics? The game then stores technical entries in this browser. Details under Options.",
+  "direkt": "Direct",
+  "direkt_finger_aufs_feld_das_schiff_feuer": "Direct: finger on the field, the ship fires there.",
+  "doppelbande": "Double Bank",
+  "doppeltreffer": "Double Hit",
+  "drei_phasen_der_goldene_schwachpunkt_sit": "Three phases. The golden weak point is at the back – reachable only off the walls!",
+  "dreifachtreffer": "Triple Hit",
+  "effekt_lautstaerke": "Effects volume",
+  "effekte": "Effects",
+  "eigenes_thema_je_sektor": "Its own theme for every sector.",
+  "einbauen": "Install",
+  "eine_spezialwaffe_ist_ausgeruestet_sie_l": "One special weapon is equipped. It charges with kills – then tap the round button.",
+  "einfuehrung": "Tutorial",
+  "eingebaut": "Installed",
+  "eintraege": " entries",
+  "entkommen": "Escaped!",
+  "ep": " XP",
+  "ep_2": "XP",
+  "ep_naechster_rang": "XP · Next rank",
+  "erfolg": "Achievement: ",
+  "erfolge": "Achievements",
+  "erledigt": "Done",
+  "erschwernisse": "Hazards",
+  "festes_modul_in_jedem_flug": "A permanent module on every run.",
+  "feuert_mit_halber_rate_und_70_schaden_mi": "Fires along at half rate and 70% damage – in the same direction.",
+  "feuert_nach_dem_loslassen_weiter_in_die": "Keeps firing in the last direction after you let go.",
+  "finger_aufs_feld_halten_das_schiff_feuer": "Hold your finger on the field: the ship fires there. Use the walls for ricochets!",
+  "fluege_rekord_welle": " runs · best wave ",
+  "fortschritt_loeschen": "Delete progress",
+  "freischalten": "Unlock: ",
+  "freiwillig_schwerer_fliegen_fuer_mehr_be": "Fly harder by choice – for bigger rewards. Applies to all following runs.",
+  "freiwillig_standardmaessig_aus_wenn_d_2": "Optional, off by default. When you switch it on, the game stores technical entries in this browser, for example error messages, load times and values from your runs (waves, credits, damage, frame rate). Only a random run ID, the version, the browser type and these entries are stored. No IP address, no names, no input. On this address the game sends nothing by itself: you can save or share the entries as a file. In the TrueGames app they go to the app’s log, which you send from there yourself. Diagnostics switch off after 24 hours. “Stop” switches them off and deletes the entries in this browser.",
+  "freiwillig_standardmaessig_aus_wenn_du_s": "Optional, off by default. When you switch it on, the game stores technical entries in this browser, for example error messages, load times and values from your runs (waves, credits, damage, frame rate). While it runs, the game sends these entries to the TrueGames diagnostics service at Cloudflare. Only a random run ID, the version, the browser type and the entries are stored. No IP address, no names, no input. Cloudflare deletes the entries after 7 days at most. Diagnostics switch off after 24 hours. “Stop” switches them off and deletes the entries in this browser.",
+  "gefahr": "Hazard ×",
+  "gefahr_2": " · Hazard ×",
+  "generator_voll": "Generator full",
+  "geplant": "Planned",
+  "geschuetz": "Gun",
+  "gesichtet_in_sektor": "Sighted in sector",
+  "gespeichert": "Saved",
+  "gesperrt": "Locked",
+  "gespiegelt": "Reflected",
+  "gesprungen": "× jumped",
+  "geteilt": "Shared",
+  "halte_den_daumen_unter_dein_schiff_es_fe": "Hold your thumb below your ship – it fires the opposite way.",
+  "halte_den_finger_aufs_spielfeld_dein_sch": "Hold your finger on the field – your ship fires there.",
+  "handel": "Trade +",
+  "haptisches_feedback_bei_treffern_rekord": "Haptic feedback on hits, new bests and low hull (Android).",
+  "im_cockpit": "In the cockpit",
+  "im_hangar_unter_ausruestung": " – in the hangar under Loadout",
+  "jede_begegnung_fuellt_die_datei_abschues": "Every encounter adds to the file: kills reveal weaknesses and tactics.",
+  "kanonenboot": "Gunboat",
+  "kette": "Combo ",
+  "kette_2": "Combo",
+  "kette_gerissen": "Combo broken",
+  "kettenreaktion": "Chain Reaction ×",
+  "kombiniere_pilot_panzerung_schiffsteile": "Combine pilot, armor, ship parts and guns into your own style. Every part has pros and cons.",
+  "kopieren": "Copy",
+  "kopiert": "Copied",
+  "krit": "Crit!",
+  "lackierung": "Paint",
+  "lackierung_2": ", paint ",
+  "lauf": "Run ",
+  "letzte_phase_er_setzt_alles_ein": "Final phase – it is going all out!",
+  "links": "Left",
+  "loeschen": "Delete",
+  "meldet_sich_sobald_du_einem_neuen_gegner": "Reports for duty as soon as you meet a new enemy type.",
+  "mission_erfuellt": "Mission complete!",
+  "mission_erfuellt_2": "Mission complete",
+  "missionen": "Missions",
+  "musik": "Music",
+  "musik_lautstaerke": "Music volume",
+  "musik_und_effekte_insgesamt": "Music and effects overall.",
+  "neu": "New: ",
+  "neu_2": "New",
+  "neu_wuerfeln": "Reroll (",
+  "neuer_pilot": "New pilot: ",
+  "neuer_rekord": "New best!",
+  "neuer_rekord_2": "New best",
+  "neuer_sektor_entdeckt": "New sector discovered! +",
+  "neues_geschuetz_im_hangar": "New gun in the hangar: ",
+  "nicht_moeglich": "Not possible",
+  "noch_keine_module": "No modules yet",
+  "paar": "Pair! ",
+  "pilot": "Pilot",
+  "plaetze": "slots",
+  "protokoll": "Log",
+  "querschlaeger": "Ricochet +",
+  "querschlaeger_diagnose": "Ricochet diagnostics",
+  "raketen": " missiles · ",
+  "rang": " · Rank ",
+  "rang_2": "Rank",
+  "rang_erreicht": "Rank {n} reached!",
+  "rechts": "Right",
+  "rekord": "Best ",
+  "rekord_welle": " · Best: wave ",
+  "rumpf": ", hull ",
+  "rumpfform": "Hull shape",
+  "s_schutz": " s protection",
+  "satelliten": " satellites · ",
+  "schaden": " damage",
+  "schaden_s": " damage/s",
+  "schatz_geborgen": "Treasure secured!",
+  "schiffsteile": "Ship parts",
+  "schleuder": "Sling",
+  "schnellflug": "Fast flight ×",
+  "schuesse_treffer_muenzen": "Shots, hits, coins.",
+  "schwachpunkt": "Weak point!",
+  "schwachstelle": "Weakness",
+  "sein_frontschild_dreht_sich_triff_ihn_ue": "Its front shield rotates – hit it off the walls.",
+  "sektor": "Sector ",
+  "sektorboss": " · Sector Boss",
+  "setzt_credits_upgrades_und_aussehen_zuru": "Resets credits, upgrades and style.",
+  "spezial_knopf": "Special button",
+  "spezialwaffe": "Special weapon: ",
+  "spezialwaffe_geladen_tippe_kurz_auf_dein": "Special weapon charged: tap your ship or the round button.",
+  "springen": "Jump",
+  "sprung_bringt": "A jump now yields <b>{n}</b> stardust.",
+  "start_endlos_modus": "Start · Endless Mode",
+  "start_mit_zufallsmodul": ", start with a random module",
+  "startmodul": "Starting module: ",
+  "statistik": "Statistics",
+  "steinschleuder_daumen_unter_das_schiff_e": "Slingshot: thumb below the ship, it fires the opposite way.",
+  "sternensprung": "Star Jump",
+  "sternensprung_2": "Star Jump!",
+  "sternenstaub": "Stardust",
+  "sternenstaub_2": " stardust",
+  "stufe": "Level ",
+  "stufe_2": "Level",
+  "synergie": "Synergy",
+  "synergie_2": "Synergy!",
+  "tag": "Day",
+  "taktik": "Tactic",
+  "teilen": "Share",
+  "tempo": " speed",
+  "ton": "Sound",
+  "unbekannt": "Unknown",
+  "unbekannter_pilot": "Unknown pilot",
+  "verbesserungen": "Upgrades",
+  "verfuegbar": "available",
+  "verpasst": "Missed",
+  "versand_aus": " · sending off",
+  "versorgung": "Supplies!",
+  "viel_glueck_pilot": "Good luck, pilot!",
+  "waehle_ein_modul": "Choose a module",
+  "waehlen": "Select",
+  "welle": "Wave ",
+  "welle_1": "Wave 1",
+  "welle_2": "Waves",
+  "welle_geschafft": "Wave {n} cleared",
+  "welle_so_weit_nie": "Wave {n} – you have never been this far.",
+  "wellen_bis_sprung": "{n} more waves until your first jump.",
+  "wiederholen": "Replay",
+  "wird_gesendet": " · being sent",
+  "wirklich": "Sure?",
+  "ziehe_zur_seite_die_linie_zeigt_die_flug": "Drag sideways. The line shows the flight path – including bounces off the wall.",
+  "zielmodus": "Aiming",
+  "zweites_geschuetz": "Second gun"
+ },
+ "UPS": {
+  "hull": {
+   "name": "Hull",
+   "info": "Structure points of your hull."
+  },
+  "shield": {
+   "name": "Shield",
+   "info": "Energy shield, absorbs hits before the hull."
+  },
+  "regen": {
+   "name": "Shield Regen",
+   "info": "Recharges the shield after a short break from hits."
+  },
+  "engine": {
+   "name": "Engine",
+   "info": "Fast flight through every wave below your best – you are back at the front sooner."
+  },
+  "dmg": {
+   "name": "Damage",
+   "info": "Damage per projectile."
+  },
+  "rate": {
+   "name": "Fire Rate",
+   "info": "Shots per second."
+  },
+  "multi": {
+   "name": "Multishot",
+   "info": "Projectiles per volley, in a fan."
+  },
+  "bounce": {
+   "name": "Bounces",
+   "info": "How often a projectile bounces off the walls."
+  },
+  "pierce": {
+   "name": "Pierce",
+   "info": "How many enemies a projectile passes through."
+  },
+  "charge": {
+   "name": "Special Charge",
+   "info": "How fast your special weapon charges."
+  }
+ },
+ "SPECIALS": {
+  "nova": {
+   "name": "Nova Blast",
+   "info": "Shockwave across the whole screen, wipes out enemy shots."
+  },
+  "laser": {
+   "name": "Hyperlaser",
+   "info": "Beam in your aiming direction, bounces off walls, ignores shields."
+  },
+  "aegis": {
+   "name": "Super Shield",
+   "info": "Invulnerable with a full shield; enemy shots are thrown back."
+  },
+  "sats": {
+   "name": "Satellites",
+   "info": "Escort ships circle you and fire on their own."
+  },
+  "swarm": {
+   "name": "Missile Swarm",
+   "info": "Homing missiles hunt down the nearest enemies."
+  }
+ },
+ "GUNS": {
+  "blaster": {
+   "name": "Blaster",
+   "info": "The standard gun. Bounces off the walls.",
+   "pro": "Balanced"
+  },
+  "lanze": {
+   "name": "Lance",
+   "info": "Fast laser shot that passes straight through enemies.",
+   "pro": "+3 pierce, very fast",
+   "con": "Does not bounce, slower fire"
+  },
+  "streu": {
+   "name": "Scattergun",
+   "info": "A fan of pellets – devastating up close.",
+   "pro": "4 pellets per shot",
+   "con": "Short range"
+  },
+  "splitter": {
+   "name": "Splinter Launcher",
+   "info": "Bursts into splinters on impact, and they burst again.",
+   "pro": "3 splinters, two generations",
+   "con": "Slow projectiles"
+  },
+  "moerser": {
+   "name": "Mortar",
+   "info": "Grenades that explode on impact – they bounce too.",
+   "pro": "Blasts hit whole groups",
+   "con": "Very slow fire rate"
+  },
+  "bumerang": {
+   "name": "Boomerang",
+   "info": "Discs fly to full range and return to your ship – hitting again on the way back.",
+   "pro": "Hits going out and coming back, +1 pierce",
+   "con": "Only 1 bounce"
+  },
+  "minenleger": {
+   "name": "Minelayer",
+   "info": "Drops floating mines in front of your ship: they catch enemy shots and explode on enemies.",
+   "pro": "Active shield screen",
+   "con": "Second gun slot only"
+  }
+ },
+ "DEF": {
+  "gen": {
+   "name": "Shield Generator",
+   "info": "A second shield bar. Does not recharge in combat, but refills after every wave.",
+   "pro": "+60% of your shield as reserve"
+  },
+  "stahl": {
+   "name": "Steel Armor",
+   "info": "Thick plates absorb part of every hull hit.",
+   "pro": "−30% hull damage",
+   "con": "Special charges 15% slower"
+  },
+  "reaktiv": {
+   "name": "Reactive Armor",
+   "info": "Blasts splinters in all directions when your hull is hit.",
+   "pro": "−20% hull damage, splinter counterattack"
+  },
+  "ablativ": {
+   "name": "Ablative Armor",
+   "info": "Very strong at first, but wears down with every hit.",
+   "pro": "−55% hull damage",
+   "con": "Loses 5 points per hit"
+  },
+  "spiegelp": {
+   "name": "Mirror Armor",
+   "info": "Reflective coating: some enemy shots fly back at the sender.",
+   "pro": "25% chance to reflect shots",
+   "con": "Only −15% hull damage"
+  }
+ },
+ "PARTS": {
+  "zielcomp": {
+   "name": "Targeting Computer"
+  },
+  "splitkam": {
+   "name": "Splinter Chamber",
+   "con": "−10% damage"
+  },
+  "ricokern": {
+   "name": "Ricochet Gyroscope",
+   "con": "−10% fire rate"
+  },
+  "kryo": {
+   "name": "Cryo Tank"
+  },
+  "tesla": {
+   "name": "Tesla Coil",
+   "con": "−15% shield"
+  },
+  "sprengmag": {
+   "name": "Blast Magazine",
+   "con": "−10% fire rate"
+  },
+  "bergung": {
+   "name": "Salvage Bay"
+  },
+  "nanofab": {
+   "name": "Nanofactory",
+   "con": "−10% hull"
+  },
+  "suchsys": {
+   "name": "Homing System",
+   "con": "−15% damage"
+  },
+  "resospule": {
+   "name": "Resonance Coil"
+  }
+ },
+ "PILOTS": {
+  "rekrut": {
+   "name": "Recruit",
+   "info": "Solid basic training, no special traits.",
+   "pro": "Balanced"
+  },
+  "ass": {
+   "name": "Ricochet Ace",
+   "info": "Loves bank shots – exactly what beats Mirrors.",
+   "pro": "+1 bounce, +50% ricochet bonus",
+   "con": "−10% damage"
+  },
+  "falke": {
+   "name": "Falcon",
+   "info": "Finds every target, even the Healer hiding in the back.",
+   "pro": "Starts with Seeker, +20% projectile speed",
+   "con": "−15% hull"
+  },
+  "spreng": {
+   "name": "Demolitionist",
+   "info": "Armor plates? Not her problem.",
+   "pro": "Starts with Warhead, +40% blast radius",
+   "con": "−15% fire rate"
+  },
+  "bollwerk": {
+   "name": "Bulwark",
+   "info": "Simply shrugs off minefields.",
+   "pro": "+35% shield, +40% regen",
+   "con": "−10% damage"
+  },
+  "tueftler": {
+   "name": "Tinkerer",
+   "info": "Gets one more splinter out of every splinter.",
+   "pro": "+1 splinter, starts with Splinter",
+   "con": "Special charges 20% slower"
+  }
+ },
+ "HAZ": {
+  "tempo": {
+   "name": "High Speed",
+   "d": "Enemies fly 20% faster."
+  },
+  "panzer": {
+   "name": "Reinforced Hulls",
+   "d": "Enemies have 30% more hull."
+  },
+  "elite": {
+   "name": "Elite Squadrons",
+   "d": "Twice as many elite enemies, starting at wave 6."
+  },
+  "regen": {
+   "name": "Shield Jamming",
+   "d": "Your shield recharges at only 30% speed."
+  },
+  "kapsel": {
+   "name": "Short Supplies",
+   "d": "Half as many bonus capsules."
+  },
+  "glas": {
+   "name": "Glass Hull",
+   "d": "Your hull has 40% fewer points."
+  }
+ },
+ "PERKS": {
+  "credit": {
+   "name": "Trade Pact",
+   "d": "+10% credits per level"
+  },
+  "xp": {
+   "name": "Academy",
+   "d": "+15% XP per level"
+  },
+  "rabatt": {
+   "name": "Shipyard Contract",
+   "d": "−5% upgrade cost per level"
+  },
+  "motor": {
+   "name": "Jump Drive",
+   "d": "+0.3 fast-flight speed per level"
+  },
+  "start": {
+   "name": "Supply Depot",
+   "d": "+1 random module at the start of every run"
+  }
+ },
+ "SHAPES": {
+  "pfeil": {
+   "name": "Arrow"
+  },
+  "falke": {
+   "name": "Falcon"
+  },
+  "rochen": {
+   "name": "Ray"
+  },
+  "kreuzer": {
+   "name": "Cruiser"
+  },
+  "phantom": {
+   "name": "Phantom"
+  },
+  "stachel": {
+   "name": "Stinger"
+  }
+ },
+ "COLORS": {
+  "eis": {
+   "name": "Ice"
+  },
+  "nova": {
+   "name": "Nova"
+  },
+  "sonne": {
+   "name": "Sun"
+  },
+  "gift": {
+   "name": "Toxic"
+  },
+  "chrom": {
+   "name": "Chrome"
+  },
+  "glut": {
+   "name": "Ember"
+  },
+  "aurora": {
+   "name": "Aurora"
+  },
+  "koenig": {
+   "name": "Royal"
+  }
+ },
+ "INTEL": {
+  "drohne": {
+   "n": "Drone",
+   "d": "Slow. From wave 2 it fires aimed shots.",
+   "w": "Little armor – every hit counts.",
+   "t": "The Scattergun clears out drone swarms."
+  },
+  "jaeger": {
+   "n": "Fighter",
+   "d": "Fast and agile, rams your ship.",
+   "w": "Barely any hull – one hit is often enough.",
+   "t": "Pierce hits whole squadrons in a line."
+  },
+  "waechter": {
+   "n": "Warden",
+   "d": "Its front shield always faces you.",
+   "w": "Unprotected from the sides and from behind.",
+   "t": "Bank shots off the wall – or explosions that get around the shield."
+  },
+  "panzer": {
+   "n": "Tank",
+   "d": "Thick hull, fires slow plasma orbs.",
+   "w": "The orbs can be shot down.",
+   "t": "Mortar and Warhead crack the hull."
+  },
+  "lauerer": {
+   "n": "Lurker",
+   "d": "Hides behind metal wreckage.",
+   "w": "It is exposed from above.",
+   "t": "Ricochets off the wall hit it behind cover."
+  },
+  "spiegel": {
+   "n": "Mirror",
+   "d": "Reflects every direct hit.",
+   "w": "Only shots that have already bounced get through.",
+   "t": "Explosions and Chain Lightning always work. The Lance is weak here."
+  },
+  "heiler": {
+   "n": "Healer",
+   "d": "Stays in the back and repairs other enemies.",
+   "w": "Little hull, does not shoot.",
+   "t": "Take it out first! Seeker and Ricochet Core find it."
+  },
+  "traeger": {
+   "n": "Carrier",
+   "d": "Heavy mothership that keeps launching drones.",
+   "w": "Armor plates stop pierce – explosions they do not.",
+   "t": "Mortar or Splinter Launcher. Chain Lightning catches the drones."
+  },
+  "minen": {
+   "n": "Minelayer",
+   "d": "Lays mines that catch your shots and drift toward you.",
+   "w": "Mines pop from a single hit.",
+   "t": "The Scattergun clears minefields, pierce shoots right through."
+  },
+  "kristall": {
+   "n": "Crystal",
+   "d": "Shatters into smaller crystals when destroyed.",
+   "w": "The fragments have little hull.",
+   "t": "Splinters and Chain Lightning catch the fragments."
+  },
+  "elite": {
+   "n": "Elite Enemy",
+   "d": "Stronger, with an extra trait: fast, armored, rubber hull, explosive or shielded.",
+   "w": "Triple credits and often a capsule.",
+   "t": "A rubber hull throws shots back – ideal for bounce builds."
+  }
+ },
+ "ELITE": {
+  "schnell": "Fast",
+  "panzer": "Armored",
+  "gummi": "Rubber Hull",
+  "explosiv": "Explosive",
+  "schild": "Shielded"
+ },
+ "SECTORS": [
+  {
+   "n": "Asteroid Belt",
+   "d": "Boulders as cover – for you and the enemy.",
+   "bn": "Rockbreaker"
+  },
+  {
+   "n": "Violet Nebula",
+   "d": "Electric storms light up the field.",
+   "bn": "Nebula Shark"
+  },
+  {
+   "n": "Ice Ring",
+   "d": "Chunks of ice throw your shots back.",
+   "bn": "Frost Colossus"
+  },
+  {
+   "n": "Solar Corona",
+   "d": "Scorching heat at the edge of a star.",
+   "bn": "Sun Lord"
+  },
+  {
+   "n": "Wreck Field",
+   "d": "Metal everywhere – perfect for ricochets.",
+   "bn": "Scrap King"
+  },
+  {
+   "n": "Event Horizon",
+   "d": "At the edge of the black hole.",
+   "bn": "Void Eye"
+  }
+ ],
+ "RAR": [
+  null,
+  {
+   "n": "Common"
+  },
+  {
+   "n": "Rare"
+  },
+  {
+   "n": "Epic"
+  }
+ ],
+ "BOOSTS": {
+  "triple": {
+   "n": "Triple Shot",
+   "d": "+2 projectiles per volley"
+  },
+  "turbo": {
+   "n": "Turbo Fire",
+   "d": "Fire rate ×1.8"
+  },
+  "bounce": {
+   "n": "Rubber Walls",
+   "d": "+3 bounces"
+  },
+  "boom": {
+   "n": "Blast Rounds",
+   "d": "Hits explode"
+  },
+  "slow": {
+   "n": "Slow Motion",
+   "d": "Enemies at half speed"
+  },
+  "pierce": {
+   "n": "Armor Breaker",
+   "d": "+2 pierce"
+  }
+ },
+ "INSTANTS": {
+  "repair": {
+   "n": "Repair",
+   "d": "+30% hull"
+  },
+  "cash": {
+   "n": "Credit Crate",
+   "d": "Bonus credits"
+  },
+  "cell": {
+   "n": "Energy Cell",
+   "d": "+50% special charge"
+  }
+ },
+ "MODS": {
+  "dmg": {
+   "n": "Amplifier",
+   "d": "+15% damage"
+  },
+  "rate": {
+   "n": "Quick Loader",
+   "d": "+12% fire rate"
+  },
+  "leech": {
+   "n": "Nano Repair",
+   "d": "Every kill repairs 1.5 hull"
+  },
+  "shield": {
+   "n": "Shield Capacitor",
+   "d": "+25% max shield"
+  },
+  "magnet": {
+   "n": "Salvage Drone",
+   "d": "More capsules, and they fall slower"
+  },
+  "resonanz": {
+   "n": "Resonance",
+   "d": "Ricochet kills charge your special extra"
+  },
+  "split": {
+   "n": "Splinter",
+   "d": "Projectiles burst into splinters on impact (+1 per level)"
+  },
+  "ricochet": {
+   "n": "Ricochet Core",
+   "d": "Projectiles bounce off enemies to the next target"
+  },
+  "blitz": {
+   "n": "Chain Lightning",
+   "d": "Hits arc as lightning to nearby enemies"
+  },
+  "frost": {
+   "n": "Frost Rounds",
+   "d": "Enemies you hit are slowed"
+  },
+  "explo": {
+   "n": "Warhead",
+   "d": "Projectiles explode on impact"
+  },
+  "crit": {
+   "n": "Precision",
+   "d": "10% chance of triple damage"
+  },
+  "homing": {
+   "n": "Seeker",
+   "d": "Projectiles home in after their first bounce, stronger and wider at level 2"
+  },
+  "drall": {
+   "n": "Spin",
+   "d": "Projectiles curve toward the middle – around shields"
+  },
+  "welle": {
+   "n": "Wave Shot",
+   "d": "Projectiles snake along and hit in a wider path"
+  },
+  "schwung": {
+   "n": "Momentum",
+   "d": "Every wall bounce: +15% damage and more speed"
+  }
+ },
+ "SYN": [
+  "Cluster Bombs",
+  "Pinball Cascade",
+  "Lightning Spear",
+  "Frost Bombs",
+  "Hunter Rounds",
+  "Spark Shower",
+  "Ping-Pong Grenades",
+  "Ice Storm",
+  "Shrapnel",
+  "Spin Shot",
+  "Spark Carpet",
+  "Pinball King",
+  "Scythe"
+ ],
+ "EVENTS": {
+  "frachter": {
+   "n": "Treasure Freighter",
+   "d": "Shoot it down before it escapes!",
+   "first": "A freighter full of credits! It flees after a few seconds – shoot it down before then."
+  },
+  "meteor": {
+   "n": "Meteor Shower",
+   "d": "Rocks drop credits, metal deflects shots.",
+   "first": "Blast the rocks for credits. Metal rocks deflect your shots – use them!"
+  },
+  "kiste": {
+   "n": "Supply Crate",
+   "d": "Crack it open – a module of your choice is inside.",
+   "first": "Shoot the crate open before it drifts past – you get to pick a module."
+  }
+ },
+ "MIS": {
+  "kills": {
+   "t": "Destroy {n} enemies"
+  },
+  "bank": {
+   "t": "Score {n} ricochet kills"
+  },
+  "boss": {
+   "t": "Defeat {n} bosses"
+  },
+  "caps": {
+   "t": "Collect {n} bonus capsules"
+  },
+  "orbs": {
+   "t": "Shoot down {n} plasma orbs"
+  },
+  "spec": {
+   "t": "Use your special weapon {n} times"
+  },
+  "waech": {
+   "t": "Destroy {n} Wardens"
+  },
+  "reach": {
+   "t": "Reach wave {n}"
+  },
+  "runcr": {
+   "t": "Collect {n} credits in one run"
+  },
+  "mods": {
+   "t": "Collect {n} modules in one run"
+  },
+  "trick": {
+   "t": "Land {n} trick shots"
+  },
+  "combo": {
+   "t": "Reach a combo of {n} kills"
+  },
+  "elite": {
+   "t": "Destroy {n} elite enemies"
+  },
+  "frachter": {
+   "t": "Loot {n} treasure freighters"
+  }
+ },
+ "ACH": {
+  "w10": {
+   "t": "Reach wave 10"
+  },
+  "w20": {
+   "t": "Reach wave 20"
+  },
+  "w30": {
+   "t": "Reach wave 30"
+  },
+  "w45": {
+   "t": "Reach wave 45"
+  },
+  "w61": {
+   "t": "Survive the Event Horizon"
+  },
+  "k500": {
+   "t": "Destroy 500 enemies"
+  },
+  "k5000": {
+   "t": "Destroy 5,000 enemies"
+  },
+  "b100": {
+   "t": "100 ricochet kills"
+  },
+  "b1000": {
+   "t": "1,000 ricochet kills"
+  },
+  "boss10": {
+   "t": "Defeat 10 bosses"
+  },
+  "cap50": {
+   "t": "Collect 50 bonus capsules"
+  },
+  "orb100": {
+   "t": "Shoot down 100 plasma orbs"
+  },
+  "c50": {
+   "t": "Combo of 50 kills"
+  },
+  "tr100": {
+   "t": "100 trick shots"
+  },
+  "fr20": {
+   "t": "Loot 20 treasure freighters"
+  }
+ },
+ "RANK_NAMES": [
+  "Cadet",
+  "Pilot",
+  "Lieutenant",
+  "Squadron Leader",
+  "Commander",
+  "Captain",
+  "Admiral",
+  "Legend"
+ ],
+ "html": {
+  "#tutSkip": "Skip intro",
+  "#hWave": "Wave 1",
+  "#hangar h1": "Ricochet",
+  ".heroInfo": "Best: <b>Wave <span id=\"hgBest\">0</span></b><br>Loadout: <b id=\"hgSpec\">Nova Blast</b>",
+  "#start": "Start · Endless Mode",
+  "#diagBand span": "Diagnostics on · <b id=\"diagRun\"></b>",
+  "#diagBand [data-diag=file]": "Save file",
+  "#diagBand [data-diag=stop]": "Stop",
+  ".smh": "Sector Map",
+  "#hangar .wrap > .tip": "Hold your thumb below your ship and drag: it fires the opposite way, like a slingshot. Shots bounce off the walls – hit enemies behind wreckage and shields at an angle. Ricochet hits earn bonus credits. Every upgrade takes you further – and the engine gets you back to your best faster.",
+  "#installBtn": "Install as app",
+  "[data-t=missionen]": "Missions",
+  "[data-t=schiff]": "Ship",
+  "[data-t=waffen]": "Weapons",
+  "[data-t=spezial]": "Special",
+  "[data-t=aussehen]": "Style",
+  "[data-t=ausruestung]": "Loadout",
+  "[data-t=datei]": "Intel",
+  "[data-t=kommando]": "Command",
+  "[data-t=optionen]": "Options",
+  "#pause h2": "Paused",
+  "#pause p": "Wave <span id=\"pWave\">1</span> · <span class=\"gem\"></span><span id=\"pCr\">0</span> collected",
+  "#resume": "Resume",
+  "#quit": "End run &amp; return to hangar",
+  "#cards h2": "Choose a module",
+  "#cards p": "Lasts until the end of this run and stacks.",
+  "#reroll": "Reroll",
+  "#over h2": "Ship destroyed",
+  "#oRec": "New best!",
+  "#oWave + span": "Wave",
+  "#oKills + span": "Kills",
+  "#oBank + span": "Ricochets",
+  "#oCr + span": "Credits",
+  "#oRank": "Rank 1",
+  "#oXpT": "+0 XP",
+  "#spin": "Spin for a reward",
+  "#again": "Fly again",
+  "#toHangar": "To the hangar – upgrade",
+  "#daily h2": "Daily reward",
+  "#daily p": "Come back every day – the reward grows until day 7.",
+  "#dailyBtn": "Claim",
+  ".bars@aria-label": "Hull and shield",
+  "#spBtn@aria-label": "Fire special weapon"
+ }
+}

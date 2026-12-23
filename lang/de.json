@@ -1,0 +1,874 @@
+{
+ "text": {
+  "1_neu_wuerfeln_pro_flug": ", +1 Neu würfeln pro Flug",
+  "ab_rang": "ab Rang ",
+  "ab_rekord_welle_40_setze_credits_upgrade": "Ab Rekord Welle 40: Setze Credits, Upgrades und Rekord zurück und erhalte Sternenstaub für dauerhafte Boni. Geschütze, Spezialwaffen, Ausrüstung, Piloten, Baupläne, Aussehen und Rang bleiben.",
+  "ab_welle": "ab Welle",
+  "abholen": "Abholen",
+  "abholen_2": "Abholen: ",
+  "ablegen": "Ablegen",
+  "abschuesse": " Abschüsse",
+  "aktiv": "Aktiv",
+  "alle_module_voll_20_credits": "Alle Module voll · +20 Credits",
+  "als_festes_schiffsteil": " als festes Schiffsteil",
+  "an": "An",
+  "an_app_uebergeben": "An App übergeben",
+  "auf_die_seite_deines_daumens": "Auf die Seite deines Daumens.",
+  "aufklaerungsdatei_ergaenzt": " · Aufklärungsdatei ergänzt",
+  "aus": "Aus",
+  "ausbauen": "Ausbauen",
+  "ausgeruestet": "Ausgerüstet",
+  "ausruesten": "Ausrüsten",
+  "basis": "Basis: ",
+  "bauplaene_gefunden_bosse_lassen_sie_fall": "Baupläne gefunden. Bosse lassen sie fallen – Sektorbosse beim ersten Sieg garantiert.",
+  "bauplan": "Bauplan: ",
+  "beenden": "Beenden",
+  "bei_explosionen_und_treffern": "Bei Explosionen und Treffern.",
+  "beim_naechsten_flug_noch_einmal_zeigen": "Beim nächsten Flug noch einmal zeigen.",
+  "belohnung": "Belohnung",
+  "belohnung_im_hangar_abholen": "Belohnung im Hangar abholen",
+  "bereit_los_geht_s_welle_1": "Bereit? Los geht’s – Welle 1!",
+  "besitz": "Besitz",
+  "beste_welle": "Beste Welle",
+  "bildschirmwackeln": "Bildschirmwackeln",
+  "billardmeister": "Billardmeister",
+  "bonus_kapsel_schiess_sie_an_um_sie_einzu": "Bonus-Kapsel! Schieß sie an, um sie einzusammeln.",
+  "credits_2_gleiche_2_3_gleiche_5": " Credits · 2 gleiche ×2 · 3 gleiche ×5",
+  "credits_bonus": " Credits Bonus",
+  "credits_und_ep": "Credits und EP",
+  "datei_speichern": "Datei speichern",
+  "dauerfeuer": "Dauerfeuer",
+  "daumen_hier": "Daumen hier",
+  "daumen_unter_das_schiff_halten_es_feuert": "Daumen unter das Schiff halten: Es feuert in die Gegenrichtung. Nutze die Wände für Querschläger!",
+  "defensivplatz": "Defensivplatz",
+  "dein_rekord": "Dein Rekord",
+  "der_boss_wird_wuetend": "Der Boss wird wütend.",
+  "der_erste_teileplatz_wird_mit_rang_4_fre": "Der erste Teileplatz wird mit Rang 4 frei, der zweite mit Rang 8.",
+  "der_schild_des_waechters_zeigt_zu_dir_tr": "Der Schild des Wächters zeigt zu dir. Triff ihn über die Wand!",
+  "der_zweite_geschuetzplatz_wird_ab_rekord": "Der zweite Geschützplatz wird ab Rekord Welle 35 frei.",
+  "deutsch_tippen_fuer_englisch": "Deutsch. Tippen für Englisch.",
+  "diagnose": "Diagnose",
+  "diagnose_einschalten_das_spiel_speichert": "Diagnose einschalten? Das Spiel speichert dann technische Einträge in diesem Browser. Details unter Optionen.",
+  "direkt": "Direkt",
+  "direkt_finger_aufs_feld_das_schiff_feuer": "Direkt: Finger aufs Feld, das Schiff feuert dorthin.",
+  "doppelbande": "Doppelbande",
+  "doppeltreffer": "Doppeltreffer",
+  "drei_phasen_der_goldene_schwachpunkt_sit": "Drei Phasen. Der goldene Schwachpunkt sitzt hinten – nur über die Wände erreichbar!",
+  "dreifachtreffer": "Dreifachtreffer",
+  "effekt_lautstaerke": "Effekt-Lautstärke",
+  "effekte": "Effekte",
+  "eigenes_thema_je_sektor": "Eigenes Thema je Sektor.",
+  "einbauen": "Einbauen",
+  "eine_spezialwaffe_ist_ausgeruestet_sie_l": "Eine Spezialwaffe ist ausgerüstet. Sie lädt sich durch Abschüsse auf – dann den runden Knopf antippen.",
+  "einfuehrung": "Einführung",
+  "eingebaut": "Eingebaut",
+  "eintraege": " Einträge",
+  "entkommen": "Entkommen!",
+  "ep": " EP",
+  "ep_2": "EP",
+  "ep_naechster_rang": "EP · Nächster Rang",
+  "erfolg": "Erfolg: ",
+  "erfolge": "Erfolge",
+  "erledigt": "Erledigt",
+  "erschwernisse": "Erschwernisse",
+  "festes_modul_in_jedem_flug": "Festes Modul in jedem Flug.",
+  "feuert_mit_halber_rate_und_70_schaden_mi": "Feuert mit halber Rate und 70 % Schaden mit – in dieselbe Richtung.",
+  "feuert_nach_dem_loslassen_weiter_in_die": "Feuert nach dem Loslassen weiter in die letzte Richtung.",
+  "finger_aufs_feld_halten_das_schiff_feuer": "Finger aufs Feld halten: Das Schiff feuert dorthin. Nutze die Wände für Querschläger!",
+  "fluege_rekord_welle": " Flüge · Rekord Welle ",
+  "fortschritt_loeschen": "Fortschritt löschen",
+  "freischalten": "Freischalten: ",
+  "freiwillig_schwerer_fliegen_fuer_mehr_be": "Freiwillig schwerer fliegen – für mehr Belohnung. Gilt für alle folgenden Flüge.",
+  "freiwillig_standardmaessig_aus_wenn_d_2": "Freiwillig, standardmäßig aus. Wenn du sie einschaltest, speichert das Spiel technische Einträge in diesem Browser, zum Beispiel Fehlermeldungen, Ladezeiten und Werte deiner Flüge (Wellen, Credits, Schaden, Bildrate). Gespeichert sind nur eine zufällige Lauf-ID, die Version, der Browsertyp und diese Einträge. Keine IP-Adresse, keine Namen, keine Eingaben. Auf dieser Adresse sendet das Spiel nichts von selbst: Du kannst die Einträge als Datei speichern oder teilen. In der TrueGames-App gehen sie an das Protokoll der App, das du dort selbst absendest. Nach 24 Stunden schaltet sich die Diagnose aus. „Beenden“ schaltet sie aus und löscht die Einträge in diesem Browser.",
+  "freiwillig_standardmaessig_aus_wenn_du_s": "Freiwillig, standardmäßig aus. Wenn du sie einschaltest, speichert das Spiel technische Einträge in diesem Browser, zum Beispiel Fehlermeldungen, Ladezeiten und Werte deiner Flüge (Wellen, Credits, Schaden, Bildrate). Solange sie läuft, sendet es diese Einträge an den Diagnosedienst von TrueGames bei Cloudflare. Gespeichert sind nur eine zufällige Lauf-ID, die Version, der Browsertyp und die Einträge. Keine IP-Adresse, keine Namen, keine Eingaben. Cloudflare löscht die Einträge nach höchstens 7 Tagen. Nach 24 Stunden schaltet sich die Diagnose aus. „Beenden“ schaltet sie aus und löscht die Einträge in diesem Browser.",
+  "gefahr": "Gefahr ×",
+  "gefahr_2": " · Gefahr ×",
+  "generator_voll": "Generator voll",
+  "geplant": "Geplant",
+  "geschuetz": "Geschütz",
+  "gesichtet_in_sektor": "Gesichtet in Sektor",
+  "gespeichert": "Gespeichert",
+  "gesperrt": "Gesperrt",
+  "gespiegelt": "Gespiegelt",
+  "gesprungen": "× gesprungen",
+  "geteilt": "Geteilt",
+  "halte_den_daumen_unter_dein_schiff_es_fe": "Halte den Daumen unter dein Schiff – es feuert in die Gegenrichtung.",
+  "halte_den_finger_aufs_spielfeld_dein_sch": "Halte den Finger aufs Spielfeld – dein Schiff feuert dorthin.",
+  "handel": "Handel +",
+  "haptisches_feedback_bei_treffern_rekord": "Haptisches Feedback bei Treffern, Rekord und wenig Hülle (Android).",
+  "im_cockpit": "Im Cockpit",
+  "im_hangar_unter_ausruestung": " – im Hangar unter Ausrüstung",
+  "jede_begegnung_fuellt_die_datei_abschues": "Jede Begegnung füllt die Datei: Abschüsse decken Schwachstellen und Taktiken auf.",
+  "kanonenboot": "Kanonenboot",
+  "kette": "Kette ",
+  "kette_2": "Kette",
+  "kette_gerissen": "Kette gerissen",
+  "kettenreaktion": "Kettenreaktion ×",
+  "kombiniere_pilot_panzerung_schiffsteile": "Kombiniere Pilot, Panzerung, Schiffsteile und Geschütze zu deinem eigenen Stil. Jedes Teil hat Vor- und Nachteile.",
+  "kopieren": "Kopieren",
+  "kopiert": "Kopiert",
+  "krit": "Krit!",
+  "lackierung": "Lackierung",
+  "lackierung_2": ", Lackierung ",
+  "lauf": "Lauf ",
+  "letzte_phase_er_setzt_alles_ein": "Letzte Phase – er setzt alles ein!",
+  "links": "Links",
+  "loeschen": "Löschen",
+  "meldet_sich_sobald_du_einem_neuen_gegner": "Meldet sich, sobald du einem neuen Gegnertyp begegnest.",
+  "mission_erfuellt": "Mission erfüllt!",
+  "mission_erfuellt_2": "Mission erfüllt",
+  "missionen": "Missionen",
+  "musik": "Musik",
+  "musik_lautstaerke": "Musik-Lautstärke",
+  "musik_und_effekte_insgesamt": "Musik und Effekte insgesamt.",
+  "neu": "Neu: ",
+  "neu_2": "Neu",
+  "neu_wuerfeln": "Neu würfeln (",
+  "neuer_pilot": "Neuer Pilot: ",
+  "neuer_rekord": "Neuer Rekord!",
+  "neuer_rekord_2": "Neuer Rekord",
+  "neuer_sektor_entdeckt": "Neuer Sektor entdeckt! +",
+  "neues_geschuetz_im_hangar": "Neues Geschütz im Hangar: ",
+  "nicht_moeglich": "Nicht möglich",
+  "noch_keine_module": "Noch keine Module",
+  "paar": "Paar! ",
+  "pilot": "Pilot",
+  "plaetze": "Plätze",
+  "protokoll": "Protokoll",
+  "querschlaeger": "Querschläger +",
+  "querschlaeger_diagnose": "Querschläger-Diagnose",
+  "raketen": " Raketen · ",
+  "rang": " · Rang ",
+  "rang_2": "Rang",
+  "rang_erreicht": "Rang {n} erreicht!",
+  "rechts": "Rechts",
+  "rekord": "Rekord ",
+  "rekord_welle": " · Rekord: Welle ",
+  "rumpf": ", Rumpf ",
+  "rumpfform": "Rumpfform",
+  "s_schutz": " s Schutz",
+  "satelliten": " Satelliten · ",
+  "schaden": " Schaden",
+  "schaden_s": " Schaden/s",
+  "schatz_geborgen": "Schatz geborgen!",
+  "schiffsteile": "Schiffsteile",
+  "schleuder": "Schleuder",
+  "schnellflug": "Schnellflug ×",
+  "schuesse_treffer_muenzen": "Schüsse, Treffer, Münzen.",
+  "schwachpunkt": "Schwachpunkt!",
+  "schwachstelle": "Schwachstelle",
+  "sein_frontschild_dreht_sich_triff_ihn_ue": "Sein Frontschild dreht sich – triff ihn über die Wände.",
+  "sektor": "Sektor ",
+  "sektorboss": " · Sektorboss",
+  "setzt_credits_upgrades_und_aussehen_zuru": "Setzt Credits, Upgrades und Aussehen zurück.",
+  "spezial_knopf": "Spezial-Knopf",
+  "spezialwaffe": "Spezialwaffe: ",
+  "spezialwaffe_geladen_tippe_kurz_auf_dein": "Spezialwaffe geladen: Tippe kurz auf dein Schiff oder den runden Knopf.",
+  "springen": "Springen",
+  "sprung_bringt": "Ein Sprung bringt jetzt <b>{n}</b> Sternenstaub.",
+  "start_endlos_modus": "Start · Endlos-Modus",
+  "start_mit_zufallsmodul": ", Start mit Zufallsmodul",
+  "startmodul": "Startmodul: ",
+  "statistik": "Statistik",
+  "steinschleuder_daumen_unter_das_schiff_e": "Steinschleuder: Daumen unter das Schiff, es feuert in die Gegenrichtung.",
+  "sternensprung": "Sternensprung",
+  "sternensprung_2": "Sternensprung!",
+  "sternenstaub": "Sternenstaub",
+  "sternenstaub_2": " Sternenstaub",
+  "stufe": "Stufe ",
+  "stufe_2": "Stufe",
+  "synergie": "Synergie",
+  "synergie_2": "Synergie!",
+  "tag": "Tag",
+  "taktik": "Taktik",
+  "teilen": "Teilen",
+  "tempo": " Tempo",
+  "ton": "Ton",
+  "unbekannt": "Unbekannt",
+  "unbekannter_pilot": "Unbekannter Pilot",
+  "verbesserungen": "Verbesserungen",
+  "verfuegbar": "verfügbar",
+  "verpasst": "Verpasst",
+  "versand_aus": " · Versand aus",
+  "versorgung": "Versorgung!",
+  "viel_glueck_pilot": "Viel Glück, Pilot!",
+  "waehle_ein_modul": "Wähle ein Modul",
+  "waehlen": "Wählen",
+  "welle": "Welle ",
+  "welle_1": "Welle 1",
+  "welle_2": "Welle",
+  "welle_geschafft": "Welle {n} geschafft",
+  "welle_so_weit_nie": "Welle {n} – so weit warst du noch nie.",
+  "wellen_bis_sprung": "Noch {n} Wellen bis zum ersten Sprung.",
+  "wiederholen": "Wiederholen",
+  "wird_gesendet": " · wird gesendet",
+  "wirklich": "Wirklich?",
+  "ziehe_zur_seite_die_linie_zeigt_die_flug": "Ziehe zur Seite. Die Linie zeigt die Flugbahn – mit Abprallern an der Wand.",
+  "zielmodus": "Zielmodus",
+  "zweites_geschuetz": "Zweites Geschütz"
+ },
+ "UPS": {
+  "hull": {
+   "name": "Hülle",
+   "info": "Strukturpunkte des Rumpfs."
+  },
+  "shield": {
+   "name": "Schild",
+   "info": "Energieschild, fängt Treffer vor der Hülle ab."
+  },
+  "regen": {
+   "name": "Schild-Regeneration",
+   "info": "Lädt den Schild nach kurzer Trefferpause auf."
+  },
+  "engine": {
+   "name": "Triebwerk",
+   "info": "Schnellflug durch alle Wellen unter deinem Rekord – du bist schneller zurück an der Front."
+  },
+  "dmg": {
+   "name": "Schaden",
+   "info": "Schaden pro Geschoss."
+  },
+  "rate": {
+   "name": "Feuerrate",
+   "info": "Schüsse pro Sekunde."
+  },
+  "multi": {
+   "name": "Mehrfachschuss",
+   "info": "Geschosse pro Salve, im Fächer."
+  },
+  "bounce": {
+   "name": "Abpraller",
+   "info": "Wie oft ein Geschoss von den Wänden abprallt."
+  },
+  "pierce": {
+   "name": "Durchschlag",
+   "info": "Wie viele Gegner ein Geschoss durchdringt."
+  },
+  "charge": {
+   "name": "Spezial-Aufladung",
+   "info": "Wie schnell sich die Spezialwaffe auflädt."
+  }
+ },
+ "SPECIALS": {
+  "nova": {
+   "name": "Nova-Schlag",
+   "info": "Druckwelle über den ganzen Schirm, löscht Feindgeschosse."
+  },
+  "laser": {
+   "name": "Hyperlaser",
+   "info": "Strahl in Zielrichtung, prallt an den Wänden ab, ignoriert Schilde."
+  },
+  "aegis": {
+   "name": "Super-Schild",
+   "info": "Unverwundbar, Schild voll; Feindgeschosse werden zurückgeworfen."
+  },
+  "sats": {
+   "name": "Satelliten",
+   "info": "Begleitschiffe kreisen um dich und feuern selbstständig."
+  },
+  "swarm": {
+   "name": "Raketenschwarm",
+   "info": "Zielsuchende Raketen jagen die nächsten Gegner."
+  }
+ },
+ "GUNS": {
+  "blaster": {
+   "name": "Blaster",
+   "info": "Das Standardgeschütz. Prallt an den Wänden ab.",
+   "pro": "Ausgewogen"
+  },
+  "lanze": {
+   "name": "Lanze",
+   "info": "Schneller Laserschuss, der durch Gegner hindurchgeht.",
+   "pro": "+3 Durchschlag, sehr schnell",
+   "con": "Prallt nicht ab, langsamer"
+  },
+  "streu": {
+   "name": "Streukanone",
+   "info": "Ein Fächer aus Schrotkugeln – verheerend aus der Nähe.",
+   "pro": "4 Kugeln pro Schuss",
+   "con": "Kurze Reichweite"
+  },
+  "splitter": {
+   "name": "Splitterwerfer",
+   "info": "Zerplatzt beim Treffer in Splitter, die selbst wieder zerplatzen.",
+   "pro": "3 Splitter, zwei Generationen",
+   "con": "Langsame Geschosse"
+  },
+  "moerser": {
+   "name": "Mörser",
+   "info": "Granaten, die beim Treffer explodieren – prallen auch ab.",
+   "pro": "Explosion trifft ganze Gruppen",
+   "con": "Sehr langsame Feuerrate"
+  },
+  "bumerang": {
+   "name": "Bumerang",
+   "info": "Scheiben fliegen bis zur Reichweite und kehren zum Schiff zurück – auf dem Rückweg treffen sie noch einmal.",
+   "pro": "Trifft auf Hin- und Rückweg, +1 Durchschlag",
+   "con": "Nur 1 Abpraller"
+  },
+  "minenleger": {
+   "name": "Minenleger",
+   "info": "Setzt schwebende Minen vor dein Schiff: Sie fangen Feindgeschosse ab und explodieren bei Gegnern.",
+   "pro": "Aktiver Schutzschirm",
+   "con": "Nur im zweiten Geschützplatz"
+  }
+ },
+ "DEF": {
+  "gen": {
+   "name": "Schildgenerator",
+   "info": "Ein zweiter Schildbalken. Lädt nicht im Kampf, aber nach jeder Welle wieder voll.",
+   "pro": "+60 % deines Schilds als Reserve"
+  },
+  "stahl": {
+   "name": "Stahlpanzer",
+   "info": "Dicke Panzerplatten fangen einen Teil jedes Hüllentreffers ab.",
+   "pro": "−30 % Hüllenschaden",
+   "con": "Spezialwaffe lädt 15 % langsamer"
+  },
+  "reaktiv": {
+   "name": "Reaktivpanzer",
+   "info": "Sprengt bei Hüllentreffern Splitter in alle Richtungen.",
+   "pro": "−20 % Hüllenschaden, Splitter-Gegenschlag"
+  },
+  "ablativ": {
+   "name": "Ablativpanzer",
+   "info": "Sehr stark zu Beginn, trägt sich aber mit jedem Treffer ab.",
+   "pro": "−55 % Hüllenschaden",
+   "con": "Verliert 5 Punkte pro Treffer"
+  },
+  "spiegelp": {
+   "name": "Spiegelpanzer",
+   "info": "Spiegelnde Beschichtung: Manche Feindgeschosse fliegen zurück zum Absender.",
+   "pro": "25 % Chance, Geschosse zurückzuwerfen",
+   "con": "Nur −15 % Hüllenschaden"
+  }
+ },
+ "PARTS": {
+  "zielcomp": {
+   "name": "Zielcomputer"
+  },
+  "splitkam": {
+   "name": "Splitterkammer",
+   "con": "−10 % Schaden"
+  },
+  "ricokern": {
+   "name": "Abprall-Gyroskop",
+   "con": "−10 % Feuerrate"
+  },
+  "kryo": {
+   "name": "Kryotank"
+  },
+  "tesla": {
+   "name": "Teslaspule",
+   "con": "−15 % Schild"
+  },
+  "sprengmag": {
+   "name": "Sprengmagazin",
+   "con": "−10 % Feuerrate"
+  },
+  "bergung": {
+   "name": "Bergungsbucht"
+  },
+  "nanofab": {
+   "name": "Nanofabrik",
+   "con": "−10 % Hülle"
+  },
+  "suchsys": {
+   "name": "Zielsuchsystem",
+   "con": "−15 % Schaden"
+  },
+  "resospule": {
+   "name": "Resonanzspule"
+  }
+ },
+ "PILOTS": {
+  "rekrut": {
+   "name": "Rekrut",
+   "info": "Solide Grundausbildung, keine Besonderheiten.",
+   "pro": "Ausgewogen"
+  },
+  "ass": {
+   "name": "Querschläger-Ass",
+   "info": "Liebt Bandenschüsse – genau das, was gegen Spiegel hilft.",
+   "pro": "+1 Abpraller, +50 % Querschläger-Bonus",
+   "con": "−10 % Schaden"
+  },
+  "falke": {
+   "name": "Falke",
+   "info": "Findet jedes Ziel, auch den Heiler im Hintergrund.",
+   "pro": "Start mit Suchkopf, +20 % Geschosstempo",
+   "con": "−15 % Hülle"
+  },
+  "spreng": {
+   "name": "Sprengmeisterin",
+   "info": "Panzerplatten? Nicht ihr Problem.",
+   "pro": "Start mit Sprengkopf, +40 % Explosionsradius",
+   "con": "−15 % Feuerrate"
+  },
+  "bollwerk": {
+   "name": "Bollwerk",
+   "info": "Hält Minenfelder einfach aus.",
+   "pro": "+35 % Schild, +40 % Regeneration",
+   "con": "−10 % Schaden"
+  },
+  "tueftler": {
+   "name": "Tüftler",
+   "info": "Bastelt aus jedem Splitter noch einen.",
+   "pro": "+1 Splitter, Start mit Splitter",
+   "con": "Spezialwaffe lädt 20 % langsamer"
+  }
+ },
+ "HAZ": {
+  "tempo": {
+   "name": "Hochgeschwindigkeit",
+   "d": "Gegner fliegen 20 % schneller."
+  },
+  "panzer": {
+   "name": "Verstärkte Rümpfe",
+   "d": "Gegner haben 30 % mehr Hülle."
+  },
+  "elite": {
+   "name": "Elite-Staffeln",
+   "d": "Doppelt so viele Elite-Gegner, schon ab Welle 6."
+  },
+  "regen": {
+   "name": "Schildstörung",
+   "d": "Dein Schild lädt nur 30 % so schnell nach."
+  },
+  "kapsel": {
+   "name": "Knappe Vorräte",
+   "d": "Halb so viele Bonus-Kapseln."
+  },
+  "glas": {
+   "name": "Glasrumpf",
+   "d": "Deine Hülle hat 40 % weniger Punkte."
+  }
+ },
+ "PERKS": {
+  "credit": {
+   "name": "Handelsabkommen",
+   "d": "+10 % Credits je Stufe"
+  },
+  "xp": {
+   "name": "Akademie",
+   "d": "+15 % Erfahrung je Stufe"
+  },
+  "rabatt": {
+   "name": "Werftvertrag",
+   "d": "−5 % Upgrade-Kosten je Stufe"
+  },
+  "motor": {
+   "name": "Sprungtriebwerk",
+   "d": "+0,3 Schnellflug-Tempo je Stufe"
+  },
+  "start": {
+   "name": "Vorratslager",
+   "d": "+1 Zufallsmodul zu Beginn jedes Flugs"
+  }
+ },
+ "SHAPES": {
+  "pfeil": {
+   "name": "Pfeil"
+  },
+  "falke": {
+   "name": "Falke"
+  },
+  "rochen": {
+   "name": "Rochen"
+  },
+  "kreuzer": {
+   "name": "Kreuzer"
+  },
+  "phantom": {
+   "name": "Phantom"
+  },
+  "stachel": {
+   "name": "Stachel"
+  }
+ },
+ "COLORS": {
+  "eis": {
+   "name": "Eis"
+  },
+  "nova": {
+   "name": "Nova"
+  },
+  "sonne": {
+   "name": "Sonne"
+  },
+  "gift": {
+   "name": "Gift"
+  },
+  "chrom": {
+   "name": "Chrom"
+  },
+  "glut": {
+   "name": "Glut"
+  },
+  "aurora": {
+   "name": "Aurora"
+  },
+  "koenig": {
+   "name": "Königlich"
+  }
+ },
+ "INTEL": {
+  "drohne": {
+   "n": "Drohne",
+   "d": "Langsam. Ab Welle 2 feuert sie gezielte Schüsse.",
+   "w": "Wenig Panzerung – jeder Treffer zählt.",
+   "t": "Die Streukanone räumt Drohnenschwärme ab."
+  },
+  "jaeger": {
+   "n": "Jäger",
+   "d": "Schnell und wendig, rammt dein Schiff.",
+   "w": "Kaum Hülle – ein Treffer reicht oft.",
+   "t": "Durchschlag trifft ganze Staffeln in einer Linie."
+  },
+  "waechter": {
+   "n": "Wächter",
+   "d": "Sein Frontschild zeigt immer zu dir.",
+   "w": "Von der Seite und von hinten ungeschützt.",
+   "t": "Abpraller über die Wand – oder Explosionen, die den Schild umgehen."
+  },
+  "panzer": {
+   "n": "Panzer",
+   "d": "Dicke Hülle, feuert langsame Plasmakugeln.",
+   "w": "Die Kugeln lassen sich abschießen.",
+   "t": "Mörser und Sprengkopf knacken die Hülle."
+  },
+  "lauerer": {
+   "n": "Lauerer",
+   "d": "Versteckt sich hinter Metalltrümmern.",
+   "w": "Von oben ist er offen.",
+   "t": "Querschläger über die Wand treffen ihn hinter der Deckung."
+  },
+  "spiegel": {
+   "n": "Spiegel",
+   "d": "Wirft jeden direkten Treffer zurück.",
+   "w": "Nur Geschosse, die schon abgeprallt sind, dringen durch.",
+   "t": "Explosionen und Kettenblitz wirken immer. Die Lanze ist hier schwach."
+  },
+  "heiler": {
+   "n": "Heiler",
+   "d": "Bleibt im Hintergrund und repariert andere Gegner.",
+   "w": "Wenig Hülle, schießt nicht.",
+   "t": "Zuerst ausschalten! Suchkopf und Querschläger-Kern finden ihn."
+  },
+  "traeger": {
+   "n": "Träger",
+   "d": "Schweres Mutterschiff, schleust laufend Drohnen aus.",
+   "w": "Panzerplatten stoppen Durchschlag – Explosionen nicht.",
+   "t": "Mörser oder Splitterwerfer. Die Drohnen erwischt der Kettenblitz."
+  },
+  "minen": {
+   "n": "Minenleger",
+   "d": "Legt Minen, die deine Schüsse abfangen und auf dich zutreiben.",
+   "w": "Minen platzen schon bei einem Treffer.",
+   "t": "Streukanone räumt Minenfelder, Durchschlag schießt hindurch."
+  },
+  "kristall": {
+   "n": "Kristall",
+   "d": "Zerfällt beim Abschuss in kleinere Kristalle.",
+   "w": "Die Bruchstücke haben wenig Hülle.",
+   "t": "Splitter und Kettenblitz erwischen die Bruchstücke."
+  },
+  "elite": {
+   "n": "Elite-Gegner",
+   "d": "Stärker, mit einer Zusatzeigenschaft: schnell, gepanzert, Gummihülle, explosiv oder Schild.",
+   "w": "Dreifache Credits und oft eine Kapsel.",
+   "t": "Gummihülle wirft Schüsse zurück – ideal für Abpraller-Builds."
+  }
+ },
+ "ELITE": {
+  "schnell": "Schnell",
+  "panzer": "Gepanzert",
+  "gummi": "Gummihülle",
+  "explosiv": "Explosiv",
+  "schild": "Schild"
+ },
+ "SECTORS": [
+  {
+   "n": "Asteroidengürtel",
+   "d": "Felsbrocken als Deckung – für dich und den Feind.",
+   "bn": "Felsbrecher"
+  },
+  {
+   "n": "Violetter Nebel",
+   "d": "Elektrische Stürme erhellen das Feld.",
+   "bn": "Nebelhai"
+  },
+  {
+   "n": "Eisring",
+   "d": "Eisbrocken werfen deine Schüsse zurück.",
+   "bn": "Frostkoloss"
+  },
+  {
+   "n": "Sonnenkorona",
+   "d": "Glühende Hitze am Rand eines Sterns.",
+   "bn": "Sonnenfürst"
+  },
+  {
+   "n": "Wrackfeld",
+   "d": "Überall Metall – ideal für Querschläger.",
+   "bn": "Schrottkönig"
+  },
+  {
+   "n": "Ereignishorizont",
+   "d": "Am Rand des Schwarzen Lochs.",
+   "bn": "Leerenauge"
+  }
+ ],
+ "RAR": [
+  null,
+  {
+   "n": "Standard"
+  },
+  {
+   "n": "Selten"
+  },
+  {
+   "n": "Episch"
+  }
+ ],
+ "BOOSTS": {
+  "triple": {
+   "n": "Dreifachschuss",
+   "d": "+2 Geschosse pro Salve"
+  },
+  "turbo": {
+   "n": "Turbo-Feuer",
+   "d": "Feuerrate ×1,8"
+  },
+  "bounce": {
+   "n": "Gummiwände",
+   "d": "+3 Abpraller"
+  },
+  "boom": {
+   "n": "Sprenggeschosse",
+   "d": "Treffer explodieren"
+  },
+  "slow": {
+   "n": "Zeitlupe",
+   "d": "Gegner halb so schnell"
+  },
+  "pierce": {
+   "n": "Panzerbrecher",
+   "d": "+2 Durchschlag"
+  }
+ },
+ "INSTANTS": {
+  "repair": {
+   "n": "Reparatur",
+   "d": "+30 % Hülle"
+  },
+  "cash": {
+   "n": "Credit-Kiste",
+   "d": "Bonus-Credits"
+  },
+  "cell": {
+   "n": "Energiezelle",
+   "d": "+50 % Spezial-Ladung"
+  }
+ },
+ "MODS": {
+  "dmg": {
+   "n": "Verstärker",
+   "d": "+15 % Schaden"
+  },
+  "rate": {
+   "n": "Schnelllader",
+   "d": "+12 % Feuerrate"
+  },
+  "leech": {
+   "n": "Nanoreparatur",
+   "d": "Jeder Abschuss repariert 1,5 Hülle"
+  },
+  "shield": {
+   "n": "Schildkondensator",
+   "d": "+25 % maximaler Schild"
+  },
+  "magnet": {
+   "n": "Bergungsdrohne",
+   "d": "Mehr Kapseln, die langsamer fallen"
+  },
+  "resonanz": {
+   "n": "Resonanz",
+   "d": "Querschläger-Kills laden die Spezialwaffe zusätzlich"
+  },
+  "split": {
+   "n": "Splitter",
+   "d": "Geschosse zerplatzen beim Treffer in Splitter (+1 je Stufe)"
+  },
+  "ricochet": {
+   "n": "Querschläger-Kern",
+   "d": "Geschosse prallen von Gegnern zum nächsten Ziel ab"
+  },
+  "blitz": {
+   "n": "Kettenblitz",
+   "d": "Treffer springen als Blitz auf nahe Gegner über"
+  },
+  "frost": {
+   "n": "Frostmunition",
+   "d": "Getroffene Gegner werden verlangsamt"
+  },
+  "explo": {
+   "n": "Sprengkopf",
+   "d": "Geschosse explodieren beim Treffer"
+  },
+  "crit": {
+   "n": "Präzision",
+   "d": "10 % Chance auf dreifachen Schaden"
+  },
+  "homing": {
+   "n": "Suchkopf",
+   "d": "Geschosse lenken nach dem ersten Abprall ins Ziel, Stufe 2 stärker und weiter"
+  },
+  "drall": {
+   "n": "Drall",
+   "d": "Geschosse fliegen einen Bogen zur Mitte – um Schilde herum"
+  },
+  "welle": {
+   "n": "Wellenschuss",
+   "d": "Geschosse schlängeln sich und treffen in breiterer Bahn"
+  },
+  "schwung": {
+   "n": "Schwung",
+   "d": "Jeder Abprall an der Wand: +15 % Schaden und schneller"
+  }
+ },
+ "SYN": [
+  "Streubomben",
+  "Flipperkaskade",
+  "Blitzspeer",
+  "Frostbomben",
+  "Jagdgeschosse",
+  "Funkenregen",
+  "Pingpong-Granaten",
+  "Eissturm",
+  "Schrapnell",
+  "Effet",
+  "Funkenteppich",
+  "Flipperkönig",
+  "Sense"
+ ],
+ "EVENTS": {
+  "frachter": {
+   "n": "Schatzfrachter",
+   "d": "Schieß ihn ab, bevor er entkommt!",
+   "first": "Ein Frachter voller Credits! Er flieht nach ein paar Sekunden – schieß ihn vorher ab."
+  },
+  "meteor": {
+   "n": "Meteorschauer",
+   "d": "Brocken bringen Credits, Metall lenkt Schüsse um.",
+   "first": "Zerschieß die Brocken für Credits. Metallbrocken lenken deine Schüsse um – nutze sie!"
+  },
+  "kiste": {
+   "n": "Versorgungskiste",
+   "d": "Aufschießen – darin wartet ein Modul deiner Wahl.",
+   "first": "Schieß die Kiste auf, bevor sie vorbeitreibt – du darfst dir ein Modul aussuchen."
+  }
+ },
+ "MIS": {
+  "kills": {
+   "t": "Zerstöre {n} Gegner"
+  },
+  "bank": {
+   "t": "Erziele {n} Querschläger-Kills"
+  },
+  "boss": {
+   "t": "Besiege {n} Bosse"
+  },
+  "caps": {
+   "t": "Sammle {n} Bonus-Kapseln"
+  },
+  "orbs": {
+   "t": "Schieße {n} Plasmakugeln ab"
+  },
+  "spec": {
+   "t": "Setze die Spezialwaffe {n}-mal ein"
+  },
+  "waech": {
+   "t": "Zerstöre {n} Wächter"
+  },
+  "reach": {
+   "t": "Erreiche Welle {n}"
+  },
+  "runcr": {
+   "t": "Sammle {n} Credits in einem Flug"
+  },
+  "mods": {
+   "t": "Sammle {n} Module in einem Flug"
+  },
+  "trick": {
+   "t": "Lande {n} Trickschüsse"
+  },
+  "combo": {
+   "t": "Erreiche eine Kette von {n} Abschüssen"
+  },
+  "elite": {
+   "t": "Zerstöre {n} Elite-Gegner"
+  },
+  "frachter": {
+   "t": "Plündere {n} Schatzfrachter"
+  }
+ },
+ "ACH": {
+  "w10": {
+   "t": "Erreiche Welle 10"
+  },
+  "w20": {
+   "t": "Erreiche Welle 20"
+  },
+  "w30": {
+   "t": "Erreiche Welle 30"
+  },
+  "w45": {
+   "t": "Erreiche Welle 45"
+  },
+  "w61": {
+   "t": "Überlebe den Ereignishorizont"
+  },
+  "k500": {
+   "t": "Zerstöre 500 Gegner"
+  },
+  "k5000": {
+   "t": "Zerstöre 5.000 Gegner"
+  },
+  "b100": {
+   "t": "100 Querschläger-Kills"
+  },
+  "b1000": {
+   "t": "1.000 Querschläger-Kills"
+  },
+  "boss10": {
+   "t": "Besiege 10 Bosse"
+  },
+  "cap50": {
+   "t": "Sammle 50 Bonus-Kapseln"
+  },
+  "orb100": {
+   "t": "Schieße 100 Plasmakugeln ab"
+  },
+  "c50": {
+   "t": "Kette von 50 Abschüssen"
+  },
+  "tr100": {
+   "t": "100 Trickschüsse"
+  },
+  "fr20": {
+   "t": "Plündere 20 Schatzfrachter"
+  }
+ },
+ "RANK_NAMES": [
+  "Kadett",
+  "Pilot",
+  "Leutnant",
+  "Staffelführer",
+  "Kommandant",
+  "Kapitän",
+  "Admiral",
+  "Legende"
+ ]
+}
