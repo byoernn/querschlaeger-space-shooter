@@ -26,7 +26,7 @@ Das Spiel ist eine installierbare Web-App (PWA). Es läuft im Browser, als insta
 
 | Rolle | Erwartung |
 | --- | --- |
-| Inhaber | Gibt Funktionen frei, testet auf dem eigenen Android-Handy, betreibt GitHub Pages. |
+| Inhaber | Gibt Funktionen frei, testet auf dem eigenen Android-Handy, betreibt den Cloudflare-Worker. |
 | Spielende | Kurze Flüge, klarer Fortschritt, keine Überforderung beim Einstieg. |
 | TrueGames-App | Zeigt das Spiel in der WebView und liest optional `truegames.progress`. |
 
@@ -51,7 +51,7 @@ Person ──Touch──▶ Querschläger (Browser, PWA oder WebView)
 TrueGames-App ──liest nur──▶ localStorage['truegames.progress']
 Querschläger ──Diagnose, nur wenn an──▶ window.TrueGames (nur in der App)
 Querschläger ──Diagnose, nur wenn an──▶ eigener Worker /api/v1/diag ──Service Binding──▶ truegames-diag
-GitHub Pages ──liefert──▶ statische Dateien
+Cloudflare Worker querschlaeger ──liefert──▶ statische Dateien
 ```
 
 | Nachbar | Schnittstelle | Richtung |
@@ -59,7 +59,6 @@ GitHub Pages ──liefert──▶ statische Dateien
 | Browser oder WebView | Canvas 2D, Pointer Events, Web Audio, Vibration-API, Service Worker | Spiel nutzt |
 | TrueGames-App | `localStorage['truegames.progress']`, Format v1 | App liest, Spiel schreibt |
 | TrueGames-App | `window.TrueGames.postMessage()` mit Diagnose-Einträgen, nur bei eingeschalteter Diagnose | Spiel sendet an die App |
-| GitHub Pages | Hosting der Dateien | Pages liefert |
 | Cloudflare Worker `querschlaeger` | Eigene Origin `querschlaeger.byoernn.workers.dev`, Static Assets, Route `POST /api/v1/diag` | Worker liefert und leitet weiter |
 | `truegames-diag` | Diagnosedienst von TrueGames, RPC `DiagService.ingest` | Worker sendet |
 | claude.ai-Artefakt | Spiegel der Dateien zum Testen | Kopie, kein Betrieb |
@@ -166,7 +165,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 - Hauptadresse: Cloudflare Worker `querschlaeger` unter https://querschlaeger.byoernn.workers.dev mit Static Assets aus dem Repo (`wrangler.toml`, `cloudflare/index-route.js`). Eine eigene Origin trennt den `localStorage` von anderen Spielen.
 - Cloudflare Workers Builds deployt jeden Push auf `main` mit `npx wrangler deploy`, ohne Build-Befehl. `.assetsignore` hält Doku, Werkzeuge und Konfiguration fern.
 - Geheimnis `DIAG_SALT` steht nur im Worker (Settings → Variables and Secrets), nie im Repo.
-- GitHub Pages liefert die Dateien weiterhin aus dem Branch `main` (https://byoernn.github.io/querschlaeger-space-shooter/). Dort sendet die Diagnose nichts.
+- GitHub Pages ist seit dem 23.12.2026 abgeschaltet. Spielstände der alten Adresse `byoernn.github.io` gehen nicht auf die neue Adresse über (Entscheidung des Inhabers).
 - Der Service Worker cacht alle Dateien aus `FILES` in `sw.js`.
 
 Achtung: Wenn du eine Datei änderst und den Cache-Namen nicht erhöhst, bleiben alte Dateien offline im Cache.
@@ -229,7 +228,7 @@ Die Diagnose folgt dem TrueGames-Standard (`docs/diagnose.md` in truegames-core)
 
 - Die Einträge enthalten nur Zahlen und IDs, keine Namen und keine Eingaben.
 - Versand: Auf der eigenen Origin (`*.workers.dev`) sendet das Kernmodul die Einträge alle 10 s und beim Verlassen an `/api/v1/diag`. Der Worker setzt `service.name = querschlaeger`, bildet einen Tageshash der IP-Adresse nur für die Ratenbegrenzung (Salz im Geheimnis `DIAG_SALT`) und leitet per Service Binding `DIAG` an `truegames-diag` weiter. Cloudflare löscht die Einträge nach höchstens 7 Tagen. Eine Cloud-Session findet sie über die Lauf-ID.
-- Auf anderen Adressen (GitHub Pages, claude.ai) sendet das Spiel nichts (`endpoint: null`).
+- Auf anderen Adressen (lokal, claude.ai-Artefakt) sendet das Spiel nichts (`endpoint: null`).
 - „Datei speichern“ lädt die Datei `truegames-diag-querschlaeger-<Lauf-ID>.json` herunter. In der TrueGames-App gehen die Einträge stattdessen an `window.TrueGames`, weil die Android-WebView keine Blob-Downloads kann.
 - Zusätzlich gibt es „Teilen“ und „Kopieren“ in den Optionen.
 - Der alte lokale Protokollschlüssel `querschlaeger.diag` wird beim Start gelöscht.
@@ -270,6 +269,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 22.12.2026 | Diagnose nach TrueGames-Standard, Balancing-Daten als eigene Einträge, ein Schalter | Ein Format für alle Spiele, Übergabe an die App | Zwei getrennte Protokolle |
 | 22.12.2026 | Kernmodul als Kopie `tg-diag.js` | Kein Build-Schritt im Spiel | Import über npm mit Bundler |
 | 22.12.2026 | Diagnose ohne Versand an den Collector | Damals kein eigener Server | Route `/api/v1/diag` im Worker |
+| 23.12.2026 | GitHub Pages abgeschaltet, ohne Übernahme der Spielstände | Eine Adresse, eigene Origin | Übernahme-Knopf auf der alten Seite |
 | 22.12.2026 | Deploy über Cloudflare Workers Builds: jeder Push auf `main` führt `npx wrangler deploy` aus | Wie die anderen TrueGames-Spiele; `wrangler deploy` mit Static Assets scheitert in Cloud-Sessions am Proxy | Deploy aus der Session mit eingebetteten Dateien (Notlösung vom 22.12.2026, entfernt) |
 | 22.12.2026 | Versand an `truegames-diag` über den eigenen Worker, Route ohne Kernimport nachgebaut (wie `handleDiag`) | Entscheidung des Inhabers; das Spiel hat keinen Bundler | `handleDiag` aus dem Kern mit Build |
 

@@ -1,6 +1,6 @@
 # Querschläger – Space Shooter
 
-Stand: 22.12.2026 · Status: spielbar, in Entwicklung · Englischer Titel: Ricochet
+Stand: 23.12.2026 · Status: spielbar, in Entwicklung · Englischer Titel: Ricochet
 
 Querschläger ist ein Endlos-Weltraum-Shooter für das Handy. Du spielst mit einer Hand. Das Schiff steht fest unten und feuert in die Gegenrichtung deines Daumens. Geschosse prallen an den Wänden ab. So triffst du Gegner hinter Trümmern und Schilden über Winkel.
 
@@ -8,7 +8,7 @@ Das Spiel ist eine installierbare Web-App (PWA). Es hat keine Werbung, keine Kä
 
 ## Spielen
 
-1. Öffne die Seite über GitHub Pages.
+1. Öffne https://querschlaeger.byoernn.workers.dev.
 2. Wähle im Browser-Menü „Zum Startbildschirm hinzufügen“.
 3. Starte das Spiel vom Startbildschirm. Danach läuft es auch offline.
 

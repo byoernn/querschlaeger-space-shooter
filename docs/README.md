@@ -1,6 +1,6 @@
 # Dokumentation
 
-Stand: 22.12.2026 · Status: Entwurf
+Stand: 23.12.2026 · Status: Entwurf
 
 | Datei | Inhalt |
 | --- | --- |
@@ -18,5 +18,5 @@ Stand: 22.12.2026 · Status: Entwurf
 - [ ] Vorschlag: Playwright-Tests ins Repo verschieben (`tests/`).
 - [ ] Vorschlag: Kommentare in `game.js` auf Deutsch übersetzen (Schreibregeln, Abschnitt 5).
 - [ ] Vorschlag: Spieltexte in Sprachkataloge `de.json` und `en.json` auslagern (Schreibregeln, Abschnitt 5).
-- [ ] Eigene Subdomain für das Spiel (macht der Inhaber).
+- [x] Eigene Adresse `querschlaeger.byoernn.workers.dev`; GitHub Pages abgeschaltet am 23.12.2026.
 - [ ] TrueGames-Ereignis `window.TrueGames?.event({ type: 'achievement', id })` beim Erreichen eines Erfolgs, sobald die Schnittstelle feststeht (v1.1).
