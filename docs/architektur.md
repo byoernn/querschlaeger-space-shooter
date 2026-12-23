@@ -58,7 +58,7 @@ Cloudflare Worker querschlaeger ──liefert──▶ statische Dateien
 | --- | --- | --- |
 | Browser oder WebView | Canvas 2D, Pointer Events, Web Audio, Vibration-API, Service Worker | Spiel nutzt |
 | TrueGames-App | `localStorage['truegames.progress']`, Format v1 | App liest, Spiel schreibt |
-| TrueGames-App | `window.TrueGames.postMessage()` mit Diagnose-Einträgen, nur bei eingeschalteter Diagnose | Spiel sendet an die App |
+| TrueGames-App | `window.TrueGames.postMessage()` mit Diagnose-Einträgen, nur bei eingeschalteter Diagnose im Spiel. Die App nimmt sie nur an, wenn auch in der App die Diagnose an ist. | Spiel sendet an die App |
 | Cloudflare Worker `querschlaeger` | Eigene Origin `querschlaeger.byoernn.workers.dev`, Static Assets, Route `POST /api/v1/diag` | Worker liefert und leitet weiter |
 | `truegames-diag` | Diagnosedienst von TrueGames, RPC `DiagService.ingest` | Worker sendet |
 | claude.ai-Artefakt | Spiegel der Dateien zum Testen | Kopie, kein Betrieb |
@@ -164,7 +164,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 ## 7. Verteilungssicht
 
 - Hauptadresse: Cloudflare Worker `querschlaeger` unter https://querschlaeger.byoernn.workers.dev mit Static Assets aus dem Repo (`wrangler.toml`, `cloudflare/index-route.js`). Eine eigene Origin trennt den `localStorage` von anderen Spielen.
-- Cloudflare Workers Builds deployt jeden Push auf `main` mit `npx wrangler deploy`, ohne Build-Befehl. `.assetsignore` hält Doku, Werkzeuge und Konfiguration fern.
+- Cloudflare Workers Builds deployt jeden Push auf `main` mit `npx wrangler deploy`, ohne Build-Befehl. `.assetsignore` hält Doku, Werkzeuge und Konfiguration fern. Der Build nutzt noch das Build-Token von Bildpuzzelei; ein eigenes Token ist offen (`docs/README.md`).
 - Geheimnis `TG_SALT` steht nur im Worker (Settings → Variables and Secrets), nie im Repo.
 - GitHub Pages ist seit dem 23.12.2026 abgeschaltet. Spielstände der alten Adresse `byoernn.github.io` gehen nicht auf die neue Adresse über (Entscheidung des Inhabers).
 - Der Service Worker cacht alle Dateien aus `FILES` in `sw.js`.

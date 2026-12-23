@@ -18,5 +18,6 @@ Stand: 23.12.2026 · Status: Entwurf
 - [x] Playwright-Tests im Repo (`tests/`, Aufruf `node tests/alle.js`), seit 23.12.2026.
 - [x] Kommentare in `game.js`, `sw.js` und `index.html` auf Deutsch (23.12.2026).
 - [x] Spieltexte in den Sprachkatalogen `lang/de.json` und `lang/en.json` (23.12.2026).
-- [x] Eigene Adresse `querschlaeger.byoernn.workers.dev`; GitHub Pages abgeschaltet am 23.12.2026.
+- [x] Eigene Adresse `querschlaeger.byoernn.workers.dev`; GitHub Pages abgeschaltet am 23.12.2026. Katalog-Eintrag (URL, allowedHosts) ist umgestellt, bestätigt von der Katalog-Sitzung.
+- [ ] Eigenes Build-Token für Workers Builds. Der Build nutzt noch das Token von Bildpuzzelei. Anlegen nur im Cloudflare-Dashboard möglich (Inhaber).
 - [ ] TrueGames-Ereignis `window.TrueGames?.event({ type: 'achievement', id })` beim Erreichen eines Erfolgs, sobald die Schnittstelle feststeht (v1.1).
