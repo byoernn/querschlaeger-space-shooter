@@ -1,5 +1,5 @@
-// Network first, cache as offline fallback: updates arrive on the next start.
-const CACHE = 'querschlaeger-v22';
+// Zuerst das Netz, der Cache nur offline: Updates kommen beim nächsten Start an.
+const CACHE = 'querschlaeger-v23';
 const FILES = ['./', 'index.html', 'game.js', 'tg-diag.js', 'lang-en.js', 'manifest.json', 'manifest-en.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/chakra-petch-latin-500-normal.woff2', 'fonts/chakra-petch-latin-700-normal.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

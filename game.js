@@ -1,12 +1,12 @@
 'use strict';
 {
-// ================= Helpers =================
+// ================= Hilfsfunktionen =================
 const $ = id => document.getElementById(id);
 const TAU = Math.PI * 2, PI = Math.PI;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
-// Language: decided in index.html (saved choice, else device language); English texts come from lang-en.js
+// Sprache: entschieden in index.html (gespeicherte Wahl, sonst Gerätesprache); englische Texte aus lang-en.js
 const EN = document.documentElement.lang === 'en';
 const T = (de, en) => EN ? en : de;
 const fmtN = n => Math.floor(n).toLocaleString(EN ? 'en-US' : 'de-DE');
@@ -14,7 +14,7 @@ const fmtD = (v, d) => EN ? v.toFixed(d) : v.toFixed(d).replace('.', ',');
 const pct = v => v + (EN ? '%' : ' %');
 const ON = T('An', 'On'), OFF = T('Aus', 'Off');
 
-// ================= Data =================
+// ================= Daten =================
 const roman = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n] || n;
 const UPS = [
   { id: 'hull', tab: 'schiff', name: 'Hülle', info: 'Strukturpunkte des Rumpfs.', max: 99, base: 40, g: 1.3, val: l => 100 + 20 * l, fmt: v => v + ' HP' },
@@ -48,7 +48,7 @@ const aegisDur = l => 3.5 + l;
 const satCount = l => 2 + Math.floor((l - 1) / 2), satDur = l => 7 + 2 * l;
 const swarmN = l => 8 + 3 * (l - 1), swarmDmg = l => 45 * (1 + 0.3 * (l - 1));
 const SP_MAX = 5;
-// Guns: base projectile and its traits; upgrades and modules stack on top
+// Geschütze: Grundgeschoss und seine Eigenschaften; Upgrades und Module kommen obendrauf
 const GUNS = [
   { id: 'blaster', name: 'Blaster', info: 'Das Standardgeschütz. Prallt an den Wänden ab.', req: 0, cost: 0, dmg: 1, rate: 1, spd: 640, n: 1, spread: 0.085, life: 3.5, pro: 'Ausgewogen', con: '' },
   { id: 'lanze', name: 'Lanze', info: 'Schneller Laserschuss, der durch Gegner hindurchgeht.', req: 10, cost: 600, dmg: 1.5, rate: 0.6, spd: 950, n: 1, spread: 0.06, life: 2, p: 3, noBounce: true, pro: '+3 Durchschlag, sehr schnell', con: 'Prallt nicht ab, langsamer' },
@@ -59,7 +59,7 @@ const GUNS = [
 ];
 GUNS.push({ id: 'minenleger', support: true, name: 'Minenleger', info: 'Setzt schwebende Minen vor dein Schiff: Sie fangen Feindgeschosse ab und explodieren bei Gegnern.', req: 35, cost: 1500, dmg: 1.6, rate: 0.9, spd: 330, n: 1, spread: 0, life: 9, ex: 44, pro: 'Aktiver Schutzschirm', con: 'Nur im zweiten Geschützplatz' });
 const gunOf = id => GUNS.find(g => g.id === id) || GUNS[0];
-// Defensive slot: one item at a time
+// Defensivplatz: immer nur ein Gegenstand
 const DEF = [
   { id: 'gen', name: 'Schildgenerator', info: 'Ein zweiter Schildbalken. Lädt nicht im Kampf, aber nach jeder Welle wieder voll.', cost: 1200, pro: '+60 % deines Schilds als Reserve', con: '' },
   { id: 'stahl', name: 'Stahlpanzer', info: 'Dicke Panzerplatten fangen einen Teil jedes Hüllentreffers ab.', cost: 1200, dr: 0.3, pro: '−30 % Hüllenschaden', con: 'Spezialwaffe lädt 15 % langsamer' },
@@ -68,7 +68,7 @@ const DEF = [
   { id: 'spiegelp', name: 'Spiegelpanzer', info: 'Spiegelnde Beschichtung: Manche Feindgeschosse fliegen zurück zum Absender.', cost: 2400, dr: 0.15, pro: '25 % Chance, Geschosse zurückzuwerfen', con: 'Nur −15 % Hüllenschaden' },
 ];
 const defOf = id => DEF.find(d => d.id === id);
-// Ship parts: found as boss blueprints, each gives a permanent module level and maybe a drawback
+// Schiffsteile: Baupläne von Bossen, jedes gibt eine dauerhafte Modulstufe und vielleicht einen Nachteil
 const PARTS = [
   { id: 'zielcomp', name: 'Zielcomputer', mod: 'crit', con: '' },
   { id: 'splitkam', name: 'Splitterkammer', mod: 'split', con: '−10 % Schaden', k: { dmg: 0.9 } },
@@ -84,7 +84,7 @@ const PARTS = [
 const partOf = id => PARTS.find(x => x.id === id);
 const g2Open = () => (save.best | 0) >= 35 || save.prest > 0;
 const partSlots = () => (save.rank >= 8 ? 2 : save.rank >= 4 ? 1 : 0);
-// Pilots: unlocked by first sighting of the enemy they counter
+// Piloten: freigeschaltet beim ersten Sichten des Gegners, gegen den sie helfen
 const PILOTS = [
   { id: 'rekrut', name: 'Rekrut', by: null, info: 'Solide Grundausbildung, keine Besonderheiten.', pro: 'Ausgewogen', con: '' },
   { id: 'ass', name: 'Querschläger-Ass', by: 'spiegel', info: 'Liebt Bandenschüsse – genau das, was gegen Spiegel hilft.', pro: '+1 Abpraller, +50 % Querschläger-Bonus', con: '−10 % Schaden', k: { dmg: 0.9 }, bounce: 1, bankK: 1.5 },
@@ -93,7 +93,7 @@ const PILOTS = [
   { id: 'bollwerk', name: 'Bollwerk', by: 'minen', info: 'Hält Minenfelder einfach aus.', pro: '+35 % Schild, +40 % Regeneration', con: '−10 % Schaden', k: { dmg: 0.9, shield: 1.35, regen: 1.4 } },
   { id: 'tueftler', name: 'Tüftler', by: 'kristall', info: 'Bastelt aus jedem Splitter noch einen.', pro: '+1 Splitter, Start mit Splitter', con: 'Spezialwaffe lädt 20 % langsamer', k: { charge: 0.8 }, mods: { split: 1 }, spAdd: 1 },
 ];
-// Optional hazards: harder runs for more credits and XP
+// Freiwillige Erschwernisse: schwerere Flüge für mehr Credits und EP
 const HAZ = [
   { id: 'tempo', name: 'Hochgeschwindigkeit', d: 'Gegner fliegen 20 % schneller.', k: 0.2 },
   { id: 'panzer', name: 'Verstärkte Rümpfe', d: 'Gegner haben 30 % mehr Hülle.', k: 0.25 },
@@ -104,7 +104,7 @@ const HAZ = [
 ];
 const hazOn = k => !!(save.haz && save.haz[k]);
 const hazMult = () => 1 + HAZ.reduce((a, h) => a + (hazOn(h.id) ? h.k : 0), 0);
-// Star perks bought with stardust from a star jump (prestige)
+// Sternenvorteile, gekauft mit Sternenstaub aus dem Sternensprung
 const PERKS = [
   { id: 'credit', name: 'Handelsabkommen', d: '+10 % Credits je Stufe', max: 10, cost: l => 1 + Math.floor(l / 2) },
   { id: 'xp', name: 'Akademie', d: '+15 % Erfahrung je Stufe', max: 5, cost: l => 1 + l },
@@ -147,7 +147,7 @@ const ET = {
   minen:    { r: 16, hp: 60,  spd: 60,  val: 14, col: '#ff5fd8', hover: true },
   kristall: { r: 18, hp: 70,  spd: 50,  val: 8,  col: '#9ff3ff' },
 };
-// Recon file: unlocked step by step through encounters and kills
+// Aufklärungsdatei: Schritt für Schritt durch Begegnungen und Abschüsse
 const INTEL = {
   drohne: { n: 'Drohne', s: 1, d: 'Langsam. Ab Welle 2 feuert sie gezielte Schüsse.', w: 'Wenig Panzerung – jeder Treffer zählt.', t: 'Die Streukanone räumt Drohnenschwärme ab.' },
   jaeger: { n: 'Jäger', s: 1, d: 'Schnell und wendig, rammt dein Schiff.', w: 'Kaum Hülle – ein Treffer reicht oft.', t: 'Durchschlag trifft ganze Staffeln in einer Linie.' },
@@ -164,7 +164,7 @@ const INTEL = {
 const ELITE = { schnell: 'Schnell', panzer: 'Gepanzert', gummi: 'Gummihülle', explosiv: 'Explosiv', schild: 'Schild' };
 const intelLv = k => { const v = save.intel[k]; return v === undefined ? 0 : v >= 10 ? 3 : v >= 3 ? 2 : 1; };
 
-// Sectors: 10 waves each, then the cycle repeats
+// Sektoren: je 10 Wellen, dann beginnt der Kreis von vorn
 const SECTORS = [
   { n: 'Asteroidengürtel', d: 'Felsbrocken als Deckung – für dich und den Feind.', bg: '#050813', star: '#ffffff', amb: 'dust', rock: ['#5a4232', '#8c6a4e'], metal: 0.45, debF: 1, boss: '#ff3d7f', bn: 'Felsbrecher',
     neb: [['#4a1a8a', 0.2, 0.25, 0.6], ['#0d4a8a', 0.85, 0.55, 0.55], ['#8a1a4a', 0.3, 0.85, 0.45], ['#123d6b', 0.7, 0.05, 0.4]] },
@@ -183,7 +183,7 @@ const secOf = w => Math.floor((Math.max(1, w) - 1) / 10);
 const secDef = i => SECTORS[i % SECTORS.length];
 const secName = i => secDef(i).n + (i >= SECTORS.length ? ' ' + roman(Math.floor(i / SECTORS.length) + 1) : '');
 
-// In-run bonuses
+// Boni während des Flugs
 const RAR = [null, { n: 'Standard', c: '#5fb4ff' }, { n: 'Selten', c: '#c45bff' }, { n: 'Episch', c: '#ffd23f' }];
 const BOOSTS = {
   triple: { n: 'Dreifachschuss', d: '+2 Geschosse pro Salve' },
@@ -212,13 +212,13 @@ const MODS = {
   explo: { n: 'Sprengkopf', d: 'Geschosse explodieren beim Treffer', max: 3, r: 2 },
   crit: { n: 'Präzision', d: '10 % Chance auf dreifachen Schaden', max: 4, r: 2 },
   homing: { n: 'Suchkopf', d: 'Geschosse lenken nach dem ersten Abprall ins Ziel, Stufe 2 stärker und weiter', max: 2, r: 3 },
-  // flight paths: from sector 2 on (minW)
+  // Flugbahnen: ab Sektor 2 (minW)
   drall: { n: 'Drall', d: 'Geschosse fliegen einen Bogen zur Mitte – um Schilde herum', max: 2, r: 2, minW: 11 },
   welle: { n: 'Wellenschuss', d: 'Geschosse schlängeln sich und treffen in breiterer Bahn', max: 2, r: 1, minW: 11 },
   schwung: { n: 'Schwung', d: 'Jeder Abprall an der Wand: +15 % Schaden und schneller', max: 3, r: 2, minW: 11 },
 };
 const BOOST_T = 10;
-// Named synergies: shown to the player when two traits meet
+// Benannte Synergien: erscheinen, wenn zwei Eigenschaften zusammenkommen
 const SYN = [
   ['explo', 'split', 'Streubomben'], ['rico', 'split', 'Flipperkaskade'], ['pierce', 'blitz', 'Blitzspeer'],
   ['frost', 'explo', 'Frostbomben'], ['rico', 'homing', 'Jagdgeschosse'], ['split', 'blitz', 'Funkenregen'],
@@ -250,7 +250,7 @@ const EVENTS = {
 };
 const comboMult = n => 1 + 0.02 * Math.min(n, 25);
 
-// ================= Save =================
+// ================= Spielstand =================
 const SAVE_KEY = 'querschlaeger.v1';
 const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 const defSave = () => ({ credits: 0, best: 0, runs: 0, up: {}, sp: { nova: 1 }, equip: 'nova', gun: 'blaster', guns: ['blaster'], gun2: '', def: '', defs: [], parts: [], partsOn: [], pilot: 'rekrut', pilots: ['rekrut'], haz: {}, stars: 0, starsTot: 0, prest: 0, perk: {}, shape: 'pfeil', color: 'eis',
@@ -265,19 +265,19 @@ function loadSave(fallback) {
     save = Object.assign(def, d, { opt: Object.assign(def.opt, d.opt || {}), owned: Object.assign(def.owned, d.owned || {}), seen: Object.assign({}, d.seen || {}), intel: Object.assign({}, d.intel || {}), haz: Object.assign({}, d.haz || {}), perk: Object.assign({}, d.perk || {}), intelSeen: Object.assign({}, d.intelSeen || {}), sp: Object.assign({ nova: 1 }, d.sp || {}) });
   }
 }
-// ================= Diagnostics =================
-// TrueGames diagnostics (truegames-core createDiag, OTLP log records, docs/diagnose.md in the core repo).
-// Off by default; only the player switches it on. Errors, warnings and load times are captured by the
-// module itself; the game adds its balancing data (waves, credits by source, damage, choices, purchases).
-// While on, the game sends them every 10 s to the TrueGames diagnostics service, but only on its own
-// Cloudflare origin (route /api/v1/diag in cloudflare/index-route.js). Elsewhere: file export or TrueGames app.
+// ================= Diagnose =================
+// TrueGames-Diagnose (createDiag aus truegames-core, OTLP-LogRecords, docs/diagnose.md im Kern-Repo).
+// Standardmäßig aus; nur die Person schaltet sie ein. Fehler, Warnungen und Ladezeiten erfasst das
+// Modul selbst; das Spiel ergänzt seine Balancing-Daten (Wellen, Credits nach Quelle, Schaden, Auswahl, Käufe).
+// Solange sie läuft, sendet das Spiel sie alle 10 s an den Diagnosedienst von TrueGames, aber nur auf der eigenen
+// Cloudflare-Origin (Route /api/v1/diag in cloudflare/index-route.js). Sonst: Datei oder TrueGames-App.
 const GAME_ID = 'querschlaeger', GAME_VERSION = '0.20.0', DIAG_VER = 'p14';
 const DIAG_SEND = /\.workers\.dev$/.test(location.hostname);
 const TGD = window.TGDiag ? window.TGDiag.createDiag({ service: GAME_ID, version: GAME_VERSION, endpoint: DIAG_SEND ? '/api/v1/diag' : null }) : null;
-try { localStorage.removeItem('querschlaeger.diag'); } catch (e) {} // old local log (until p12)
+try { localStorage.removeItem('querschlaeger.diag'); } catch (e) {} // altes lokales Protokoll (bis p12)
 const diagOn = () => !!(TGD && TGD.active);
 const r1 = v => Math.round(v * 10) / 10;
-// One record per entry; body is compact JSON with numbers and ids only (no names, no free text)
+// Ein Eintrag je Ereignis; body ist knappes JSON nur mit Zahlen und IDs (keine Namen, kein Freitext)
 function dlog(ev, data, level) { if (diagOn()) TGD.log(level || 'INFO', ev, typeof data === 'string' ? data : JSON.stringify(data)); }
 function diagInc(k, v) { if (v) dlog('game.income', { k, v }); }
 function diagStart() {
@@ -296,7 +296,7 @@ function diagWaveEnd() {
   const g = G, d = g.dg; if (!d || !g.wave) return;
   const w = [g.wave, r1((performance.now() - d.wt) / 1000), g.kills - d.k0, Math.round(g.credits - d.c0), Math.round(d.hl), Math.round(d.sl), d.fn ? Math.round(d.fs / d.fn) : 0, d.fmin === 999 ? 0 : d.fmin, d.enMax, d.bMax, g.fast ? 1 : 0];
   d.run.waves.push(w);
-  // [wave, seconds, kills, credits, hull damage, shield damage, fps avg, fps min, max enemies, max bullets, fast flight]
+  // [Welle, Sekunden, Abschüsse, Credits, Hüllenschaden, Schildschaden, FPS-Schnitt, FPS-Minimum, max. Gegner, max. Geschosse, Schnellflug]
   dlog('game.wave', w);
   if (w[6]) TGD.metric('perf.fps', w[6], '1/s');
 }
@@ -306,7 +306,7 @@ function diagFrame(dt, raw) {
   if (G.en.length > d.enMax) d.enMax = G.en.length; if (G.bullets.length > d.bMax) d.bMax = G.bullets.length;
 }
 function diagHit(amount, sh, src) { const d = G.dg; if (!d) return; d.hl += amount; d.sl += sh; d.run.hits[src] = r1((d.run.hits[src] || 0) + amount + sh); if (amount > 0) d.last = src; }
-// credit income by source, for balancing
+// Credits nach Quelle, für das Balancing
 function cr(k, v) { G.credits += v; const d = G.dg; if (d) d.run.src[k] = Math.round((d.run.src[k] || 0) + v); }
 function diagNote(k, v) { const d = G && G.dg; if (d) d.run[k].push([G.wave, v]); }
 function diagEnd() {
@@ -323,7 +323,7 @@ function persist() { if (typeof writeTrueGamesProgress === 'function') writeTrue
 const upCost = (u, l) => Math.round(u.base * Math.pow(u.g, l) * (1 - 0.05 * perk('rabatt')));
 const spCost = (s, l) => l === 0 ? s.unlock : Math.round(s.base * Math.pow(s.g, l - 1));
 
-// ================= Audio =================
+// ================= Ton =================
 let AC = null, master = null, sfxBus = null, musBus = null, noiseBuf = null;
 function initAudio() {
   if (AC) { if (AC.state === 'suspended') AC.resume().catch(() => {}); musicStart(); return; }
@@ -342,7 +342,7 @@ function applyVol() {
   sfxBus.gain.value = o.sfx;
   musBus.gain.value = o.mus * 0.55;
 }
-// Signature coin: two bright notes, rising in pitch when coins come in quick succession
+// Münzklang: zwei helle Töne, die höher werden, wenn Münzen schnell nacheinander kommen
 let coinN = 0, coinLast = 0;
 function coin() {
   if (!AC || !save.opt.sound || AC.state !== 'running') return;
@@ -360,7 +360,7 @@ function note(bus, f, t, dur, type, vol, att, cut) {
   if (cut) { const fl = AC.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = cut; o.connect(fl); fl.connect(g); } else o.connect(g);
   g.connect(bus); o.start(t); o.stop(t + dur + 0.05);
 }
-// ---- Procedural music: one theme per sector, calm in the hangar, drums in flight, more drive at bosses
+// ---- Musik zur Laufzeit: ein Thema je Sektor, ruhig im Hangar, Schlagzeug im Flug, mehr Antrieb bei Bossen
 const SCALE = { minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], phryg: [0, 1, 3, 5, 7, 8, 10], lydian: [0, 2, 4, 6, 7, 9, 11], harm: [0, 2, 3, 5, 7, 8, 11] };
 const MUSIC = [
   { root: 45, sc: 'minor', bpm: 108, prog: [0, 5, 3, 4], arp: [0, 2, 4, 2, 7, 4, 2, 4], lead: 'square' },
@@ -451,7 +451,7 @@ function sfx(n) {
 const VIB = { tick: 12, hull: 45, special: [30, 30, 70], boss: [80, 50, 180], death: [200, 80, 350], record: [40, 60, 40, 60, 120], pick: [15, 40, 25], heart: [35, 110, 45] };
 function buzz(k) { if (!save.opt.vib) return; try { navigator.vibrate && navigator.vibrate(VIB[k] || k); } catch (e) {} }
 
-// ================= Canvas =================
+// ================= Zeichenfläche =================
 const cv = $('cv'); let ctx = cv.getContext('2d');
 let W = 400, H = 700, S = 1, DPR = 1, OX = 0, VW = 0, VH = 0, SB = 0, ST = 0;
 let stars = [], neb = null;
@@ -541,7 +541,7 @@ function ambient(dt, sp, k) {
   c.globalAlpha = 1;
 }
 
-// ================= Game state =================
+// ================= Spielzustand =================
 let state = 'menu', G = null;
 function stats() {
   const o = {};
@@ -571,7 +571,7 @@ function newRun() {
   g.dr = d && d.dr || 0; g.fireT2 = 0; g.haz = hazMult();
 }
 
-// ================= Spawning =================
+// ================= Gegner erzeugen =================
 function hpMult() { const k = G.wave - 1; return (1 + 0.09 * k + 0.0032 * k * k) * (hazOn('panzer') ? 1.3 : 1); }
 function mkEnemy(type, x, y, plain) {
   const d = ET[type], n = G.wave, hm = hpMult();
@@ -702,7 +702,7 @@ function facing(e) {
   return e.boss ? a + Math.sin(e.t * 0.9) * 1.25 : a;
 }
 
-// ================= Effects =================
+// ================= Effekte =================
 function particles(x, y, n, col, spd, life, size) {
   if (G.parts.length > 700) n = Math.min(n, 3);
   for (let i = 0; i < n; i++) {
@@ -723,7 +723,7 @@ function banner(t, s, dur) {
   banEl.style.setProperty('--d', (dur || 2.6) + 's'); banEl.classList.add('show');
 }
 
-// ================= Combat =================
+// ================= Kampf =================
 function reflect(b, cx, cy, R) {
   let nx = b.x - cx, ny = b.y - cy; const d = Math.hypot(nx, ny) || 1; nx /= d; ny /= d;
   const dot = b.vx * nx + b.vy * ny;
@@ -791,11 +791,11 @@ function kill(e, src) {
   e.dead = true;
   const g = G;
   if (e.ev) { eventKill(e); return; }
-  // combo chain: kills in quick succession raise a credit multiplier
+  // Combo: Abschüsse kurz nacheinander erhöhen einen Credit-Multiplikator
   g.combo++; g.comboT = 2.6; if (g.combo > g.comboMax) g.comboMax = g.combo;
   if (g.combo >= 10 && g.combo % 10 === 0) { callout(T('Kette ', 'Combo ') + g.combo, 'Credits ×' + fmtD(comboMult(g.combo), 2), '#ffd23f'); sfx('trick'); buzz('pick'); }
   let bonus = 0, trick = null, bankB = 0;
-  // explosions and chain lightning (indirect) give no ricochet or trick bonus; one bounce pays less than a real bank shot
+  // Explosionen und Kettenblitz (indirekt) geben keinen Querschläger- oder Trickbonus; ein Abprall bringt weniger als ein echter Bandenschuss
   if (src && src.bn > 0 && !indirect) {
     bonus = Math.ceil(e.val * (src.bn === 1 ? 0.3 : 0.5 * Math.min(src.bn, 4)) * (g.pil.bankK || 1)); bankB = bonus;
     if (src.bn >= 3) trick = T('Billardmeister', 'Billiard Master'); else if (src.bn === 2) trick = T('Doppelbande', 'Double Bank');
@@ -838,25 +838,25 @@ function kill(e, src) {
 function bossSig(e) {
   const g = G, sp = 120 + g.wave * 2, dm = 9 + g.wave * 0.6, a0 = Math.atan2(ship.y - e.y, ship.x - e.x);
   switch (e.sector) {
-    case 0: // Felsbrecher: hurls metal boulders as cover and a volley of heavy rocks
+    case 0: // Felsbrecher: wirft Metallbrocken als Deckung und eine Salve schwerer Felsen
       for (let i = -1; i <= 1; i++) g.deb.push(mkDebris(e.x + i * 70, e.y + 40, rnd(16, 22), true, 70));
       for (let i = -3; i <= 3; i++) eshot(e.x, e.y + 30, a0 + i * 0.22, sp * 0.6, dm * 1.6, true);
       break;
-    case 1: // Nebelhai: dashes sideways and drops a curtain of shots
+    case 1: // Nebelhai: schießt seitwärts und lässt einen Vorhang aus Schüssen fallen
       e.dash = 1.4; e.dv = ship.x > e.x ? 1 : -1; e.dropT = 0;
       break;
-    case 2: // Frostkoloss: ice wall that reflects your shots, plus a slow ring
+    case 2: // Frostkoloss: Eiswand, die Schüsse zurückwirft, dazu ein langsamer Ring
       for (let i = 0; i < 4; i++) g.deb.push(mkDebris(60 + i * 93, e.y + 90, 17, false, 26, true));
       for (let i = 0; i < 18; i++) eshot(e.x, e.y, i / 18 * TAU, sp * 0.55, dm);
       break;
-    case 3: // Sonnenfürst: three sweeping flame fans
+    case 3: // Sonnenfürst: drei schwenkende Flammenfächer
       for (let k = 0; k < 3; k++) setTimeout(() => { if (G === g && !e.dead) for (let i = -4; i <= 4; i++) eshot(e.x, e.y + 30, a0 + i * 0.14 + (k - 1) * 0.07, sp * 1.1, dm); }, k * 260);
       break;
-    case 4: // Schrottkönig: drone squadron and scrap cover
+    case 4: // Schrottkönig: Drohnenstaffel und Schrott als Deckung
       for (let i = -2; i <= 2; i++) if (i) { const m = mkEnemy('drohne', e.x + i * 34, e.y + 30, true); m.shoot = 0; g.en.push(m); }
       g.deb.push(mkDebris(rnd(60, W - 60), e.y + 60, 20, true, 50));
       break;
-    default: { // Leerenauge: teleports and fires a spiral
+    default: { // Leerenauge: springt umher und feuert eine Spirale
       particles(e.x, e.y, 30, e.col, 200, 0.6, 3); e.x = e.bx = rnd(80, W - 80); particles(e.x, e.y, 30, e.col, 200, 0.6, 3);
       for (let i = 0; i < 24; i++) setTimeout(() => { if (G === g && !e.dead) eshot(e.x, e.y, i * 0.55 + e.t, sp * 0.8, dm); }, i * 40);
     }
@@ -901,7 +901,7 @@ function breakRock(d) {
   if (d.met) { const v = 2 + Math.floor(G.wave / 4); cr('event', v); floatText(d.x, d.y, '+' + v, '#ffd23f'); particles(d.x, d.y, 6, '#ffd23f', 100, 0.5, 2.5); coin(); }
   else cr('fels', 1);
 }
-// ================= Events =================
+// ================= Ereignisse =================
 function startEvent(type) {
   diagNote('ev', type);
   const g = G, ev = EVENTS[type], first = !save.seen[type];
@@ -928,7 +928,7 @@ function eventKill(e) {
   }
 }
 
-// ================= Tutorial =================
+// ================= Einführung =================
 const TUT = [
   null,
   () => save.opt.aim === 'sling' ? T('Halte den Daumen unter dein Schiff – es feuert in die Gegenrichtung.', 'Hold your thumb below your ship – it fires the opposite way.') : T('Halte den Finger aufs Spielfeld – dein Schiff feuert dorthin.', 'Hold your finger on the field – your ship fires there.'),
@@ -969,7 +969,7 @@ function tutUpdate(dt) {
 }
 $('tutSkip').addEventListener('click', e => { e.stopPropagation(); if (G && G.tut) tutEnd(); });
 
-// ================= Capsules & Modules =================
+// ================= Kapseln und Module =================
 function dropCap(x, y, cls) {
   if (!cls) { const r = Math.random(); cls = r < 0.6 ? 'boost' : r < 0.85 ? 'inst' : 'mod'; }
   G.caps.push({ x, y, cls, r: 12, vy: 46 - 9 * (G.mods.magnet | 0), t: 0, ph: rnd(0, TAU) });
@@ -1055,7 +1055,7 @@ function buildHtml() {
   return head + k.map(x => `<span class="chip" style="--c:${RAR[MODS[x].r].c}">${MODS[x].n} ${roman(G.mods[x])}</span>`).join('');
 }
 
-// ================= Specials =================
+// ================= Spezialwaffen =================
 function activateSpecial() {
   if (state !== 'play' || !G || G.dead || G.sp < 100 || G.spActive > 0) return;
   const l = G.spLv; G.sp = 0; G.spReadyNotified = false;
@@ -1080,7 +1080,7 @@ function rayPath(a, maxB, maxLen, k) {
   let x = ship.x + Math.cos(a) * 24, y = ship.y + 2 + Math.sin(a) * 24, dx = Math.cos(a), dy = Math.sin(a), len = 0;
   const pts = [[x, y]];
   if (k) {
-    // curved path (spin): step through it, k = turn per unit of length
+    // gebogene Bahn (Drall): schrittweise berechnet, k = Drehung je Längeneinheit
     let ang = a, bn = 0; const step = 5, lim = maxLen || 1600; pts.marks = [];
     while (len < lim) {
       ang += k * step; x += Math.cos(ang) * step; y += Math.sin(ang) * step; len += step;
@@ -1118,7 +1118,7 @@ function nearestEnemy(x, y) {
   return best;
 }
 
-// ================= Update =================
+// ================= Aktualisieren =================
 function update(dt) {
   const g = G, st = g.st;
   g.t += dt;
@@ -1126,7 +1126,7 @@ function update(dt) {
   g.ef = eff(); g.ef2 = g.gun2 ? eff(g.gun2, true) : null;
   const edt = g.boost.slow > 0 ? dt * 0.5 : dt;
   if (g.cardsPending > 0 && !g.dead) { g.cardsPending -= dt; if (g.cardsPending <= 0) { showCards(); return; } }
-  // capsules
+  // Kapseln
   for (const c of g.caps) {
     c.t += dt; c.y += c.vy * dt; c.x += Math.sin(c.t * 2 + c.ph) * 18 * dt;
     if (c.y > ship.y + 40) c.dead = true;
@@ -1147,7 +1147,7 @@ function update(dt) {
     if (g.hull < g.st.hull * 0.25) { g.hbT = (g.hbT || 0) - dt; if (g.hbT <= 0) { g.hbT = 1.3; buzz('heart'); } }
   }
 
-  // waves
+  // Wellen
   if (g.tut) tutUpdate(dt);
   if (!g.dead && !g.tut) {
     if (g.evQ && g.between <= 0) { g.evQ.t -= dt; if (g.evQ.t <= 0) { startEvent(g.evQ.type); g.evQ = null; } }
@@ -1179,7 +1179,7 @@ function update(dt) {
     }
   }
 
-  // firing
+  // Feuern
   if (!g.dead && (g.firing || (save.opt.auto && g.aimed))) {
     g.fireT -= dt;
     let guard = 0;
@@ -1187,7 +1187,7 @@ function update(dt) {
     if (g.ef2) { g.fireT2 -= dt; let g2 = 0; while (g.fireT2 <= 0 && g2++ < 3) { g.fireT2 += 1 / g.ef2.rate; fire2(); } }
   } else { g.fireT = Math.max(0, g.fireT - dt); g.fireT2 = Math.max(0, g.fireT2 - dt); }
 
-  // special timers
+  // Zeitgeber der Spezialwaffen
   if (g.spActive > 0) {
     g.spActive -= dt;
     if (g.spId === 'laser' && !g.dead) {
@@ -1201,7 +1201,7 @@ function update(dt) {
     }
     if (g.spActive <= 0) { g.sats = []; }
   }
-  // nova
+  // Nova
   if (g.nova) {
     const nv = g.nova; nv.r += 720 * dt;
     for (const e of g.en) if (!e.dead && !nv.hit.has(e) && Math.hypot(e.x - ship.x, e.y - ship.y) < nv.r + e.r) { nv.hit.add(e); hurtEnemy(e, nv.dmg, null, true); particles(e.x, e.y, 8, '#3ef0ff', 150, 0.5, 2.5); }
@@ -1209,7 +1209,7 @@ function update(dt) {
     for (const d of g.deb) if (!d.metal && Math.hypot(d.x - ship.x, d.y - ship.y) < nv.r) breakRock(d);
     if (nv.r > Math.hypot(W, H) * 1.1) g.nova = null;
   }
-  // satellites
+  // Satelliten
   for (const s of g.sats) {
     s.a += dt * 2.2; s.x = ship.x + Math.cos(s.a) * 48; s.y = ship.y - 4 + Math.sin(s.a) * 30;
     s.cd -= dt;
@@ -1219,7 +1219,7 @@ function update(dt) {
       else s.cd = 0.1;
     }
   }
-  // missiles
+  // Raketen
   for (const m of g.missiles) {
     if (m.delay > 0) { m.delay -= dt; m.x = ship.x; m.y = ship.y; continue; }
     m.life -= dt; if (m.life <= 0) { m.dead = true; continue; }
@@ -1236,7 +1236,7 @@ function update(dt) {
     if (m.y < -60 || m.y > H + 60 || m.x < -60 || m.x > W + 60) m.dead = true;
   }
 
-  // player bullets
+  // Geschosse des Schiffs
   for (const b of g.bullets) {
     if (b.mine) { b.stopT -= dt; if (b.stopT <= 0) { b.vx *= Math.pow(0.02, dt); b.vy *= Math.pow(0.02, dt); } }
     if (b.cv) { const q = b.cv * dt, cq = Math.cos(q), sq = Math.sin(q), vx = b.vx; b.vx = vx * cq - b.vy * sq; b.vy = vx * sq + b.vy * cq; }
@@ -1244,7 +1244,7 @@ function update(dt) {
     if (b.wa) { b.wt += dt; const sp = Math.hypot(b.vx, b.vy) || 1, off = b.wa * 13 * Math.cos(b.wt * 13) * dt; b.x -= b.vy / sp * off; b.y += b.vx / sp * off; }
     if (b.bt > 0) { b.bt -= dt; if (b.bt <= 0) { b.ret = true; b.last = null; } }
     if (b.ret) {
-      // boomerang: steer back to the ship and hit again on the way
+      // Bumerang: zurück zum Schiff lenken und unterwegs noch einmal treffen
       const cur = Math.atan2(b.vy, b.vx), sp = Math.hypot(b.vx, b.vy), na = cur + clamp(angDiff(Math.atan2(ship.y - b.y, ship.x - b.x), cur), -9 * dt, 9 * dt);
       b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp; b.life = Math.max(b.life, 0.3);
       if ((b.x - ship.x) ** 2 + (b.y - ship.y) ** 2 < 22 * 22) { b.dead = true; continue; }
@@ -1316,7 +1316,7 @@ function update(dt) {
     }
   }
 
-  // enemies
+  // Gegner
   for (const e of g.en) {
     if (e.dead) continue;
     if (e.slowT > 0) e.slowT -= dt;
@@ -1381,7 +1381,7 @@ function update(dt) {
   }
   if (g.boss) $('bossI').style.width = Math.max(0, g.boss.hp / g.boss.mhp * 100) + '%';
 
-  // enemy bullets
+  // Geschosse der Gegner
   const aegis = g.spActive > 0 && g.spId === 'aegis';
   for (const b of g.eb) {
     if (b.dead) continue;
@@ -1406,21 +1406,21 @@ function update(dt) {
     }
   }
 
-  // debris
+  // Trümmer
   for (const d of g.deb) {
     if (d.dead) continue;
     d.y += d.vy * dt; d.rot += d.vr * dt; if (d.flash > 0) d.flash -= dt;
     if (d.vx) { d.x += d.vx * dt; if ((d.x < d.r && d.vx < 0) || (d.x > W - d.r && d.vx > 0)) d.vx = -d.vx; }
     if (d.y > H + 60) d.dead = true;
   }
-  // particles & fx
+  // Partikel und Effekte
   for (const p of g.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.97; p.vy *= 0.97; p.life -= dt; }
   for (const r of g.rings) r.t += dt;
   for (const f of g.fx) { f.t -= dt; f.y -= 30 * dt; }
   for (const w of g.wallFlash) w.t -= dt;
   for (const z of g.zaps) z.t -= dt;
 
-  // cleanup
+  // Aufräumen
   g.bullets = g.bullets.filter(b => !b.dead);
   g.eb = g.eb.filter(b => !b.dead);
   g.en = g.en.filter(e => !e.dead);
@@ -1432,7 +1432,7 @@ function update(dt) {
   g.wallFlash = g.wallFlash.filter(w => w.t > 0);
   g.zaps = g.zaps.filter(z => z.t > 0);
 }
-// ----- projectile traits -----
+// ----- Eigenschaften der Geschosse -----
 let indirect = 0;
 function blast(x, y, R, dm, excl, src) {
   const g = G;
@@ -1514,7 +1514,7 @@ function bossUpdate(e, dt) {
   }
 }
 
-// ================= Draw =================
+// ================= Zeichnen =================
 const colorOf = () => COLORS.find(c => c.id === save.color) || COLORS[0];
 const shapeOf = id => SHAPES.find(s => s.id === id) || SHAPES[0];
 function poly(c, pts) { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); }
@@ -1536,14 +1536,14 @@ function drawShip(c, x, y, sc, shId, coId, aim, t) {
   gr.addColorStop(0, co.a); gr.addColorStop(1, co.b);
   poly(c, sh.pts); c.fillStyle = gr; c.fill();
   c.lineWidth = 1.4; c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineJoin = 'round'; c.stroke();
-  // panel shading
+  // Schattierung der Platten
   c.save(); poly(c, sh.pts); c.clip();
   c.fillStyle = 'rgba(5,8,19,.28)'; c.fillRect(0, -40, 40, 80);
   c.restore();
-  // cockpit
+  // Cockpit
   c.fillStyle = '#0a1026'; c.beginPath(); c.ellipse(0, -14, 3, 5.5, 0, 0, TAU); c.fill();
   c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(-0.9, -15.5, 1, 2.4, 0, 0, TAU); c.fill();
-  // turret
+  // Geschützturm
   c.translate(0, 5); c.rotate(aim + PI / 2);
   c.fillStyle = '#e6eeff'; c.fillRect(-2.6, -24, 5.2, 20);
   c.fillStyle = co.a; c.fillRect(-2.6, -25, 5.2, 3);
@@ -1793,7 +1793,7 @@ function render(dt) {
   const shk = save.opt.shake ? g.shake : 0, sx = shk ? rnd(-shk, shk) * 0.5 : 0, sy = shk ? rnd(-shk, shk) * 0.5 : 0;
   c.setTransform(DPR * S, 0, 0, DPR * S, DPR * (OX + sx * S), DPR * sy * S);
 
-  // walls
+  // Wände
   c.globalCompositeOperation = 'lighter';
   for (const x of [0, W]) {
     const gr = c.createLinearGradient(x, 0, x + (x ? -14 : 14), 0);
@@ -1808,10 +1808,10 @@ function render(dt) {
   }
   c.globalCompositeOperation = 'source-over';
 
-  // aim guide
+  // Ziellinie
   const sling = save.opt.aim === 'sling';
   if (!g.dead && sling && !g.firing) {
-    // thumb zone hint under the ship
+    // Hinweis auf die Daumenzone unter dem Schiff
     const zy = ship.y + 70, pul = 0.5 + 0.5 * Math.sin(g.t * 3);
     c.strokeStyle = 'rgba(255,255,255,' + (g.wave <= 2 ? 0.1 + 0.12 * pul : 0.07) + ')'; c.lineWidth = 2;
     c.beginPath(); c.arc(ship.x, ship.y, 70, 0.15 * PI, 0.85 * PI); c.stroke();
@@ -1839,7 +1839,7 @@ function render(dt) {
   for (const e of g.en) drawEnemy(e);
 
   c.globalCompositeOperation = 'lighter';
-  // enemy bullets
+  // Geschosse der Gegner
   for (const b of g.eb) {
     if (b.orb) {
       const pr = b.r + Math.sin(b.t * 10) * 1.5;
@@ -1851,7 +1851,7 @@ function render(dt) {
     c.fillStyle = 'rgba(255,80,110,.35)'; c.beginPath(); c.arc(b.x, b.y, b.r + 3, 0, TAU); c.fill();
     c.fillStyle = '#ffd0da'; c.beginPath(); c.arc(b.x, b.y, b.r * 0.6, 0, TAU); c.fill();
   }
-  // player bullets
+  // Geschosse des Schiffs
   c.lineCap = 'round';
   for (const b of g.bullets) {
     const col = b.bn ? '#ffd23f' : b.frag ? '#d9a6ff' : co.a, k = b.kind;
@@ -1877,7 +1877,7 @@ function render(dt) {
     c.strokeStyle = col + '66'; c.lineWidth = k === 'lanze' ? 5 : 6; c.beginPath(); c.moveTo(tx, ty); c.lineTo(b.x, b.y); c.stroke();
     c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.moveTo(tx, ty); c.lineTo(b.x, b.y); c.stroke();
   }
-  // chain lightning
+  // Kettenblitz
   if (g.zaps.length) {
     c.globalCompositeOperation = 'lighter'; c.lineJoin = 'round';
     for (const z of g.zaps) {
@@ -1887,13 +1887,13 @@ function render(dt) {
     }
     c.globalCompositeOperation = 'source-over';
   }
-  // missiles
+  // Raketen
   for (const m of g.missiles) {
     if (m.delay > 0) continue;
     const a = Math.atan2(m.vy, m.vx);
     c.strokeStyle = '#ffe0b0'; c.lineWidth = 3; c.beginPath(); c.moveTo(m.x - Math.cos(a) * 8, m.y - Math.sin(a) * 8); c.lineTo(m.x, m.y); c.stroke();
   }
-  // laser
+  // Laser
   if (g.spActive > 0 && g.spId === 'laser' && !g.dead) {
     const pts = rayPath(g.aim, 4, 0), wob = 1 + Math.sin(g.t * 50) * 0.2;
     for (const [lw, col] of [[22 * wob, co.a + '33'], [9 * wob, co.a + 'aa'], [3, '#ffffff']]) {
@@ -1902,7 +1902,7 @@ function render(dt) {
     }
   }
   c.lineCap = 'butt';
-  // nova
+  // Nova
   if (g.nova) {
     const r = g.nova.r, k = Math.max(0, 1 - r / (Math.hypot(W, H) * 1.1));
     c.strokeStyle = 'rgba(62,240,255,' + 0.35 * k + ')'; c.lineWidth = 30; c.beginPath(); c.arc(ship.x, ship.y, r, 0, TAU); c.stroke();
@@ -1910,10 +1910,10 @@ function render(dt) {
   }
   c.globalCompositeOperation = 'source-over';
 
-  // ship
+  // Schiff
   if (!g.dead) {
     drawShip(c, ship.x, ship.y, 1, save.shape, save.color, g.aim, g.t);
-    // shield shimmer
+    // Schildschimmer
     if (g.shield > 0) {
       c.globalCompositeOperation = 'lighter';
       c.strokeStyle = 'rgba(62,180,255,' + (0.12 + 0.25 * g.shield / g.shMax) * (g.shieldDelay > 2.2 ? 2.5 : 1) + ')';
@@ -1935,7 +1935,7 @@ function render(dt) {
     }
   }
 
-  // particles
+  // Partikel
   c.globalCompositeOperation = 'lighter';
   for (const p of g.parts) { c.globalAlpha = Math.max(0, p.life / p.max); c.fillStyle = p.col; c.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
   c.globalAlpha = 1;
@@ -1945,7 +1945,7 @@ function render(dt) {
   }
   c.globalAlpha = 1;
   c.globalCompositeOperation = 'source-over';
-  // float texts
+  // Schwebende Texte
   c.font = '700 14px "Chakra Petch", system-ui, sans-serif'; c.textAlign = 'center';
   for (const f of g.fx) { c.globalAlpha = Math.min(1, f.t * 2); c.fillStyle = f.col; c.fillText(f.txt, clamp(f.x, 70, W - 70), Math.max(f.y, 110)); }
   c.globalAlpha = 1;
@@ -1958,7 +1958,7 @@ function render(dt) {
     c.restore();
   }
 
-  // field mask outside walls on wide screens
+  // Abdeckung außerhalb der Wände auf breiten Bildschirmen
   c.setTransform(1, 0, 0, 1, 0, 0);
   { const hh = (ST + 84) * DPR, gr = c.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, 'rgba(5,8,19,.85)'); gr.addColorStop(1, 'rgba(5,8,19,0)'); c.fillStyle = gr; c.fillRect(0, 0, cv.width, hh); }
   if (OX > 1) { c.fillStyle = 'rgba(5,8,19,.72)'; c.fillRect(0, 0, OX * DPR, cv.height); c.fillRect(cv.width - OX * DPR, 0, OX * DPR, cv.height); }
@@ -1969,7 +1969,7 @@ function render(dt) {
   }
 }
 
-// ================= HUD =================
+// ================= Anzeige im Flug =================
 const hullI = $('hullB').firstElementChild, shI = $('shB').firstElementChild, spBtn = $('spBtn');
 let hudCache = {};
 function setIf(key, val, fn) { if (hudCache[key] !== val) { hudCache[key] = val; fn(val); } }
@@ -1994,7 +1994,7 @@ function hud() {
   setIf('spst', act ? 'a' : g.sp >= 100 ? 'r' : 'n', v => { spBtn.classList.toggle('active', v === 'a'); spBtn.classList.toggle('ready', v === 'r'); });
 }
 
-// ================= Flow =================
+// ================= Ablauf =================
 function show(id, on) { $(id).hidden = !on; }
 function startRun() {
   initAudio();
@@ -2099,7 +2099,7 @@ addEventListener('keydown', e => {
   if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'play') pauseGame();
 });
 
-// ================= Input =================
+// ================= Eingabe =================
 let pid = null;
 function setAim(e) {
   if (!G) return;
@@ -2123,7 +2123,7 @@ let tapStart = null;
 const release = e => {
   if (e.pointerId !== pid) return;
   pid = null; if (G) G.firing = false;
-  // quick tap on the own ship fires the special weapon
+  // kurzes Tippen auf das eigene Schiff löst die Spezialwaffe aus
   if (tapStart && G && performance.now() - tapStart.t < 280 && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) < 12) {
     const lx = (e.clientX - OX) / S, ly = e.clientY / S;
     if (Math.hypot(lx - ship.x, ly - ship.y) < 38) activateSpecial();
@@ -2355,7 +2355,7 @@ function diagAction(k, b) {
   const fallback = () => { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); done(ok ? T('Kopiert', 'Copied') : T('Nicht möglich', 'Not possible')); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => done(T('Kopiert', 'Copied')), fallback); else fallback();
 }
-// Band while diagnostics run (hangar and menus; in flight the small DIAG marker)
+// Band, solange die Diagnose läuft (Hangar und Menüs; im Flug das kleine Zeichen DIAG)
 let bandSt = '';
 function diagBand() {
   const el = $('diagBand'); if (!el) return;
@@ -2450,7 +2450,7 @@ $('list').addEventListener('click', e => {
   persist(); renderHangar();
 });
 
-// hangar preview
+// Vorschau im Hangar
 const prev = $('prev'), pctx = prev.getContext('2d');
 function drawPreview(t) {
   const r = prev.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
@@ -2468,7 +2468,7 @@ function drawPreview(t) {
   drawShip(pctx, cx, cy + Math.sin(t * 1.5) * 2 * sc, sc, save.shape, save.color, -PI / 2 + Math.sin(t * 0.9) * 0.9, t);
 }
 
-// ================= Missions, ranks, achievements =================
+// ================= Missionen, Ränge, Erfolge =================
 const MIS = [
   { id: 'kills', t: 'Zerstöre {n} Gegner', key: 'kills', base: 60 },
   { id: 'bank', t: 'Erziele {n} Querschläger-Kills', key: 'bank', base: 15 },
@@ -2550,10 +2550,10 @@ function runVal(key) {
 }
 function misLive(m) { const d = misDef(m.id); return d.run ? Math.max(m.prog, runVal(d.key)) : m.prog + runVal(d.key); }
 const achVal = a => a.k === 'best' ? save.best : (save.stats[a.k] | 0);
-// German originals, kept before the English overlay replaces them (for the bilingual progress file)
+// Deutsche Originale, gesichert bevor die englische Überlagerung sie ersetzt (für die zweisprachige Fortschrittsdatei)
 const DE_ACH = Object.fromEntries(ACH.map(a => [a.id, a.t])), DE_RANKS = RANK_NAMES.slice();
-// Optional progress file for the TrueGames launcher. Unused in a normal browser; the game never depends on it.
-// unlockedAt = first time an achievement was reached (not when its credits were claimed).
+// Freiwillige Fortschrittsdatei für die TrueGames-App. Im normalen Browser ungenutzt; das Spiel hängt nie davon ab.
+// unlockedAt = erster Zeitpunkt, an dem ein Erfolg erreicht wurde (nicht das Abholen der Credits).
 function writeTrueGamesProgress() {
   try {
     const X = window.QS_EN || {}, now = new Date().toISOString(), cut = t => String(t).slice(0, 60);
@@ -2606,7 +2606,7 @@ function claim(b) {
   else toast('+' + fmtN(pay) + ' Credits', label, '#ffd23f', ['+' + fmtN(pay) + ' Credits']);
 }
 
-// ================= Daily reward =================
+// ================= Tägliche Belohnung =================
 const DAILY = [50, 75, 100, 150, 200, 300, 500];
 const dayStr = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
 function checkDaily() {
@@ -2626,7 +2626,7 @@ function checkDaily() {
   show('daily', true);
 }
 
-// ================= Reward slot =================
+// ================= Belohnungs-Slot =================
 const SYM = {
   gem: '<svg viewBox="0 0 40 40"><path d="M20 3 L35 20 L20 37 L5 20 Z" fill="#ffd23f" stroke="#fff3b0" stroke-width="2"/><path d="M20 3 L26 20 L20 37 L14 20 Z" fill="#ffe27a"/></svg>',
   star: '<svg viewBox="0 0 40 40"><path d="M20 3 L25 15 L38 16 L28 25 L31 38 L20 31 L9 38 L12 25 L2 16 L15 15 Z" fill="#3ef0ff" stroke="#d8fcff" stroke-width="2" stroke-linejoin="round"/></svg>',
@@ -2674,7 +2674,7 @@ $('spin').addEventListener('click', () => {
   }, 2050);
 });
 
-// ================= FX overlay (confetti, coins) =================
+// ================= Effektebene (Konfetti, Münzen) =================
 const fxc = $('fx'), fctx = fxc.getContext('2d');
 let fxP = [], fxCoins = [], fxDirty = false;
 function fxSize() { fxc.width = Math.round(VW * DPR); fxc.height = Math.round(VH * DPR); }
@@ -2711,7 +2711,7 @@ function drawFx(dt) {
   fxCoins = fxCoins.filter(k => !k.done);
 }
 
-// ================= Install (PWA) =================
+// ================= Installieren (PWA) =================
 let deferredPrompt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('installBtn').hidden = false; });
 $('installBtn').addEventListener('click', async () => {
@@ -2721,7 +2721,7 @@ $('installBtn').addEventListener('click', async () => {
 });
 try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 
-// ================= Loop =================
+// ================= Hauptschleife =================
 let last = performance.now();
 function frame(now) {
   const last0 = last, dt = Math.min(0.033, (now - last) / 1000); last = now;
@@ -2734,7 +2734,7 @@ function frame(now) {
   } catch (err) { console.error(err); }
   requestAnimationFrame(frame);
 }
-// English overlay: merge lang-en.js into the data tables (by id, key or index)
+// Englische Überlagerung: lang-en.js in die Datentabellen einmischen (nach id, Schlüssel oder Index)
 function applyEN(X) {
   if (!X) return;
   const byId = (arr, o) => { for (const it of arr) if (it && o[it.id]) Object.assign(it, o[it.id]); };
@@ -2759,7 +2759,7 @@ function boot(data) {
   renderHangar();
   checkDaily();
   if (TGD) {
-    // ?diag=1 asks once to switch diagnostics on
+    // ?diag=1 fragt einmal, ob die Diagnose eingeschaltet werden soll
     if (/[?&]diag=1\b/.test(location.search) && !diagOn() && confirm(T('Diagnose einschalten? Das Spiel speichert dann technische Einträge in diesem Browser. Details unter Optionen.', 'Switch on diagnostics? The game then stores technical entries in this browser. Details under Options.'))) { TGD.start(); dlog('game.start', { v: DIAG_VER, lang: EN ? 'en' : 'de' }); }
     diagBand();
   }

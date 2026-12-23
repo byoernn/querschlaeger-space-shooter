@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Querschläger">
 <link rel="manifest" href="manifest.json">
 <script>
-// Language: saved choice, else the device language (German → de, everything else → en)
+// Sprache: gespeicherte Wahl, sonst die Gerätesprache (Deutsch → de, alles andere → en)
 (function () {
   var l; try { l = JSON.parse(localStorage.getItem('querschlaeger.v1')).opt.lang; } catch (e) {}
   if (l !== 'de' && l !== 'en') l = /^de\b/i.test(navigator.language || '') ? 'de' : 'en';

@@ -1,5 +1,5 @@
-// English texts. Applied by game.js when the page language is "en".
-// Tables are matched by id (arrays of objects), by key (objects) or by index (plain arrays).
+// Englische Texte. game.js wendet sie an, wenn die Seitensprache "en" ist.
+// Tabellen werden zugeordnet nach id (Listen von Objekten), nach Schlüssel (Objekte) oder nach Index (einfache Listen).
 window.QS_EN = {
   html: {
     '#tutSkip': 'Skip intro',

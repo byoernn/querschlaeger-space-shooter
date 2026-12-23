@@ -94,31 +94,31 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 
 ### Abschnitte in `game.js`
 
-| Abschnitt | Aufgabe |
+| Abschnitt (Kommentar `// ===== … =====`) | Aufgabe |
 | --- | --- |
-| Helpers | Hilfsfunktionen, Sprache (`T`, `fmtN`, `fmtD`) |
-| Data | Tabellen: `UPS`, `SPECIALS`, `GUNS`, `DEF`, `PARTS`, `PILOTS`, `HAZ`, `PERKS`, `SHAPES`, `COLORS`, `ET`, `INTEL`, `ELITE`, `SECTORS`, `BOOSTS`, `INSTANTS`, `MODS`, `SYN`, `EVENTS` |
-| Save | Spielstand laden und speichern |
-| Diagnostics | Diagnose nach TrueGames-Standard mit Balancing-Daten der Flüge |
-| Audio | Effekte, Münzklang, Musik je Sektor |
-| Canvas | Größe, Sterne, Nebel, Atmosphäre je Sektor |
-| Game state | `newRun()` baut den Zustand eines Flugs |
-| Spawning | Wellen, Gegner, Bosse, Trümmer |
-| Combat | Geschosse, Treffer, Abschüsse, Schaden am Schiff |
-| Events | Schatzfrachter, Meteorschauer, Versorgungskiste |
-| Tutorial | Einführung in 6 Schritten |
-| Capsules & Modules | Kapseln, Boosts, Modulwahl |
-| Specials | Die 5 Spezialwaffen |
-| Update | Spielschleife je Bild |
-| Draw | Zeichnen von Feld, Gegnern, Geschossen, Ziellinie |
-| HUD | Anzeigen im Flug |
-| Flow | Start, Ende, Pause, Abrechnung |
-| Input | Pointer-Steuerung |
+| Hilfsfunktionen | Sprache (`T`, `fmtN`, `fmtD`) |
+| Daten | Tabellen: `UPS`, `SPECIALS`, `GUNS`, `DEF`, `PARTS`, `PILOTS`, `HAZ`, `PERKS`, `SHAPES`, `COLORS`, `ET`, `INTEL`, `ELITE`, `SECTORS`, `BOOSTS`, `INSTANTS`, `MODS`, `SYN`, `EVENTS` |
+| Spielstand | Laden und speichern |
+| Diagnose | Diagnose nach TrueGames-Standard mit Balancing-Daten der Flüge |
+| Ton | Effekte, Münzklang, Musik je Sektor |
+| Zeichenfläche | Größe, Sterne, Nebel, Atmosphäre je Sektor |
+| Spielzustand | `newRun()` baut den Zustand eines Flugs |
+| Gegner erzeugen | Wellen, Gegner, Bosse, Trümmer |
+| Kampf | Geschosse, Treffer, Abschüsse, Schaden am Schiff |
+| Ereignisse | Schatzfrachter, Meteorschauer, Versorgungskiste |
+| Einführung | Einführung in 6 Schritten |
+| Kapseln und Module | Kapseln, Boosts, Modulwahl |
+| Spezialwaffen | Die 5 Spezialwaffen |
+| Aktualisieren | Spielschleife je Bild |
+| Zeichnen | Zeichnen von Feld, Gegnern, Geschossen, Ziellinie |
+| Anzeige im Flug | Anzeigen im Flug |
+| Ablauf | Start, Ende, Pause, Abrechnung |
+| Eingabe | Pointer-Steuerung |
 | Hangar | Tabs, Käufe, Optionen |
-| Missions, ranks, achievements | Missionen, Rang, Erfolge, `truegames.progress` |
-| Daily reward, Reward slot | Tägliche Belohnung, Belohnungs-Dreh |
-| FX overlay | Konfetti und fliegende Münzen |
-| Loop | `frame()` und `boot()` |
+| Missionen, Ränge, Erfolge | Missionen, Rang, Erfolge, `truegames.progress` |
+| Tägliche Belohnung, Belohnungs-Slot | Tägliche Belohnung, Belohnungs-Dreh |
+| Effektebene | Konfetti und fliegende Münzen |
+| Hauptschleife | `frame()` und `boot()` |
 
 ### Wichtige Funktionen
 
@@ -288,7 +288,6 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 
 | Thema | Risiko oder Schuld | Gegenmaßnahme |
 | --- | --- | --- |
-| Code-Kommentare | Die Kommentare in `game.js` sind auf Englisch. Die Schreibregeln verlangen Deutsch. | Vorschlag: Kommentare schrittweise übersetzen. |
 | Sprachkataloge | Texte stehen im Code (`T()`) und in `lang-en.js`. Die Schreibregeln verlangen `de.json` und `en.json`. | Vorschlag: Bei der nächsten Sprache auf Kataloge umstellen. |
 | Eine große Datei | `game.js` hat etwa 2.700 Zeilen. | Abschnitte mit klaren Überschriften. Vorschlag: Aufteilen in Module ohne Build. |
 | Balancing | Ein Protokoll vom 21.12.2026 zeigte zu viele Credits und Kapseln ab Welle 8. Die Änderungen vom 22.12.2026 sind noch nicht im Spiel geprüft. | Neue Diagnoseprotokolle mit Credits nach Quelle auswerten. |
