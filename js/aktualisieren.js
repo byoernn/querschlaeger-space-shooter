@@ -54,6 +54,7 @@ function update(dt) {
       banner(msg('welle_geschafft', { n: g.wave }), '+' + bonus + msg('credits_bonus'), 2.2);
       g.between = g.fast ? 0.9 : 2.4;
       if (g.wave % 5 === 0 || g.wave === 2) { g.cardsPending = 1.1; g.between = Math.max(g.between, 1.6); }
+      snapRun('end');
     }
     g.debrisT -= dt;
     if (g.debrisT <= 0) {

@@ -239,8 +239,8 @@ function parseBackup(text) {
   let d; try { d = JSON.parse(text); } catch (e) { return null; }
   if (!d || d.game !== GAME_ID || d.v !== SAVE_FILE_V) return null;
   const sv = d.save;
-  if (!sv || typeof sv !== 'object' || Array.isArray(sv) || typeof sv.credits !== 'number' || typeof sv.best !== 'number') return null;
-  return sv;
+  if (!sv || typeof sv !== 'object' || Array.isArray(sv) || !(sv.credits >= 0) || !(sv.best >= 0) || typeof sv.credits !== 'number' || typeof sv.best !== 'number') return null;
+  return cleanSave(sv);
 }
 function restoreSave(b) {
   if (!window.TGDiag) { saveFileNote(b, msg('nicht_moeglich')); return; }

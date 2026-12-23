@@ -1,6 +1,6 @@
 # Querschläger – Architektur
 
-Stand: 22.12.2026 · Status: Entwurf · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 23.12.2026 · Status: Entwurf · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 Dieses Dokument beschreibt den technischen Aufbau von Querschläger. Regeln, Bildschirme und Inhalte beschreibt [spiel.md](spiel.md).
 
@@ -154,7 +154,13 @@ Reihenfolge beim Laden: `grundlagen`, `spielstand`, `ton`, `flug`, `aktualisiere
 5. Nach Welle 2 und jeder 5. Welle wählt die Person ein Modul.
 6. Jede 5. Welle bringt einen Boss, jede 10. einen Sektorboss mit 3 Phasen.
 7. Wenn die Hülle leer ist, zeigt `showOver()` das Ergebnis.
-8. `bankRun()` bucht Credits, Statistik, Missionen und EP. Danach speichert `persist()`.
+8. `bankRun()` bucht Credits, Statistik, Missionen und EP. Es löscht den Zwischenstand. Danach speichert `persist()`.
+
+### Flug fortsetzen
+
+1. `snapRun()` schreibt den Zwischenstand nach `save.run`: am Ende jeder Welle, beim Start jeder Welle ab Welle 2 und in `die()`.
+2. `boot()` ruft `checkRun()` auf. Wenn `save.run` gesetzt ist, erscheint „Flug unterbrochen“ oder das Ergebnis.
+3. `restoreRun()` baut `G` aus `newRun()` und dem Zwischenstand auf. Gegner und Geschosse speichert das Spiel nicht.
 
 ### Speichern
 
@@ -202,9 +208,9 @@ So veröffentlichst du eine neue Version:
 | `truegames.diag.v1` | Diagnosepuffer des Kernmoduls, nur solange die Diagnose läuft, höchstens 400 KB |
 | `truegames.progress` | Fortschrittsdatei für die TrueGames-App |
 
-`loadSave()` ergänzt fehlende Felder aus `defSave()`. So bleiben alte Spielstände nach Updates gültig.
+`loadSave()` ruft `cleanSave()` auf. Es ergänzt fehlende Felder aus `defSave()` und prüft jedes Feld. Ein falscher Typ oder eine unbekannte ID fällt auf den Standard zurück. So bleiben alte Spielstände nach Updates gültig.
 
-Die Spielstand-Datei sichert `querschlaeger.v1` als JSON-Datei `{ game: 'querschlaeger', v: 1, savedAt, save }`. Sichern und Laden nutzen `saveFile()` und `openFile()` aus der Kern-Kopie `tg-diag.js`. Im Browser ist das ein Download und die Dateiauswahl, in der TrueGames-App ab Version 2 der Android-Dialog. Laden prüft `game`, `v`, `credits` und `best`, fragt nach und lädt dann die Seite neu.
+Die Spielstand-Datei sichert `querschlaeger.v1` als JSON-Datei `{ game: 'querschlaeger', v: 1, savedAt, save }`. Sichern und Laden nutzen `saveFile()` und `openFile()` aus der Kern-Kopie `tg-diag.js`. Im Browser ist das ein Download und die Dateiauswahl, in der TrueGames-App ab Version 2 der Android-Dialog. Laden prüft `game`, `v`, `credits` und `best`, danach mit `cleanSave()` jedes weitere Feld. Es fragt nach und lädt dann die Seite neu.
 
 ### Fortschrittsdatei `truegames.progress` (v1)
 
@@ -230,7 +236,7 @@ Die Diagnose folgt dem TrueGames-Standard (`docs/diagnose.md` in truegames-core)
 | `game.start` | Version des Protokolls, Sprache |
 | `game.wave` | Je Welle: Welle, Sekunden, Abschüsse, Credits, Hüllen- und Schildschaden, Bildrate, Höchstzahl Gegner und Geschosse, Schnellflug. Dazu der Messwert `perf.fps`. |
 | `game.run` | Je Flug: Gerätegröße, Ende, Credits nach Quelle, Schaden nach Quelle |
-| `game.cfg` | Ausgangslage des Flugs: Upgrades, Geschütze, Pilot, Ausrüstung, Erschwernisse |
+| `game.cfg` | Ausgangslage des Flugs: Upgrades, Geschütze, Pilot, Ausrüstung, Erschwernisse. `res` ist die Welle, nach der ein Zwischenstand fortgesetzt wurde, sonst 0. |
 | `game.cards`, `game.caps`, `game.ev`, `game.boss` | Modulwahl, Kapseln, Ereignisse, Bosszeiten |
 | `game.buy`, `game.income` | Käufe und Credits im Hangar |
 
@@ -280,6 +286,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 23.12.2026 | GitHub Pages abgeschaltet, ohne Übernahme der Spielstände | Eine Adresse, eigene Origin | Übernahme-Knopf auf der alten Seite |
 | 23.12.2026 | Sprachkataloge `lang/de.json` und `lang/en.json`, beide vor dem Start geladen | Schreibregeln: keine Spieltexte im Code; eine neue Sprache braucht nur eine Datei | Texte im Code mit `T()`, Katalog nur bei Bedarf laden |
 | 23.12.2026 | Spielstand-Datei zum Sichern und Laden | Der Speicher einer WebView kann verloren gehen; Gerätewechsel | Sicherung über ein Konto (braucht einen Server) |
+| 23.12.2026 | Zwischenstand je Welle, Fortsetzen am Wellenanfang | Kein Verlust beim Schließen; kleiner Datensatz, keine doppelten Credits | Ganzes Spielfeld speichern; nur abrechnen |
 | 23.12.2026 | `game.js` in 10 klassische Skripte unter `js/` aufgeteilt | Kleinere Dateien, kein Build, Code bleibt unverändert | ES-Module (geteilte Variablen wie `save` und `G` lassen sich über Importe nicht neu zuweisen) |
 | 22.12.2026 | Deploy über Cloudflare Workers Builds: jeder Push auf `main` führt `npx wrangler deploy` aus | Wie die anderen TrueGames-Spiele; `wrangler deploy` mit Static Assets scheitert in Cloud-Sessions am Proxy | Deploy aus der Session mit eingebetteten Dateien (Notlösung vom 22.12.2026, entfernt) |
 | 22.12.2026 | Versand an `truegames-diag` über den eigenen Worker, Route ohne Kernimport nachgebaut (wie `handleDiag`) | Entscheidung des Inhabers; das Spiel hat keinen Bundler | `handleDiag` aus dem Kern mit Build |
@@ -290,7 +297,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | --- | --- |
 | Ein Flug mit 49 Geschossen läuft auf einem HMD Skyline mit mindestens 30 Bildern pro Sekunde. | Diagnoseprotokoll vom 21.12.2026: Schnitt 60, Minimum 30. |
 | Die englische Version zeigt keinen deutschen Text. | Playwright-Test durchsucht alle Tabs und das Ergebnis nach deutschen Wörtern. |
-| Einführung, Ereignisse, Geschütze, Gegner, Ausrüstung, Bosse und Diagnose laufen ohne JavaScript-Fehler. | `node tests/alle.js`, 10 Playwright-Tests mit Pixel-7-Emulation (`tests/README.md`). |
+| Einführung, Ereignisse, Geschütze, Gegner, Ausrüstung, Bosse und Diagnose laufen ohne JavaScript-Fehler. | `node tests/alle.js`, 14 Playwright-Tests mit Pixel-7-Emulation (`tests/README.md`). |
 | Ohne Netz startet das Spiel nach dem ersten Besuch. | Service Worker cacht `FILES`. |
 | Das Spiel stellt keine Anfrage an fremde Hosts. | Playwright-Test zählt externe Anfragen: 0. |
 
@@ -347,3 +354,4 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | Upgrade | Dauerhafte Verbesserung im Hangar, zum Beispiel Hülle oder Schaden. |
 | Welle | Gruppe von Gegnern. Nach jeder Welle gibt es einen Bonus. |
 | WebView | Eingebetteter Browser in einer App, hier in der TrueGames-App. |
+| Zwischenstand | Stand des laufenden Flugs in `save.run`. Damit setzt die Person einen unterbrochenen Flug fort oder rechnet ihn ab. |

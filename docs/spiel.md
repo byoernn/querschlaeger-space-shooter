@@ -42,6 +42,17 @@ Die Person fliegt Welle um Welle, bis die Hülle des Schiffs leer ist. Jeder Flu
 - Jede 10. Welle bringt einen Sektorboss mit 3 Phasen. Sein goldener Schwachpunkt sitzt hinten. Treffer dort zählen 2,5-fach.
 - Wenn die Person einen Sektor zum ersten Mal erreicht, bekommt sie 60 Credits je Sektornummer.
 
+### Zwischenstand
+
+Das Spiel speichert den Flug nach jeder Welle und beim Start jeder Welle ab Welle 2.
+
+- Wenn das Spiel im Flug geschlossen wird, fragt es beim nächsten Start: „Weiterfliegen“ oder „Abrechnen“.
+- **Weiterfliegen:** Der Flug beginnt am Anfang der unterbrochenen Welle. Credits, Module, Hülle, Schild und Spezialwaffe haben den Stand vom Beginn dieser Welle.
+- **Abrechnen:** Die Person bekommt Credits, EP, Rekord und Missionen bis zum Zwischenstand, wie bei „Flug beenden“.
+- Credits aus einer unterbrochenen Welle zählen nicht.
+- Wenn das Schiff schon zerstört war, zeigt das Spiel beim Start das Ergebnis.
+- Welle 1 und die Einführung haben keinen Zwischenstand.
+
 ### Schnellflug
 
 Wenn die Welle mindestens 2 unter dem Rekord liegt, kommen die Gegner schneller. Upgrade „Triebwerk“ legt das Tempo fest.
@@ -73,6 +84,7 @@ Abschüsse lassen mit 5 % Chance eine Kapsel fallen. Das Modul Bergungsdrohne er
 | Hangar | Schiff, Credits, Rekord, Startknopf, Sektorkarte, Tabs |
 | Flug | Spielfeld, Balken für Hülle, Schild und Generator, Welle, Credits, Kette, Spezialknopf, Pause |
 | Pause | Welle, Credits, aktueller Build, Weiter, Flug beenden |
+| Flug unterbrochen | Welle und Credits des Zwischenstands, Weiterfliegen, Abrechnen |
 | Modulwahl | 3 Karten mit Seltenheit, Stufe und Wirkung, Neu würfeln |
 | Ergebnis | Welle, Abschüsse, Querschläger, Credits, EP, Rang, Missionen, Belohnungs-Dreh |
 | Tägliche Belohnung | 7 Tage, 50 bis 500 Credits. Erscheint erst nach dem 1. Flug, beim Start oder bei der Rückkehr in den Hangar |

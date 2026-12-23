@@ -4,13 +4,14 @@
 
 // ================= Ablauf =================
 function show(id, on) { $(id).hidden = !on; }
-function startRun() {
+function startRun(run) {
   initAudio();
-  newRun(); hudCache = {}; setSector(0);
+  if (run) restoreRun(run); else newRun();
+  hudCache = {}; setSector(G.sec);
   tutShow();
   G.syn = synList();
-  for (let i = 0; i < perk('start'); i++) { const k = pickMods(1)[0]; if (k) addMod(k); }
-  if (save.rank >= 12) { const k = pickMods(1)[0]; if (k) { addMod(k); setTimeout(() => G && toast(msg('startmodul') + MODS[k].n, MODS[k].d, RAR[MODS[k].r].c, [MODS[k].n]), 600); } }
+  if (!run) for (let i = 0; i < perk('start'); i++) { const k = pickMods(1)[0]; if (k) addMod(k); }
+  if (!run && save.rank >= 12) { const k = pickMods(1)[0]; if (k) { addMod(k); setTimeout(() => G && toast(msg('startmodul') + MODS[k].n, MODS[k].d, RAR[MODS[k].r].c, [MODS[k].n]), 600); } }
   diagStart(); $('rec').hidden = !diagOn(); if (diagOn()) $('rec').textContent = 'DIAG ' + TGD.run;
   state = 'play';
   show('hangar', false); show('over', false); show('pause', false); show('cards', false); $('toast').hidden = true; $('chips').innerHTML = ''; show('hud', true); show('spBtn', true); $('combo').hidden = true;
@@ -42,6 +43,7 @@ function bankRun() {
   save.xp += G.xpGain;
   G.rankUps = applyRankUps();
   diagEnd();
+  save.run = null;
   persist();
   return rec;
 }
@@ -49,6 +51,7 @@ function die() {
   if (G.dead) return;
   G.dead = true; G.deadT = 0; G.firing = false;
   explode(ship.x, ship.y, 40, colorOf().a); sfx('big'); buzz('death'); G.shake = 25;
+  snapRun('over');
 }
 function showOver() {
   state = 'over';
@@ -94,11 +97,27 @@ function toHangar() {
   setSector(secOf(save.best)); renderHangar(); show('hangar', true);
   checkDaily();
 }
-$('start').addEventListener('click', startRun);
+// Offener Zwischenstand beim Start: fortsetzen oder abrechnen. Ein zerstörtes Schiff zeigt gleich das Ergebnis.
+function checkRun() {
+  const r = save.run; if (!r) return false;
+  if (r.over) { restoreRun(r); G.dead = true; show('hangar', false); showOver(); return true; }
+  $('cWave').textContent = r.wave; $('cCr').textContent = fmtN(r.credits);
+  show('cont', true);
+  return true;
+}
+$('contGo').addEventListener('click', () => { if (!save.run) return; show('cont', false); startRun(save.run); });
+$('contEnd').addEventListener('click', () => {
+  if (!save.run) return;
+  initAudio(); show('cont', false);
+  restoreRun(save.run); G.wave = save.run.wave; bankRun();
+  const pay = '+' + fmtN(G.credits) + ' Credits', xp = '+' + fmtN(G.xpGain) + msg('ep');
+  toHangar(); toast(pay, msg('flug_abgerechnet') + ' · ' + xp, '#ffd23f', [pay]);
+});
+$('start').addEventListener('click', () => startRun());
 // Kurz nach dem Ende liegt der Daumen oft noch auf dem Feld: Die Knöpfe reagieren erst nach 0,5 s.
 let overT = 0;
 const leaveOver = fn => () => { if (state !== 'over' || performance.now() - overT < 500) return; slotSkip(); fn(); };
-$('again').addEventListener('click', leaveOver(startRun));
+$('again').addEventListener('click', leaveOver(() => startRun()));
 $('toHangar').addEventListener('click', leaveOver(toHangar));
 $('pauseBtn').addEventListener('click', pauseGame);
 $('resume').addEventListener('click', () => { initAudio(); state = 'play'; show('pause', false); });

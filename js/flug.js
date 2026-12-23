@@ -100,17 +100,18 @@ function stats() {
   o.engine += 0.3 * perk('motor');
   return o;
 }
-function newRun() {
+function newRun(partsOn = save.partsOn) {
   const st = stats();
   G = { st, hull: st.hull, shield: st.shield, shieldDelay: 0, wave: 0, queue: [], spawnT: 0, between: 1.4,
     kills: 0, credits: 0, sp: 0, spId: save.equip, spLv: Math.max(1, save.sp[save.equip] | 0), spActive: 0, spDur: 1, spReadyNotified: false,
     aim: -PI / 2, firing: false, aimed: false, fireT: 0,
     bullets: [], eb: [], en: [], deb: [], parts: [], fx: [], rings: [], missiles: [], sats: [], nova: null,
     t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, sec: 0, mods: {}, boost: {}, caps: [], tut: save.tut ? 0 : 1, tutT: 0, rerolls: 1 + (save.rank >= 5 ? 1 : 0), rs: {}, misNote: {}, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, gun: gunOf(save.gun), zaps: [], syn: [], combo: 0, comboT: 0, comboMax: 0, call: null, evQ: null, meteorT: 0, crateSec: -1, dead: false, deadT: 0, wallFlash: [] };
+  G.partsOn = partsOn.slice();
   const g = G, pil = pilotOf(save.pilot), d = defOf(save.def);
   g.pil = pil; g.def = d || null; g.gun2 = save.gun2 && g2Open() && save.guns.includes(save.gun2) && save.gun2 !== save.gun ? gunOf(save.gun2) : null;
   const ks = [pil.k || {}];
-  for (const id of save.partsOn.slice(0, partSlots())) { const pt = partOf(id); if (pt) { ks.push(pt.k || {}); g.mods[pt.mod] = Math.min(MODS[pt.mod].max, (g.mods[pt.mod] | 0) + 1); } }
+  for (const id of partsOn.slice(0, partSlots())) { const pt = partOf(id); if (pt) { ks.push(pt.k || {}); g.mods[pt.mod] = Math.min(MODS[pt.mod].max, (g.mods[pt.mod] | 0) + 1); } }
   for (const k in pil.mods || {}) g.mods[k] = Math.min(MODS[k].max, (g.mods[k] | 0) + pil.mods[k]);
   if (d && d.id === 'stahl') ks.push({ charge: 0.85 });
   for (const k of ks) for (const f in k) st[f] *= k[f];
@@ -216,6 +217,7 @@ function startWave() {
   else if (n % 5 === 0) banner(msg('welle') + n + (n === 5 ? ' · Mini-Boss' : n % 10 === 0 ? msg('sektorboss') : ' · Boss'), fastTxt || (n % 10 === 0 ? msg('drei_phasen_der_goldene_schwachpunkt_sit') : msg('sein_frontschild_dreht_sich_triff_ihn_ue')), n % 10 === 0 ? 3.4 : 2.6);
   else banner(msg('welle') + n, fastTxt || (!G.fast && NEW[n]) || '', G.fast ? 1.6 : NEW[n] ? 3.5 : 2.6);
   sfx('wave');
+  if (n > 1) snapRun('start');
 }
 function spawn(type) {
   const n = G.wave;
