@@ -33,6 +33,8 @@ module.exports = async ({ browser, url, out, server }) => {
     for (const r of st.records) assert.ok(r.body.stringValue.length <= 2048);
     // Datei speichern
     await p.evaluate(() => { const o = document.getElementById('over'); if (!o.hidden) document.getElementById('toHangar').click(); }); await p.waitForTimeout(300);
+    // Beim Verlassen des Ergebnisses kommt der Eintrag für die Basis des Belohnungs-Drehs dazu
+    const anzahl = await p.evaluate(() => JSON.parse(localStorage.getItem('truegames.diag.v1')).records.length);
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 3000 }), p.evaluate(() => document.querySelector('#diagBand [data-diag=file]').click())]);
     assert.equal(dl.suggestedFilename(), `truegames-diag-querschlaeger-${run}.json`);
     const fp = out + '/10-diag-' + loc + '.json'; await dl.saveAs(fp);
@@ -43,7 +45,7 @@ module.exports = async ({ browser, url, out, server }) => {
     // Übergabe an die TrueGames-App
     const app = await p.evaluate(() => new Promise(r => { const msgs = []; window.TrueGames = { apiVersion: 1, postMessage: m => msgs.push(JSON.parse(m)) };
       setTimeout(() => { document.querySelector('#diagBand [data-diag=file]').click(); delete window.TrueGames; r({ n: msgs.length, type: msgs[0] && msgs[0].type, recs: msgs.reduce((s, m) => s + m.records.length, 0) }); }, 50); }));
-    assert.equal(app.type, 'diag'); assert.equal(app.recs, st.records.length); // App-Version 1
+    assert.equal(app.type, 'diag'); assert.equal(app.recs, anzahl); // App-Version 1
     // App-Version 2: Datei über saveFile an die App (Kern 0.8.0)
     const app2 = await p.evaluate(() => new Promise(r => { const msgs = []; window.TrueGames = { apiVersion: 2, postMessage: m => msgs.push(JSON.parse(m)) };
       setTimeout(() => { document.querySelector('#diagBand [data-diag=file]').click(); delete window.TrueGames; const m = msgs[0] || {}; r({ n: msgs.length, type: m.type, name: m.name, mime: m.mime, recs: m.data ? JSON.parse(m.data).resourceLogs[0].scopeLogs[0].logRecords.length : 0 }); }, 50); }));

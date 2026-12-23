@@ -88,6 +88,7 @@ h1{font-size:clamp(34px,10vw,50px);line-height:1.05;margin:0;font-weight:700}
 #start{display:block;width:100%;min-height:62px;border-radius:16px;background:linear-gradient(90deg,#3ef0ff,#1a6bff);color:#03111f;font-weight:700;font-size:20px;box-shadow:0 10px 40px #1a6bff55}
 .tip{color:var(--mut);font-size:15px;margin:12px 2px 14px}
 #installBtn{display:block;width:100%;min-height:48px;border-radius:14px;background:#ffffff12;font-weight:700;margin:-4px 0 14px}
+.age{color:var(--mut);font-size:13px;text-align:center;margin:18px 2px 0}
 .tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:-16px;background:#050813f2;padding:10px 0;z-index:1;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;background:#ffffff10;color:var(--mut);font-weight:700}
@@ -221,7 +222,8 @@ h2 .hsub{font-size:13px;color:var(--mut);font-weight:600;margin-left:6px}
 .day b{font-size:14px;color:var(--ink)}
 .day.past{opacity:.45}
 .day.now{background:#ffd23f22;outline:2px solid var(--gold);color:var(--gold)}
-#tut{position:fixed;left:50%;transform:translateX(-50%);top:34%;width:min(88vw,360px);z-index:4;text-align:center;background:#0a1026e8;border:2px solid var(--acc);border-radius:16px;padding:12px 14px 6px;box-shadow:0 0 30px #3ef0ff44}
+#tut{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 58px);width:min(88vw,360px);z-index:4;text-align:center;background:#0a1026e8;border:2px solid var(--acc);border-radius:16px;padding:12px 14px 6px;box-shadow:0 0 30px #3ef0ff44}
+@media (max-height:520px) and (orientation:landscape){#tut{left:10px;transform:none;width:min(28vw,300px)}}
 #tut p{margin:6px 0 2px;font-size:16px;font-weight:700;line-height:1.3}
 #tutSkip{min-height:40px;font-size:13px;color:var(--mut);text-decoration:underline}
 .tdots{display:flex;gap:6px;justify-content:center}
@@ -281,6 +283,7 @@ input[type=range]{width:150px;height:44px;accent-color:var(--acc)}
       <button role="tab" data-t="optionen" aria-selected="false">Optionen</button>
     </nav>
     <div id="list"></div>
+    <p class="age" id="age">Empfohlen ab 6 Jahren: Kämpfe gegen Raumschiffe, Explosionen und Lichtblitze.</p>
   </div>
 </section>
 
@@ -316,16 +319,16 @@ input[type=range]{width:150px;height:44px;accent-color:var(--acc)}
     <p id="oMult" class="mult" hidden></p>
     <div class="xpbox"><div class="xph"><b id="oRank">Rang 1</b><span id="oXpT">+0 EP</span></div><div class="prog xp"><i id="oXp"></i></div><p id="oUp" class="rec" hidden></p></div>
     <div id="oMis" class="build"></div>
-    <div class="slot">
-      <div class="reels" id="reels"><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div></div>
-      <p id="slotRes"></p>
-      <button class="main" id="spin">Belohnung drehen</button>
-    </div>
-    <div id="oAct" hidden>
-      <div class="build" id="oBuild"></div>
+    <div id="oAct">
       <button class="main" id="again">Nochmal fliegen</button>
       <button class="ghost" id="toHangar">Zum Hangar – aufrüsten</button>
     </div>
+    <div class="slot">
+      <div class="reels" id="reels"><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div></div>
+      <p id="slotRes"></p>
+      <button class="ghost" id="spin">Belohnung drehen</button>
+    </div>
+    <div class="build" id="oBuild"></div>
   </div>
 </section>
 

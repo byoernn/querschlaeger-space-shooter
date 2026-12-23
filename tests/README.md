@@ -29,6 +29,7 @@ node tests/alle.js 09 diag    # nur Tests, deren Dateiname einen der Teile enth�
 | `09-flugbahnen.js` | Drall, Wellenschuss, Schwung, Synergie Effet, Bumerang |
 | `10-diagnose.js` | Diagnose: Band, OTLP-Einträge, Schwärzung, Datei, Übergabe an die App, Beenden, `?diag=1`, kein Versand lokal |
 | `11-sicherung.js` | Spielstand-Datei: Sichern im Browser und in der App, ungültige Datei, Laden mit Rückfrage |
+| `12-erste-minuten.js` | Einführungskarte verdeckt den Wächter nicht (3 Bildgrößen, Touch), Tagesbelohnung erst nach dem 1. Flug, „Nochmal“ ohne Dreh, Altershinweis |
 
 ## Neuer Test
 

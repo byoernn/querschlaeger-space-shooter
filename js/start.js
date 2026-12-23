@@ -38,7 +38,7 @@ function boot(data) {
   resize(); bgFrom = bgTo = secOf(save.best) % SECTORS.length;
   if (save.mis.some(m => m.done)) tab = 'missionen';
   renderHangar();
-  checkDaily();
+  if (save.runs > 0) checkDaily(); // vor dem ersten Flug haben Credits noch keine Bedeutung
   if (TGD) {
     // ?diag=1 fragt einmal, ob die Diagnose eingeschaltet werden soll
     if (/[?&]diag=1\b/.test(location.search) && !diagOn() && confirm(msg('diagnose_einschalten_das_spiel_speichert'))) { TGD.start(); dlog('game.start', { v: DIAG_VER, lang: EN ? 'en' : 'de' }); }

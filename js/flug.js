@@ -495,10 +495,15 @@ function tutShow() {
   $('tutT').textContent = TUT[g.tut]();
   $('tutDots').innerHTML = [1, 2, 3, 4, 5].map(i => `<i class="${i < g.tut ? 'ok' : i === g.tut ? 'now' : ''}"></i>`).join('');
 }
+// Die Kapsel startet unter der Einführungskarte, im Querformat steht die Karte daneben.
+function tutCapY() {
+  const r = $('tut').getBoundingClientRect(), x = OX + W / 2 * S;
+  return r.left < x && r.right > x ? clamp(r.bottom / S + 16, 110, ship.y - 160) : 110;
+}
 function tutNext() {
   const g = G; g.tut++; g.tutT = 0; sfx('charged'); buzz('tick');
   if (g.tut === 3) { const e = mkEnemy('waechter', W / 2, Math.max(120, ship.y - 270)); e.spd = 0; e.shoot = 0; e.amp = 0; e.hp = e.mhp = 30; e.bub = e.bubM = 0; e.train = true; g.en.push(e); g.tutE = e; }
-  if (g.tut === 4) { g.caps.push({ x: W / 2, y: 110, cls: 'boost', r: 12, vy: 24, t: 0, ph: 0 }); g.tutCaps = g.rs.caps | 0; }
+  if (g.tut === 4) { g.caps.push({ x: W / 2, y: tutCapY(), cls: 'boost', r: 12, vy: 24, t: 0, ph: 0 }); g.tutCaps = g.rs.caps | 0; }
   if (g.tut === 5) { g.sp = 100; }
   tutShow();
 }
@@ -513,7 +518,7 @@ function tutUpdate(dt) {
     case 1: if (g.firing) { g.tutF = (g.tutF || 0) + dt; if (g.tutF > 0.5) tutNext(); } break;
     case 2: if (g.firing && Math.abs(angDiff(g.aim, -PI / 2)) > 0.55) { g.tutA = (g.tutA || 0) + dt; if (g.tutA > 0.5) tutNext(); } break;
     case 3: if (g.tutE.dead) tutNext(); break;
-    case 4: if ((g.rs.caps | 0) > g.tutCaps) tutNext(); else if (!g.caps.length) g.caps.push({ x: W / 2, y: 110, cls: 'boost', r: 12, vy: 24, t: 0, ph: 0 }); break;
+    case 4: if ((g.rs.caps | 0) > g.tutCaps) tutNext(); else if (!g.caps.length) g.caps.push({ x: W / 2, y: tutCapY(), cls: 'boost', r: 12, vy: 24, t: 0, ph: 0 }); break;
     case 5: if (g.spActive > 0) tutNext(); else g.sp = 100; break;
     case 6: if (g.tutT > 2) tutEnd(); break;
   }

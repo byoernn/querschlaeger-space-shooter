@@ -6,7 +6,7 @@ module.exports = async ({ browser, url, out }) => {
   const { p, ctx, errs } = await seite(browser, url);
   const tabs = () => p.evaluate(() => [...document.querySelectorAll('#tabs button')].filter(b => !b.hidden).map(b => b.dataset.t));
   const fresh = await tabs();
-  await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('querschlaeger.v1')); Object.assign(s, { tut: 1, runs: 3, best: 12, credits: 500 }); localStorage.setItem('querschlaeger.v1', JSON.stringify(s)); });
+  await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('querschlaeger.v1')) || {}; Object.assign(s, { tut: 1, runs: 3, best: 12, credits: 500 }); localStorage.setItem('querschlaeger.v1', JSON.stringify(s)); });
   await p.reload(); await p.waitForTimeout(400);
   await p.evaluate(() => { if (!document.getElementById('daily').hidden) document.getElementById('dailyBtn').click(); });
   const vet = await tabs();

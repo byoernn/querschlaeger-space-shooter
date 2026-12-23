@@ -1,6 +1,6 @@
 # Querschläger – Spielbeschreibung
 
-Stand: 22.12.2026 · Status: Entwurf · Schreibregeln: [schreibregeln.md](schreibregeln.md) · Begriffe: [Glossar](architektur.md#12-glossar)
+Stand: 23.12.2026 · Status: Entwurf · Schreibregeln: [schreibregeln.md](schreibregeln.md) · Begriffe: [Glossar](architektur.md#12-glossar)
 
 Dieses Dokument beschreibt Regeln, Bildschirme, Bedienung, Gegnerverhalten und Inhalte. Alle Zahlen stammen aus dem Code in `js/` mit Stand vom 23.12.2026.
 
@@ -75,7 +75,15 @@ Abschüsse lassen mit 5 % Chance eine Kapsel fallen. Das Modul Bergungsdrohne er
 | Pause | Welle, Credits, aktueller Build, Weiter, Flug beenden |
 | Modulwahl | 3 Karten mit Seltenheit, Stufe und Wirkung, Neu würfeln |
 | Ergebnis | Welle, Abschüsse, Querschläger, Credits, EP, Rang, Missionen, Belohnungs-Dreh |
-| Tägliche Belohnung | 7 Tage, 50 bis 500 Credits |
+| Tägliche Belohnung | 7 Tage, 50 bis 500 Credits. Erscheint erst nach dem 1. Flug, beim Start oder bei der Rückkehr in den Hangar |
+
+Unten im Hangar steht der Altershinweis „Empfohlen ab 6 Jahren“ mit den Inhalten, die ihn begründen.
+
+### Ergebnis und Belohnungs-Dreh
+
+- „Nochmal fliegen“ und „Zum Hangar“ stehen sofort bereit. Sie reagieren erst 0,5 s nach dem Erscheinen, damit ein Daumen auf dem Spielfeld nichts auslöst.
+- Der Belohnungs-Dreh ist freiwillig. Die Basis beträgt 10 Credits plus 3 Credits je Welle. 2 gleiche Symbole verdoppeln sie, 3 gleiche verfünffachen sie.
+- Wenn die Person nicht dreht, bekommt sie die Basis beim Verlassen des Ergebnisses.
 
 ### Tabs im Hangar
 
@@ -114,7 +122,7 @@ Ein Punkt am Tab zeigt Neues: abholbare Belohnungen, neue Geschütze, neue Aufkl
 
 ### Einführung
 
-Beim ersten Flug führt die Einführung durch 6 Schritte: Feuern, Zielen, Wächter über die Wand, Kapsel, Spezialwaffe, Start. Die Person kann sie überspringen und in den Optionen wiederholen.
+Beim ersten Flug führt die Einführung durch 6 Schritte: Feuern, Zielen, Wächter über die Wand, Kapsel, Spezialwaffe, Start. Die Person kann sie überspringen und in den Optionen wiederholen. Die Karte mit dem Text steht oben unter der Anzeige, im Querformat links neben dem Spielfeld.
 
 ## 4. Gegnerverhalten
 

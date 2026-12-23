@@ -166,12 +166,19 @@ const SYM = {
   cell: '<svg viewBox="0 0 40 40"><rect x="9" y="6" width="22" height="30" rx="6" fill="#0a1026" stroke="#a8ff4f" stroke-width="3"/><rect x="14" y="14" width="12" height="17" rx="2" fill="#a8ff4f"/><rect x="16" y="2" width="8" height="5" rx="2" fill="#a8ff4f"/></svg>',
 };
 const SYMK = Object.keys(SYM);
+let slotOpen = false;
 function slotReset() {
   const reels = $('reels').querySelectorAll('.strip');
   reels.forEach(st => { st.style.transition = 'none'; st.style.transform = 'translateY(0)'; st.innerHTML = SYM[SYMK[Math.random() * 4 | 0]]; });
   $('slotRes').textContent = msg('basis') + fmtN(slotBase()) + msg('credits_2_gleiche_2_3_gleiche_5');
   $('slotRes').className = '';
-  $('spin').hidden = false; $('spin').disabled = false; $('oAct').hidden = true;
+  $('spin').hidden = false; $('spin').disabled = false; slotOpen = true;
+}
+// Ohne Dreh gibt es die Basis. So ist der Dreh freiwillig und kostet nichts.
+function slotSkip() {
+  if (!slotOpen) return;
+  slotOpen = false;
+  const pay = slotBase(); save.credits += pay; diagInc('slot', pay); persist();
 }
 const slotBase = () => 10 + (G ? G.wave : 1) * 3;
 $('spin').addEventListener('click', () => {
@@ -179,7 +186,11 @@ $('spin').addEventListener('click', () => {
   initAudio(); $('spin').disabled = true;
   const r0 = SYMK[Math.random() * 4 | 0], r1 = Math.random() < 0.4 ? r0 : SYMK[Math.random() * 4 | 0];
   const r2 = Math.random() < 0.28 ? r0 : Math.random() < 0.2 ? r1 : SYMK[Math.random() * 4 | 0];
-  const res = [r0, r1, r2];
+  const res = [r0, r1, r2], run = G;
+  // Sofort gutschreiben: Die Person darf den Bildschirm verlassen, während die Walzen laufen
+  const same = r0 === r1 && r1 === r2 ? 3 : (r0 === r1 || r1 === r2 || r0 === r2) ? 2 : 1;
+  const mult = same === 3 ? 5 : same === 2 ? 2 : 1, pay = slotBase() * mult;
+  slotOpen = false; save.credits += pay; diagInc('slot', pay); persist();
   const strips = $('reels').querySelectorAll('.strip');
   strips.forEach((st, i) => {
     const seq = Array.from({ length: 19 }, () => SYMK[Math.random() * 4 | 0]).concat(res[i]);
@@ -188,12 +199,10 @@ $('spin').addEventListener('click', () => {
     st.style.transition = 'transform ' + (1 + i * 0.45) + 's cubic-bezier(.12,.75,.2,1)';
     st.style.transform = 'translateY(calc(-19 * var(--rh)))';
   });
-  let ticks = 0; const ti = setInterval(() => { sfx('boing'); if (++ticks > 16) clearInterval(ti); }, 110);
+  let ticks = 0; const ti = setInterval(() => { if (G !== run) { clearInterval(ti); return; } sfx('boing'); if (++ticks > 16) clearInterval(ti); }, 110);
   setTimeout(() => {
     clearInterval(ti);
-    const same = res[0] === res[1] && res[1] === res[2] ? 3 : (res[0] === res[1] || res[1] === res[2] || res[0] === res[2]) ? 2 : 1;
-    const mult = same === 3 ? 5 : same === 2 ? 2 : 1, pay = slotBase() * mult;
-    save.credits += pay; diagInc('slot', pay); persist();
+    if (G !== run || state !== 'over') return;
     const el = $('slotRes');
     el.textContent = (same === 3 ? 'Jackpot! ' : same === 2 ? msg('paar') : '') + '+' + fmtN(pay) + ' Credits';
     el.className = same === 3 ? 'jack' : same === 2 ? 'win' : '';
@@ -202,7 +211,7 @@ $('spin').addEventListener('click', () => {
     coinBurst(r.x + r.width / 2, r.y + r.height / 2, $('oCr'), mult > 1 ? 18 : 8);
     countUp($('oCr'), Math.floor(G.credits), Math.floor(G.credits) + pay, 800);
     sfx('buy');
-    $('spin').hidden = true; $('oAct').hidden = false;
+    $('spin').hidden = true;
   }, 2050);
 });
 

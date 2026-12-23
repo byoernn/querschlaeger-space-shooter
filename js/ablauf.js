@@ -79,7 +79,7 @@ function showOver() {
     } else xi.style.width = (b.cur / b.need * 100) + '%';
   }, 900);
   $('oMis').innerHTML = G.misRun.map(m => `<span class="chip" style="--c:#ffd23f">${msg('mission_erfuellt_2')}: ${misText(m)}</span>`).join('') + (G.misRun.length ? '<span class="none">' + msg('belohnung_im_hangar_abholen') + '</span>' : '');
-  slotReset();
+  slotReset(); overT = performance.now();
 }
 function pauseGame() {
   if (state !== 'play' || !G || G.dead) return;
@@ -92,10 +92,14 @@ function toHangar() {
   show('hud', false); show('spBtn', false); $('combo').hidden = true; show('pause', false); show('over', false); $('bossbar').hidden = true; $('tut').hidden = true;
   G = null;
   setSector(secOf(save.best)); renderHangar(); show('hangar', true);
+  checkDaily();
 }
 $('start').addEventListener('click', startRun);
-$('again').addEventListener('click', startRun);
-$('toHangar').addEventListener('click', toHangar);
+// Kurz nach dem Ende liegt der Daumen oft noch auf dem Feld: Die Knöpfe reagieren erst nach 0,5 s.
+let overT = 0;
+const leaveOver = fn => () => { if (state !== 'over' || performance.now() - overT < 500) return; slotSkip(); fn(); };
+$('again').addEventListener('click', leaveOver(startRun));
+$('toHangar').addEventListener('click', leaveOver(toHangar));
 $('pauseBtn').addEventListener('click', pauseGame);
 $('resume').addEventListener('click', () => { initAudio(); state = 'play'; show('pause', false); });
 $('quit').addEventListener('click', () => { bankRun(); toHangar(); });
