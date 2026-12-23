@@ -81,7 +81,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 | Datei | Aufgabe |
 | --- | --- |
 | `index.html` | Bildschirme, Anzeigen, CSS, Spracherkennung im `<head>` |
-| `game.js` | Gesamte Spiellogik, etwa 2.700 Zeilen in einem Block mit `'use strict'` |
+| `js/*.js` | Spiellogik in 10 Dateien nach Abschnitten, etwa 2.800 Zeilen. Klassische Skripte mit `'use strict'`, die sich einen Gültigkeitsbereich teilen. `index.html` lädt sie der Reihe nach. |
 | `lang/de.json`, `lang/en.json` | Sprachkataloge: alle Spieltexte, Tabellentexte und (nur Englisch) HTML-Texte |
 | `cloudflare/index-route.js`, `wrangler.toml` | Worker: liefert `index.html` für `/`, leitet `POST /api/v1/diag` an `truegames-diag` weiter |
 | `tg-diag.js` | Kopie von `createDiag()`, `saveFile()` und `openFile()` aus truegames-core 0.8.1, ohne Build zu einem Skript zusammengefügt. Nicht von Hand ändern. |
@@ -92,33 +92,35 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 | `store/de/`, `store/en/` | Screenshots und Cover für den Katalog |
 | `tests/` | Browser-Tests mit Playwright, Runner `tests/alle.js` |
 
-### Abschnitte in `game.js`
+### Dateien und Abschnitte in `js/`
 
-| Abschnitt (Kommentar `// ===== … =====`) | Aufgabe |
-| --- | --- |
-| Hilfsfunktionen | Sprache (`msg`, `fmtN`, `fmtD`) |
-| Daten | Tabellen: `UPS`, `SPECIALS`, `GUNS`, `DEF`, `PARTS`, `PILOTS`, `HAZ`, `PERKS`, `SHAPES`, `COLORS`, `ET`, `INTEL`, `ELITE`, `SECTORS`, `BOOSTS`, `INSTANTS`, `MODS`, `SYN`, `EVENTS` |
-| Spielstand | Laden und speichern |
-| Diagnose | Diagnose nach TrueGames-Standard mit Balancing-Daten der Flüge |
-| Ton | Effekte, Münzklang, Musik je Sektor |
-| Zeichenfläche | Größe, Sterne, Nebel, Atmosphäre je Sektor |
-| Spielzustand | `newRun()` baut den Zustand eines Flugs |
-| Gegner erzeugen | Wellen, Gegner, Bosse, Trümmer |
-| Kampf | Geschosse, Treffer, Abschüsse, Schaden am Schiff |
-| Ereignisse | Schatzfrachter, Meteorschauer, Versorgungskiste |
-| Einführung | Einführung in 6 Schritten |
-| Kapseln und Module | Kapseln, Boosts, Modulwahl |
-| Spezialwaffen | Die 5 Spezialwaffen |
-| Aktualisieren | Spielschleife je Bild |
-| Zeichnen | Zeichnen von Feld, Gegnern, Geschossen, Ziellinie |
-| Anzeige im Flug | Anzeigen im Flug |
-| Ablauf | Start, Ende, Pause, Abrechnung |
-| Eingabe | Pointer-Steuerung |
-| Hangar | Tabs, Käufe, Optionen |
-| Missionen, Ränge, Erfolge | Missionen, Rang, Erfolge, `truegames.progress` |
-| Tägliche Belohnung, Belohnungs-Slot | Tägliche Belohnung, Belohnungs-Dreh |
-| Effektebene | Konfetti und fliegende Münzen |
-| Hauptschleife | `frame()` und `boot()` |
+Reihenfolge beim Laden: `grundlagen`, `spielstand`, `ton`, `flug`, `aktualisieren`, `zeichnen`, `ablauf`, `hangar`, `fortschritt`, `start`. Code, der beim Laden läuft, darf nur Namen aus früheren Dateien nutzen. Funktionen, die erst später aufgerufen werden, dürfen alles nutzen.
+
+| Datei | Abschnitt (Kommentar `// ===== … =====`) | Aufgabe |
+| --- | --- | --- |
+| `js/grundlagen.js` | Hilfsfunktionen | Sprache (`msg`, `fmtN`, `fmtD`) |
+| `js/grundlagen.js` | Daten | Tabellen: `UPS`, `SPECIALS`, `GUNS`, `DEF`, `PARTS`, `PILOTS`, `HAZ`, `PERKS`, `SHAPES`, `COLORS`, `ET`, `INTEL`, `ELITE`, `SECTORS`, `BOOSTS`, `INSTANTS`, `MODS`, `SYN`, `EVENTS` |
+| `js/spielstand.js` | Spielstand | Laden und speichern |
+| `js/spielstand.js` | Diagnose | Diagnose nach TrueGames-Standard mit Balancing-Daten der Flüge |
+| `js/ton.js` | Ton | Effekte, Münzklang, Musik je Sektor |
+| `js/flug.js` | Zeichenfläche | Größe, Sterne, Nebel, Atmosphäre je Sektor |
+| `js/flug.js` | Spielzustand | `newRun()` baut den Zustand eines Flugs |
+| `js/flug.js` | Gegner erzeugen | Wellen, Gegner, Bosse, Trümmer |
+| `js/flug.js` | Kampf | Geschosse, Treffer, Abschüsse, Schaden am Schiff |
+| `js/flug.js` | Ereignisse | Schatzfrachter, Meteorschauer, Versorgungskiste |
+| `js/flug.js` | Einführung | Einführung in 6 Schritten |
+| `js/flug.js` | Kapseln und Module | Kapseln, Boosts, Modulwahl |
+| `js/flug.js` | Spezialwaffen | Die 5 Spezialwaffen |
+| `js/aktualisieren.js` | Aktualisieren | Spielschleife je Bild |
+| `js/zeichnen.js` | Zeichnen | Zeichnen von Feld, Gegnern, Geschossen, Ziellinie |
+| `js/zeichnen.js` | Anzeige im Flug | Anzeigen im Flug |
+| `js/ablauf.js` | Ablauf | Start, Ende, Pause, Abrechnung |
+| `js/ablauf.js` | Eingabe | Pointer-Steuerung |
+| `js/hangar.js` | Hangar | Tabs, Käufe, Optionen |
+| `js/fortschritt.js` | Missionen, Ränge, Erfolge | Missionen, Rang, Erfolge, `truegames.progress` |
+| `js/fortschritt.js` | Tägliche Belohnung, Belohnungs-Slot | Tägliche Belohnung, Belohnungs-Dreh |
+| `js/fortschritt.js` | Effektebene | Konfetti und fliegende Münzen |
+| `js/start.js` | Hauptschleife | `frame()` und `boot()` |
 
 ### Wichtige Funktionen
 
@@ -184,10 +186,10 @@ So veröffentlichst du eine neue Version:
 - Das Spiel kennt Deutsch und Englisch.
 - Wenn ein Spielstand eine Sprache enthält (`save.opt.lang`), gilt diese.
 - Sonst gilt: Gerätesprache Deutsch ergibt Deutsch, jede andere Sprache ergibt Englisch.
-- Alle Spieltexte stehen in den Sprachkatalogen `lang/de.json` und `lang/en.json`. `index.html` lädt beide und startet danach `game.js`. Die Fortschrittsdatei braucht beide Sprachen.
+- Alle Spieltexte stehen in den Sprachkatalogen `lang/de.json` und `lang/en.json`. `index.html` lädt beide und startet danach die Dateien in `js/`. Die Fortschrittsdatei braucht beide Sprachen.
 - Ein Katalog hat den Teil `text` (Schlüssel → Text) und je Datentabelle einen Teil mit demselben Namen, zum Beispiel `UPS` oder `MODS`. `en.json` hat zusätzlich `html` (CSS-Selektor → Text).
 - Code holt Texte mit `msg('schluessel')`. Platzhalter: `msg('welle_geschafft', { n: 12 })` ersetzt `{n}`. Fehlt ein englischer Text, gilt der deutsche.
-- `applyCat()` mischt beim Start die Tabellentexte nach id, Schlüssel oder Index in die Datentabellen. In `game.js` stehen dort nur Zahlen und IDs.
+- `applyCat()` mischt beim Start die Tabellentexte nach id, Schlüssel oder Index in die Datentabellen. Im Code stehen dort nur Zahlen und IDs.
 - Die deutschen HTML-Texte stehen in `index.html` als Grundzustand.
 - `fmtN()` und `fmtD()` formatieren Zahlen je Sprache.
 - Ein Sprachwechsel in den Optionen lädt die Seite neu.
@@ -278,6 +280,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 23.12.2026 | GitHub Pages abgeschaltet, ohne Übernahme der Spielstände | Eine Adresse, eigene Origin | Übernahme-Knopf auf der alten Seite |
 | 23.12.2026 | Sprachkataloge `lang/de.json` und `lang/en.json`, beide vor dem Start geladen | Schreibregeln: keine Spieltexte im Code; eine neue Sprache braucht nur eine Datei | Texte im Code mit `T()`, Katalog nur bei Bedarf laden |
 | 23.12.2026 | Spielstand-Datei zum Sichern und Laden | Der Speicher einer WebView kann verloren gehen; Gerätewechsel | Sicherung über ein Konto (braucht einen Server) |
+| 23.12.2026 | `game.js` in 10 klassische Skripte unter `js/` aufgeteilt | Kleinere Dateien, kein Build, Code bleibt unverändert | ES-Module (geteilte Variablen wie `save` und `G` lassen sich über Importe nicht neu zuweisen) |
 | 22.12.2026 | Deploy über Cloudflare Workers Builds: jeder Push auf `main` führt `npx wrangler deploy` aus | Wie die anderen TrueGames-Spiele; `wrangler deploy` mit Static Assets scheitert in Cloud-Sessions am Proxy | Deploy aus der Session mit eingebetteten Dateien (Notlösung vom 22.12.2026, entfernt) |
 | 22.12.2026 | Versand an `truegames-diag` über den eigenen Worker, Route ohne Kernimport nachgebaut (wie `handleDiag`) | Entscheidung des Inhabers; das Spiel hat keinen Bundler | `handleDiag` aus dem Kern mit Build |
 
@@ -295,7 +298,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 
 | Thema | Risiko oder Schuld | Gegenmaßnahme |
 | --- | --- | --- |
-| Eine große Datei | `game.js` hat etwa 2.700 Zeilen. | Abschnitte mit klaren Überschriften. Vorschlag: Aufteilen in Module ohne Build. |
+| Gemeinsamer Gültigkeitsbereich | Die Dateien in `js/` teilen sich ihre Namen. Ein doppelter Name bricht das Laden ab. | Tests laden das ganze Spiel; neue Namen vorher suchen. |
 | Balancing | Ein Protokoll vom 21.12.2026 zeigte zu viele Credits und Kapseln ab Welle 8. Die Änderungen vom 22.12.2026 sind noch nicht im Spiel geprüft. | Neue Diagnoseprotokolle mit Credits nach Quelle auswerten. |
 | Cache | Ein vergessener Cache-Name liefert alte Dateien. | Schritte in Kapitel 7. |
 | Kernmodul-Kopie | `tg-diag.js` und die Route in `cloudflare/index-route.js` veralten, wenn sich der Kern ändert. | Bei neuer Kernversion die Kopie neu erzeugen und die Route mit `handleDiag` vergleichen. |

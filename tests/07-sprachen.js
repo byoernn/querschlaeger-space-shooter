@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 // Jeder Schlüssel aus msg('…') steht in beiden Katalogen; beide Kataloge haben dieselben Schlüssel.
 function katalogePruefen() {
   const root = path.join(__dirname, '..'), lies = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
-  const de = lies('lang/de.json'), en = lies('lang/en.json'), code = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  const de = lies('lang/de.json'), en = lies('lang/en.json'), code = fs.readdirSync(path.join(root, 'js')).map(f => fs.readFileSync(path.join(root, 'js', f), 'utf8')).join('\n');
   for (const k of new Set([...code.matchAll(/\bmsg\('(\w+)'/g)].map(m => m[1]))) {
     assert.ok(k in de.text, 'de.json fehlt text.' + k);
     assert.ok(k in en.text, 'en.json fehlt text.' + k);

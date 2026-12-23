@@ -2,7 +2,7 @@
 
 Stand: 22.12.2026 · Status: Entwurf · Schreibregeln: [schreibregeln.md](schreibregeln.md) · Begriffe: [Glossar](architektur.md#12-glossar)
 
-Dieses Dokument beschreibt Regeln, Bildschirme, Bedienung, Gegnerverhalten und Inhalte. Alle Zahlen stammen aus `game.js` mit Stand vom 22.12.2026.
+Dieses Dokument beschreibt Regeln, Bildschirme, Bedienung, Gegnerverhalten und Inhalte. Alle Zahlen stammen aus dem Code in `js/` mit Stand vom 23.12.2026.
 
 ## 1. Regeln
 
