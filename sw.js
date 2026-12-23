@@ -1,5 +1,5 @@
 // Zuerst das Netz, der Cache nur offline: Updates kommen beim nächsten Start an.
-const CACHE = 'querschlaeger-v25';
+const CACHE = 'querschlaeger-v26';
 const FILES = ['./', 'index.html', 'game.js', 'tg-diag.js', 'lang/de.json', 'lang/en.json', 'manifest.json', 'manifest-en.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/chakra-petch-latin-500-normal.woff2', 'fonts/chakra-petch-latin-700-normal.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

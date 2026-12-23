@@ -91,7 +91,7 @@ Die Tabs erscheinen schrittweise. So sieht eine neue Person am Anfang wenig.
 | Aufklärung | Aufklärungsdatei | 2. Flug |
 | Ausrüstung | Pilot, Defensivplatz, Schiffsteile, zweites Geschütz | Rekord Welle 10 oder Sternensprung |
 | Kommando | Erschwernisse, Sternensprung, Sternenboni | Rekord Welle 30 oder Sternensprung |
-| Optionen | Sprache, Ton, Steuerung, Vibration, Diagnose, Statistik, Löschen | Start |
+| Optionen | Sprache, Ton, Steuerung, Vibration, Diagnose, Statistik, Spielstand-Datei, Löschen | Start |
 
 Ein Punkt am Tab zeigt Neues: abholbare Belohnungen, neue Geschütze, neue Aufklärung, neue Piloten.
 

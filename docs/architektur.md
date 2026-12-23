@@ -202,6 +202,8 @@ So veröffentlichst du eine neue Version:
 
 `loadSave()` ergänzt fehlende Felder aus `defSave()`. So bleiben alte Spielstände nach Updates gültig.
 
+Die Spielstand-Datei sichert `querschlaeger.v1` als JSON-Datei `{ game: 'querschlaeger', v: 1, savedAt, save }`. Sichern und Laden nutzen `saveFile()` und `openFile()` aus der Kern-Kopie `tg-diag.js`. Im Browser ist das ein Download und die Dateiauswahl, in der TrueGames-App ab Version 2 der Android-Dialog. Laden prüft `game`, `v`, `credits` und `best`, fragt nach und lädt dann die Seite neu.
+
 ### Fortschrittsdatei `truegames.progress` (v1)
 
 - Felder: `v`, `updatedAt`, `xp`, `level`, `levelTitle`, `achievements`, `stats.bestWave`.
@@ -275,6 +277,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 22.12.2026 | Diagnose ohne Versand an den Collector | Damals kein eigener Server | Route `/api/v1/diag` im Worker |
 | 23.12.2026 | GitHub Pages abgeschaltet, ohne Übernahme der Spielstände | Eine Adresse, eigene Origin | Übernahme-Knopf auf der alten Seite |
 | 23.12.2026 | Sprachkataloge `lang/de.json` und `lang/en.json`, beide vor dem Start geladen | Schreibregeln: keine Spieltexte im Code; eine neue Sprache braucht nur eine Datei | Texte im Code mit `T()`, Katalog nur bei Bedarf laden |
+| 23.12.2026 | Spielstand-Datei zum Sichern und Laden | Der Speicher einer WebView kann verloren gehen; Gerätewechsel | Sicherung über ein Konto (braucht einen Server) |
 | 22.12.2026 | Deploy über Cloudflare Workers Builds: jeder Push auf `main` führt `npx wrangler deploy` aus | Wie die anderen TrueGames-Spiele; `wrangler deploy` mit Static Assets scheitert in Cloud-Sessions am Proxy | Deploy aus der Session mit eingebetteten Dateien (Notlösung vom 22.12.2026, entfernt) |
 | 22.12.2026 | Versand an `truegames-diag` über den eigenen Worker, Route ohne Kernimport nachgebaut (wie `handleDiag`) | Entscheidung des Inhabers; das Spiel hat keinen Bundler | `handleDiag` aus dem Kern mit Build |
 
@@ -332,6 +335,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | Sektor | Abschnitt aus 10 Wellen mit eigener Optik, Musik und Boss. |
 | Sektorboss | Boss jeder 10. Welle mit 3 Phasen und goldenem Schwachpunkt. |
 | Spezialwaffe | Starke Waffe, lädt sich durch Abschüsse auf. Genau eine ist ausgerüstet. |
+| Spielstand-Datei | JSON-Datei mit dem ganzen Spielstand, in den Optionen gesichert und geladen. |
 | Sprachkatalog | Datei mit allen Spieltexten einer Sprache: `lang/de.json` oder `lang/en.json`. |
 | Sternensprung | Neustart ab Rekord Welle 40 für Sternenstaub. |
 | Sternenstaub | Währung für dauerhafte Boni nach einem Sternensprung. |

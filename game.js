@@ -2334,6 +2334,7 @@ function renderHangar() {
       `<div class="btns"><button class="tog" data-diag="file">${msg('datei_speichern')}</button><button class="tog" data-diag="share">${msg('teilen')}</button><button class="tog" data-diag="copy">${msg('kopieren')}</button><button class="tog danger" data-diag="stop">${msg('beenden')}</button></div>`) : '') : '') +
     row(msg('dauerfeuer'), msg('feuert_nach_dem_loslassen_weiter_in_die'), tg('auto', o.auto)) +
     row(msg('statistik'), save.runs + msg('fluege_rekord_welle') + save.best) +
+    row(msg('spielstand_datei'), msg('spielstand_datei_info'), `<div class="btns"><button class="tog" data-opt="backup">${msg('sichern')}</button><button class="tog" data-opt="restore">${msg('laden')}</button></div>`) +
     row(msg('fortschritt_loeschen'), msg('setzt_credits_upgrades_und_aussehen_zuru'), `<button class="tog danger" data-opt="reset">${msg('loeschen')}</button>`);
   }
 }
@@ -2359,6 +2360,37 @@ function diagAction(k, b) {
   }
   const fallback = () => { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); done(ok ? msg('kopiert') : msg('nicht_moeglich')); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => done(msg('kopiert')), fallback); else fallback();
+}
+// Spielstand als Datei sichern und laden (saveFile/openFile aus dem Kern; in der App mit dem Android-Dialog).
+// Format: { game, v: 1, savedAt, save }. Laden ersetzt den Spielstand nach Rückfrage und lädt die Seite neu.
+const SAVE_FILE_V = 1;
+function saveFileNote(b, m) { b.textContent = m; setTimeout(() => { if (tab === 'optionen' && state !== 'play') renderHangar(); }, 1800); }
+function backupSave(b) {
+  persist();
+  const day = new Date().toISOString().slice(0, 10);
+  const data = JSON.stringify({ game: GAME_ID, v: SAVE_FILE_V, savedAt: new Date().toISOString(), save }, null, 1);
+  if (!window.TGDiag) { saveFileNote(b, msg('nicht_moeglich')); return; }
+  window.TGDiag.saveFile({ name: 'querschlaeger-spielstand-' + day + '.json', mime: 'application/json', data })
+    .then(r => saveFileNote(b, r === 'saved' || r === 'download' || r === 'sent' ? msg('gespeichert') : r === 'cancelled' ? msg('abgebrochen') : msg('nicht_moeglich')));
+}
+// Prüft eine Sicherungsdatei; liefert den Spielstand oder null.
+function parseBackup(text) {
+  let d; try { d = JSON.parse(text); } catch (e) { return null; }
+  if (!d || d.game !== GAME_ID || d.v !== SAVE_FILE_V) return null;
+  const sv = d.save;
+  if (!sv || typeof sv !== 'object' || Array.isArray(sv) || typeof sv.credits !== 'number' || typeof sv.best !== 'number') return null;
+  return sv;
+}
+function restoreSave(b) {
+  if (!window.TGDiag) { saveFileNote(b, msg('nicht_moeglich')); return; }
+  window.TGDiag.openFile({ accept: 'application/json,.json' }).then(f => {
+    if (!f) return;
+    const sv = parseBackup(f.data);
+    if (!sv) { saveFileNote(b, msg('datei_ungueltig')); return; }
+    if (!confirm(msg('spielstand_ersetzen', { n: sv.best | 0 }))) return;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(sv)); } catch (e) { saveFileNote(b, msg('nicht_moeglich')); return; }
+    location.reload();
+  });
 }
 // Band, solange die Diagnose läuft (Hangar und Menüs; im Flug das kleine Zeichen DIAG)
 let bandSt = '';
@@ -2446,6 +2478,7 @@ $('list').addEventListener('click', e => {
     else if (d.opt === 'diag') { if (diagOn()) TGD.stop(); else { TGD.start(); dlog('game.start', { v: DIAG_VER, lang: EN ? 'en' : 'de' }); } diagBand(); }
     else if (d.opt === 'vib') { save.opt.vib = !save.opt.vib; if (save.opt.vib) buzz('special'); }
     else if (d.opt === 'lang') { save.opt.lang = EN ? 'de' : 'en'; persist(); location.reload(); return; }
+    else if (d.opt === 'backup' || d.opt === 'restore') { (d.opt === 'backup' ? backupSave : restoreSave)(b); return; }
     else if (d.opt === 'reset') {
       if (!resetArm) { resetArm = true; b.textContent = msg('wirklich'); setTimeout(() => { resetArm = false; if (tab === 'optionen') renderHangar(); }, 3000); return; }
       resetArm = false; save = defSave(); ensureMissions();
