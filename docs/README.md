@@ -11,7 +11,7 @@ Stand: 23.12.2026 · Status: Entwurf
 ## Offene Punkte
 
 - [x] Neue Flugbahnen (Drall, Wellenschuss, Schwung, stärkerer Suchkopf, Geschütz Bumerang) und Balancing, umgesetzt am 22.12.2026.
-- [x] Diagnose nach TrueGames-Standard (Kern 0.6.0), umgesetzt am 22.12.2026.
+- [x] Diagnose nach TrueGames-Standard (Kern 0.6.0), umgesetzt am 22.12.2026. Kopie am 23.12.2026 auf Kern 0.8.1 gehoben: In der App speichert „Datei speichern“ über den Android-Dialog.
 - [ ] Balancing mit neuen Diagnoseprotokollen prüfen.
 - [x] Diagnose-Versand über den eigenen Worker an `truegames-diag`, deployt am 22.12.2026 (Kern 0.7.3).
 - [x] Worker `querschlaeger` über Workers Builds mit dem Repo verbunden (22.12.2026). Jeder Push auf `main` deployt.

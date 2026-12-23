@@ -1,5 +1,5 @@
 // Diagnose nach TrueGames-Standard: aus per Standard, Band, Einträge im OTLP-Format, Schwärzung,
-// Datei, Übergabe an die TrueGames-App, Beenden, ?diag=1. Lokal sendet das Spiel nichts.
+// Datei, Übergabe an die TrueGames-App (Version 1 und 2), Beenden, ?diag=1. Lokal sendet das Spiel nichts.
 const assert = require('assert/strict');
 const fs = require('fs');
 const { seite } = require('./helfer');
@@ -43,7 +43,12 @@ module.exports = async ({ browser, url, out, server }) => {
     // Übergabe an die TrueGames-App
     const app = await p.evaluate(() => new Promise(r => { const msgs = []; window.TrueGames = { apiVersion: 1, postMessage: m => msgs.push(JSON.parse(m)) };
       setTimeout(() => { document.querySelector('#diagBand [data-diag=file]').click(); delete window.TrueGames; r({ n: msgs.length, type: msgs[0] && msgs[0].type, recs: msgs.reduce((s, m) => s + m.records.length, 0) }); }, 50); }));
-    assert.equal(app.type, 'diag'); assert.equal(app.recs, st.records.length);
+    assert.equal(app.type, 'diag'); assert.equal(app.recs, st.records.length); // App-Version 1
+    // App-Version 2: Datei über saveFile an die App (Kern 0.8.0)
+    const app2 = await p.evaluate(() => new Promise(r => { const msgs = []; window.TrueGames = { apiVersion: 2, postMessage: m => msgs.push(JSON.parse(m)) };
+      setTimeout(() => { document.querySelector('#diagBand [data-diag=file]').click(); delete window.TrueGames; const m = msgs[0] || {}; r({ n: msgs.length, type: m.type, name: m.name, mime: m.mime, recs: m.data ? JSON.parse(m.data).resourceLogs[0].scopeLogs[0].logRecords.length : 0 }); }, 50); }));
+    assert.equal(app2.n, 1); assert.equal(app2.type, 'saveFile'); assert.equal(app2.mime, 'application/json');
+    assert.match(app2.name, /^truegames-diag-querschlaeger-[0-9A-Z]{10}\.json$/); assert.ok(app2.recs > 0);
     // Beenden löscht den Puffer
     await p.evaluate(() => document.querySelector('#diagBand [data-diag=stop]').click()); await p.waitForTimeout(200);
     assert.equal(await band(), true);

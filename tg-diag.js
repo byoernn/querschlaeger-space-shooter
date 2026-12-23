@@ -1,10 +1,10 @@
-// Kopie von createDiag() aus byoernn/truegames-core 0.6.0 (Commit e430172), Dateien
-// src/shared/diag.js und src/client/diag.js, ohne Build-Schritt zu einem Skript zusammengefügt.
+// Kopie von createDiag(), saveFile() und openFile() aus byoernn/truegames-core 0.8.1 (Commit ded14f6), Dateien
+// src/shared/diag.js, src/client/files.js und src/client/diag.js, ohne Build-Schritt zu einem Skript zusammengefügt.
 // Nicht hier ändern: Änderungen im Kern machen und die Kopie neu erzeugen (docs/architektur.md, Kapitel 8).
-// Stellt window.TGDiag = { createDiag, redact, CORE_VERSION } bereit.
+// Stellt window.TGDiag = { createDiag, redact, saveFile, openFile, CORE_VERSION } bereit.
 (function () {
 'use strict';
-const CORE_VERSION = '0.6.0';
+const CORE_VERSION = '0.8.1';
 // Diagnose (docs/diagnose.md): Datenmodell, Schwärzung und Prüfung als reine Funktionen.
 // Client (createDiag) und Collector (truegames-diag) nutzen dieselben Regeln.
 
@@ -144,6 +144,125 @@ function makeRecord(level, event, body, attrs = {}, now = Date.now()) {
 /** Sendung (ExportLogsServiceRequest) aus Resource-Angaben und LogRecords. */
 function makeRequest(resource, records) {
   return { resourceLogs: [{ resource: { attributes: toAttrs(resource) }, scopeLogs: [{ scope: DIAG_SCOPE, logRecords: records }] }] };
+}
+
+// Dateien speichern und öffnen, im Browser und in der TrueGames-App (Android-WebView).
+// Die WebView lädt Blob-Links nicht herunter. Darum übergibt saveFile die Datei an die App,
+// wenn window.TrueGames die Version 2 meldet (docs/architektur.md, E23).
+
+/** Größte Datei, die saveFile an die App übergibt (Bytes nach Dekodierung, Grenze der App). */
+const FILE_LIMIT = 5 * 1000 * 1000;
+/** MIME-Typen, die die App annimmt. Andere Typen gehen als application/octet-stream. */
+const APP_MIMES = ['application/json', 'text/plain', 'application/octet-stream'];
+/** So lange wartet saveFile auf die Antwort der App, danach gilt 'sent'. */
+const FILE_REPLY_MS = 10 * 60 * 1000;
+
+/** Objekt der App, wenn es saveFile kann (apiVersion >= 2), sonst null. */
+function appBridge(win = globalThis) {
+  const tg = win?.TrueGames;
+  return tg && tg.apiVersion >= 2 && typeof tg.postMessage === 'function' ? tg : null;
+}
+
+/** Dateiname nur aus A-Z, a-z, 0-9, Punkt, Unterstrich, Leerzeichen und Bindestrich, höchstens 100 Zeichen, ohne führenden Punkt. */
+function safeName(name) {
+  const s = String(name || 'datei').replace(/[^A-Za-z0-9._ -]+/g, '-').replace(/^[.\s]+/, '').trim();
+  return (s || 'datei').slice(0, 100);
+}
+
+function toBase64(bytes, win) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return (win.btoa || globalThis.btoa)(bin);
+}
+
+let seq = 0;
+const pending = new Map();
+let listening = null;
+
+function listen(tg) {
+  if (listening === tg) return;
+  listening = tg;
+  const handle = (event) => {
+    let msg;
+    try { msg = typeof event?.data === 'string' ? JSON.parse(event.data) : event?.data; } catch { return; }
+    if (!msg || msg.type !== 'saveFileResult' || !pending.has(msg.id)) return;
+    const p = pending.get(msg.id); pending.delete(msg.id);
+    // Vertrag: { ok, error }. Zusätzlich angenommen: { result: 'saved' | 'shared' | 'cancelled' | 'error' }
+    const r = typeof msg.result === 'string' ? msg.result : msg.ok === true ? 'saved' : msg.error;
+    p.done(['saved', 'shared', 'cancelled', 'busy'].includes(r) ? r : 'error');
+  };
+  if (typeof tg.addEventListener === 'function') tg.addEventListener('message', handle);
+  else { const prev = tg.onmessage; tg.onmessage = (e) => { handle(e); if (typeof prev === 'function') prev(e); }; }
+}
+
+/**
+ * Speichert eine Datei.
+ * data: String (Text) oder Uint8Array/ArrayBuffer (binär).
+ * Ergebnis: 'saved' | 'cancelled' | 'busy' | 'error' (App), 'sent' (App ohne Antwort nach 10 Minuten),
+ * 'download' (Browser), 'too_large' (über 5 MB in der App).
+ */
+function saveFile({ name, mime = 'application/octet-stream', data }, { win = globalThis, timers = globalThis } = {}) {
+  const file = safeName(name);
+  const tg = appBridge(win);
+  if (tg) {
+    const binary = typeof data !== 'string';
+    const bytes = binary ? (data instanceof Uint8Array ? data : new Uint8Array(data)) : null;
+    const size = binary ? bytes.length : new TextEncoder().encode(data).length;
+    if (size > FILE_LIMIT) return Promise.resolve('too_large');
+    const payload = binary ? toBase64(bytes, win) : data;
+    const type = APP_MIMES.includes(mime) ? mime : 'application/octet-stream';
+    const id = `f${Date.now().toString(36)}${(++seq).toString(36)}`;
+    listen(tg);
+    return new Promise((resolve) => {
+      const timer = timers.setTimeout?.(() => { if (pending.delete(id)) resolve('sent'); }, FILE_REPLY_MS);
+      pending.set(id, { done: (r) => { timers.clearTimeout?.(timer); resolve(r); } });
+      try {
+        tg.postMessage(JSON.stringify({ type: 'saveFile', id, name: file, mime: type, encoding: binary ? 'base64' : 'utf8', data: payload }));
+      } catch {
+        pending.delete(id); timers.clearTimeout?.(timer); resolve('error');
+      }
+    });
+  }
+  // Browser: Blob-Download
+  const doc = win.document;
+  if (!doc || typeof win.Blob === 'undefined') return Promise.resolve('error');
+  const blob = new win.Blob([data], { type: mime });
+  const a = doc.createElement('a');
+  a.href = win.URL.createObjectURL(blob);
+  a.download = file;
+  doc.body.appendChild(a); a.click(); a.remove();
+  timers.setTimeout?.(() => win.URL.revokeObjectURL(a.href), 5000);
+  return Promise.resolve('download');
+}
+
+/**
+ * Öffnet eine Datei über die Dateiauswahl (input type=file).
+ * In der App braucht das onShowFileChooser im WebChromeClient.
+ * Ergebnis: { name, type, size, data } mit data als String (as='text') oder Uint8Array (as='bytes'); null bei Abbruch.
+ */
+function openFile({ accept = '', as = 'text' } = {}, { win = globalThis } = {}) {
+  const doc = win.document;
+  if (!doc) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const input = doc.createElement('input');
+    input.type = 'file';
+    if (accept) input.accept = accept;
+    input.style.display = 'none';
+    let settled = false;
+    const finish = (v) => { if (settled) return; settled = true; input.remove(); resolve(v); };
+    input.addEventListener('change', async () => {
+      const f = input.files && input.files[0];
+      if (!f) return finish(null);
+      try {
+        const data = as === 'bytes' ? new Uint8Array(await f.arrayBuffer()) : await f.text();
+        finish({ name: f.name, type: f.type, size: f.size, data });
+      } catch { finish(null); }
+    });
+    // Abbruch: neuere Browser melden 'cancel'
+    input.addEventListener('cancel', () => finish(null));
+    doc.body.appendChild(input);
+    input.click();
+  });
 }
 
 // Diagnose im Browser (docs/diagnose.md, Kapitel 5 und 7). Standardmäßig aus.
@@ -334,19 +453,18 @@ function createDiag({ service, version, endpoint = '/api/v1/diag', lang, storage
     log(level, event, body, attrs) { push(level, event, body, attrs); },
     metric(name, value, unit) { push('INFO', 'metric', '', { 'truegames.metric.name': name, 'truegames.metric.value': value, 'truegames.metric.unit': unit }); },
     exportRequest,
-    /** Datei speichern. In der TrueGames-App gehen die Einträge an window.TrueGames. Liefert 'app', 'file' oder null. */
+    /**
+     * Datei speichern. Ab App-Version 2 (window.TrueGames.apiVersion >= 2) über saveFile an die App,
+     * in App-Version 1 gehen die Einträge als 'diag' an die App. Liefert 'app', 'file' oder null.
+     */
     exportFile() {
       const req = exportRequest();
       if (!req) return null;
+      const file = { name: `truegames-diag-${service}-${st.run}.json`, mime: 'application/json', data: JSON.stringify(req, null, 1) };
+      if (appBridge(win)) { saveFile(file, { win, timers }); return 'file'; }
       if (app()) { toApp(st.records); st.app = st.records.length; save(); return 'app'; }
-      const doc = win.document;
-      if (!doc || typeof win.Blob === 'undefined') return null;
-      const blob = new win.Blob([JSON.stringify(req, null, 1)], { type: 'application/json' });
-      const a = doc.createElement('a');
-      a.href = win.URL.createObjectURL(blob);
-      a.download = `truegames-diag-${service}-${st.run}.json`;
-      doc.body.appendChild(a); a.click(); a.remove();
-      timers.setTimeout?.(() => win.URL.revokeObjectURL(a.href), 5000);
+      if (!win.document || typeof win.Blob === 'undefined') return null;
+      saveFile(file, { win, timers });
       return 'file';
     },
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
@@ -365,5 +483,5 @@ function pathOf(u) {
 }
 function safeJson(v) { try { return JSON.stringify(v); } catch { return String(v); } }
 
-window.TGDiag = { createDiag, redact, CORE_VERSION };
+window.TGDiag = { createDiag, redact, saveFile, openFile, CORE_VERSION };
 })();

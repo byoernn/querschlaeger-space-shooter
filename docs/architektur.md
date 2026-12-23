@@ -58,7 +58,7 @@ Cloudflare Worker querschlaeger ──liefert──▶ statische Dateien
 | --- | --- | --- |
 | Browser oder WebView | Canvas 2D, Pointer Events, Web Audio, Vibration-API, Service Worker | Spiel nutzt |
 | TrueGames-App | `localStorage['truegames.progress']`, Format v1 | App liest, Spiel schreibt |
-| TrueGames-App | `window.TrueGames.postMessage()` mit Diagnose-Einträgen, nur bei eingeschalteter Diagnose im Spiel. Die App nimmt sie nur an, wenn auch in der App die Diagnose an ist. | Spiel sendet an die App |
+| TrueGames-App | `window.TrueGames.postMessage()`: ab App-Version 2 die Diagnose-Datei über `saveFile` (Android-Dialog zum Speichern), in Version 1 die Diagnose-Einträge, nur bei eingeschalteter Diagnose im Spiel. Die App nimmt sie nur an, wenn auch in der App die Diagnose an ist. | Spiel sendet an die App |
 | Cloudflare Worker `querschlaeger` | Eigene Origin `querschlaeger.byoernn.workers.dev`, Static Assets, Route `POST /api/v1/diag` | Worker liefert und leitet weiter |
 | `truegames-diag` | Diagnosedienst von TrueGames, RPC `DiagService.ingest` | Worker sendet |
 | claude.ai-Artefakt | Spiegel der Dateien zum Testen | Kopie, kein Betrieb |
@@ -84,7 +84,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 | `game.js` | Gesamte Spiellogik, etwa 2.700 Zeilen in einem Block mit `'use strict'` |
 | `lang/de.json`, `lang/en.json` | Sprachkataloge: alle Spieltexte, Tabellentexte und (nur Englisch) HTML-Texte |
 | `cloudflare/index-route.js`, `wrangler.toml` | Worker: liefert `index.html` für `/`, leitet `POST /api/v1/diag` an `truegames-diag` weiter |
-| `tg-diag.js` | Kopie von `createDiag()` aus truegames-core 0.6.0, ohne Build zu einem Skript zusammengefügt. Nicht von Hand ändern. |
+| `tg-diag.js` | Kopie von `createDiag()`, `saveFile()` und `openFile()` aus truegames-core 0.8.1, ohne Build zu einem Skript zusammengefügt. Nicht von Hand ändern. |
 | `sw.js` | Service Worker mit Dateiliste und Cache-Name |
 | `manifest.json`, `manifest-en.json` | PWA-Manifest auf Deutsch und Englisch |
 | `fonts/` | Schrift Chakra Petch (500, 700) mit Lizenz `OFL.txt` |
