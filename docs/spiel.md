@@ -121,7 +121,7 @@ Ein Punkt am Tab zeigt Neues: abholbare Belohnungen, neue Geschütze, neue Aufkl
 
 1. Halte den Daumen unter das Schiff.
 2. Ziehe: Das Schiff feuert in die Gegenrichtung.
-3. Lies die Ziellinie: Sie zeigt die Flugbahn mit allen Abprallern bis zur Reichweite.
+3. Lies die Ziellinie: Sie zeigt die Flugbahn mit allen Abprallern bis zur Reichweite. Metalltrümmer, Schilde und Spiegel lenken sie um, an Fels endet sie mit einem Ring.
 4. Lass los: Das Schiff hört auf zu feuern.
 
 ### Weitere Bedienung
@@ -131,6 +131,14 @@ Ein Punkt am Tab zeigt Neues: abholbare Belohnungen, neue Geschütze, neue Aufkl
 - **Dauerfeuer:** Wenn die Option an ist, feuert das Schiff nach dem Loslassen weiter.
 - **Tastatur:** Leertaste löst die Spezialwaffe aus. Escape oder P pausiert.
 - **Vibration:** Android vibriert bei Treffern, Rekord, Boss und wenig Hülle. Die Option schaltet das ab.
+
+### Meldungen im Flug
+
+- Höchstens eine große Meldung steht im Bild, oben unter der Anzeige.
+- Neue Welle, Boss-Phase und Ereignis erscheinen sofort.
+- Belohnungen warten auf die Kampfpause zwischen zwei Wellen: Modul aus einer Kapsel, Synergie, Bauplan, neuer Pilot, erfüllte Mission. Sie verlängern die Pause um 2 s je Meldung, höchstens um 4 s, im Schnellflug höchstens um 2 s.
+- Trickschuss, Kette, Boost und Sofort-Effekt stehen klein am Ort des Treffers.
+- Je mehr eigene Geschosse fliegen, desto blasser sind sie. Gegner und feindliche Schüsse liegen darüber.
 
 ### Einführung
 

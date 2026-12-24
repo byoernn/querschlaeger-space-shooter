@@ -286,6 +286,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 23.12.2026 | GitHub Pages abgeschaltet, ohne Übernahme der Spielstände | Eine Adresse, eigene Origin | Übernahme-Knopf auf der alten Seite |
 | 23.12.2026 | Sprachkataloge `lang/de.json` und `lang/en.json`, beide vor dem Start geladen | Schreibregeln: keine Spieltexte im Code; eine neue Sprache braucht nur eine Datei | Texte im Code mit `T()`, Katalog nur bei Bedarf laden |
 | 23.12.2026 | Spielstand-Datei zum Sichern und Laden | Der Speicher einer WebView kann verloren gehen; Gerätewechsel | Sicherung über ein Konto (braucht einen Server) |
+| 24.12.2026 | Meldungen im Flug über eine Warteschlange (`later()`, `msgUpdate()`), Trickrufe nur am Treffer | Drei Texte standen übereinander und waren unlesbar | Feste Plätze je Meldungsart |
 | 24.12.2026 | Höchstens 1 Modul-Kapsel je Sektor, Hülle der Gegner wächst mit 0,006·k² statt 0,0032·k² | Mehr Abschüsse brachten mehr Module, Flug 2 war kaum zu verlieren (Simulation) | Nur mehr Hülle; 0,009·k² (trifft Rekorde ab Welle 45 zu stark) |
 | 23.12.2026 | Zwischenstand je Welle, Fortsetzen am Wellenanfang | Kein Verlust beim Schließen; kleiner Datensatz, keine doppelten Credits | Ganzes Spielfeld speichern; nur abrechnen |
 | 23.12.2026 | `game.js` in 10 klassische Skripte unter `js/` aufgeteilt | Kleinere Dateien, kein Build, Code bleibt unverändert | ES-Module (geteilte Variablen wie `save` und `G` lassen sich über Importe nicht neu zuweisen) |
@@ -298,7 +299,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | --- | --- |
 | Ein Flug mit 49 Geschossen läuft auf einem HMD Skyline mit mindestens 30 Bildern pro Sekunde. | Diagnoseprotokoll vom 21.12.2026: Schnitt 60, Minimum 30. |
 | Die englische Version zeigt keinen deutschen Text. | Playwright-Test durchsucht alle Tabs und das Ergebnis nach deutschen Wörtern. |
-| Einführung, Ereignisse, Geschütze, Gegner, Ausrüstung, Bosse und Diagnose laufen ohne JavaScript-Fehler. | `node tests/alle.js`, 14 Playwright-Tests mit Pixel-7-Emulation (`tests/README.md`). |
+| Einführung, Ereignisse, Geschütze, Gegner, Ausrüstung, Bosse und Diagnose laufen ohne JavaScript-Fehler. | `node tests/alle.js`, 16 Playwright-Tests mit Pixel-7-Emulation (`tests/README.md`). |
 | Ohne Netz startet das Spiel nach dem ersten Besuch. | Service Worker cacht `FILES`. |
 | Das Spiel stellt keine Anfrage an fremde Hosts. | Playwright-Test zählt externe Anfragen: 0. |
 

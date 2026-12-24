@@ -9,12 +9,11 @@ function startRun(run) {
   if (run) restoreRun(run); else newRun();
   hudCache = {}; setSector(G.sec);
   tutShow();
-  G.syn = synList();
+  G.syn = synList(); hideMsg(); state = 'play'; // ab hier laufen Meldungen über die Warteschlange
   if (!run) for (let i = 0; i < perk('start'); i++) { const k = pickMods(1)[0]; if (k) addMod(k); }
-  if (!run && save.rank >= 12) { const k = pickMods(1)[0]; if (k) { addMod(k); setTimeout(() => G && toast(msg('startmodul') + MODS[k].n, MODS[k].d, RAR[MODS[k].r].c, [MODS[k].n]), 600); } }
+  if (!run && save.rank >= 12) { const k = pickMods(1)[0]; if (k) { addMod(k); toast(msg('startmodul') + MODS[k].n, MODS[k].d, RAR[MODS[k].r].c, [MODS[k].n]); } }
   diagStart(); $('rec').hidden = !diagOn(); if (diagOn()) $('rec').textContent = 'DIAG ' + TGD.run;
-  state = 'play';
-  show('hangar', false); show('over', false); show('pause', false); show('cards', false); $('toast').hidden = true; $('chips').innerHTML = ''; show('hud', true); show('spBtn', true); $('combo').hidden = true;
+  show('hangar', false); show('over', false); show('pause', false); show('cards', false); $('chips').innerHTML = ''; show('hud', true); show('spBtn', true); $('combo').hidden = true;
   $('bossbar').hidden = true;
   spBtn.classList.toggle('left', save.opt.side === 'left');
   $('spIco').innerHTML = ICO[G.spId];
@@ -54,7 +53,7 @@ function die() {
   snapRun('over');
 }
 function showOver() {
-  state = 'over';
+  state = 'over'; hideMsg();
   const rec = bankRun();
   $('oWave').textContent = G.wave; $('oKills').textContent = fmtN(G.kills); $('oBank').textContent = fmtN(G.rs.bank | 0);
   $('oRec').hidden = !rec; $('oBuild').innerHTML = buildHtml();
@@ -91,6 +90,7 @@ function pauseGame() {
   show('pause', true);
 }
 function toHangar() {
+  hideMsg();
   state = 'menu'; tab = save.mis.some(m => m.done) ? 'missionen' : tab;
   show('hud', false); show('spBtn', false); $('combo').hidden = true; show('pause', false); show('over', false); $('bossbar').hidden = true; $('tut').hidden = true;
   G = null;

@@ -33,6 +33,7 @@ node tests/alle.js 09 diag    # nur Tests, deren Dateiname einen der Teile enth�
 | `13-zwischenstand.js` | Neuladen im Flug: fortsetzen, abrechnen, offene Modulwahl, zerstörtes Schiff |
 | `14-feldpruefung.js` | Alter Spielstand bleibt erhalten, beschädigte Felder und Dateien verhindern den Start nicht |
 | `15-kapseln.js` | Höchstens 1 Modul-Kapsel je Sektor, auch nach dem Fortsetzen |
+| `16-lesbarkeit.js` | Höchstens eine Meldung zur Zeit, Belohnung erst in der Kampfpause, Ziellinie gegen echte Geschossbahn an Metall, Fels, Schild und Spiegel |
 
 ## Simulation
 

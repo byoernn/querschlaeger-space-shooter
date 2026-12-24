@@ -306,13 +306,14 @@ function render(dt) {
     if (g.wave <= 2) { c.fillStyle = 'rgba(255,255,255,' + (0.25 + 0.3 * pul) + ')'; c.font = '600 13px "Chakra Petch", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(msg('daumen_hier'), ship.x, Math.min(zy + 22, H - 12)); }
   }
   if (!g.dead && g.firing) {
-    const pts = rayPath(g.aim, g.ef.bounce, Math.min(1000, g.ef.range), g.ef.cv ? g.ef.cv * (g.aim < -PI / 2 ? 1 : -1) / g.ef.spd : 0);
+    const pts = aimPath(g.aim, g.ef.bounce, Math.min(1000, g.ef.range), g.ef.cv ? g.ef.cv * (g.aim < -PI / 2 ? 1 : -1) / g.ef.spd : 0);
     c.setLineDash([5, 8]); c.lineDashOffset = -g.t * 60;
     c.strokeStyle = co.a + '88'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.stroke();
     c.setLineDash([]);
     c.fillStyle = co.a;
-    for (const i of pts.marks || pts.map((_, j) => j).slice(1, -1)) { c.beginPath(); c.arc(pts[i][0], pts[i][1], 4, 0, TAU); c.fill(); }
+    for (const i of pts.marks) { c.beginPath(); c.arc(pts[i][0], pts[i][1], 4, 0, TAU); c.fill(); }
+    if (pts.stop) { const [ex, ey] = pts[pts.length - 1]; c.strokeStyle = co.a; c.lineWidth = 2; c.beginPath(); c.arc(ex, ey, 8, 0, TAU); c.stroke(); }
     if (sling && g.touch) {
       const tx = g.touch.x, ty = g.touch.y;
       c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 2;
@@ -323,22 +324,9 @@ function render(dt) {
   }
 
   for (const d of g.deb) drawDebris(d);
-  for (const cp of g.caps) drawCap(cp);
-  for (const e of g.en) drawEnemy(e);
-
-  c.globalCompositeOperation = 'lighter';
-  // Geschosse der Gegner
-  for (const b of g.eb) {
-    if (b.orb) {
-      const pr = b.r + Math.sin(b.t * 10) * 1.5;
-      c.fillStyle = 'rgba(255,60,200,.25)'; c.beginPath(); c.arc(b.x, b.y, pr + 6, 0, TAU); c.fill();
-      c.strokeStyle = '#ff8adf'; c.lineWidth = 2; c.beginPath(); c.arc(b.x, b.y, pr, 0, TAU); c.stroke();
-      c.fillStyle = '#fff0fb'; c.beginPath(); c.arc(b.x, b.y, pr * 0.45, 0, TAU); c.fill();
-      continue;
-    }
-    c.fillStyle = 'rgba(255,80,110,.35)'; c.beginPath(); c.arc(b.x, b.y, b.r + 3, 0, TAU); c.fill();
-    c.fillStyle = '#ffd0da'; c.beginPath(); c.arc(b.x, b.y, b.r * 0.6, 0, TAU); c.fill();
-  }
+  // Eigene Geschosse liegen unter den Gegnern und werden blasser, je mehr es sind
+  const calm = clamp(1.1 - g.bullets.length / 110, 0.45, 1);
+  c.globalCompositeOperation = 'lighter'; c.globalAlpha = calm;
   // Geschosse des Schiffs
   c.lineCap = 'round';
   for (const b of g.bullets) {
@@ -365,6 +353,25 @@ function render(dt) {
     c.strokeStyle = col + '66'; c.lineWidth = k === 'lanze' ? 5 : 6; c.beginPath(); c.moveTo(tx, ty); c.lineTo(b.x, b.y); c.stroke();
     c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.moveTo(tx, ty); c.lineTo(b.x, b.y); c.stroke();
   }
+  c.globalAlpha = 1; c.lineCap = 'butt'; c.globalCompositeOperation = 'source-over';
+  for (const cp of g.caps) drawCap(cp);
+  for (const e of g.en) drawEnemy(e);
+
+  // Geschosse der Gegner: über allem, mit dunkler Kontur
+  for (const b of g.eb) {
+    if (b.orb) {
+      const pr = b.r + Math.sin(b.t * 10) * 1.5;
+      c.fillStyle = '#2a0420'; c.beginPath(); c.arc(b.x, b.y, pr + 4, 0, TAU); c.fill();
+      c.strokeStyle = '#ff5fd0'; c.lineWidth = 3; c.beginPath(); c.arc(b.x, b.y, pr, 0, TAU); c.stroke();
+      c.fillStyle = '#fff0fb'; c.beginPath(); c.arc(b.x, b.y, pr * 0.45, 0, TAU); c.fill();
+      continue;
+    }
+    c.fillStyle = '#1c0208'; c.beginPath(); c.arc(b.x, b.y, b.r + 3, 0, TAU); c.fill();
+    c.fillStyle = '#ff3f62'; c.beginPath(); c.arc(b.x, b.y, b.r + 1.2, 0, TAU); c.fill();
+    c.fillStyle = '#fff0f2'; c.beginPath(); c.arc(b.x, b.y, b.r * 0.5, 0, TAU); c.fill();
+  }
+  c.globalCompositeOperation = 'lighter';
+  c.lineCap = 'round';
   // Kettenblitz
   if (g.zaps.length) {
     c.globalCompositeOperation = 'lighter'; c.lineJoin = 'round';
@@ -425,7 +432,8 @@ function render(dt) {
 
   // Partikel
   c.globalCompositeOperation = 'lighter';
-  for (const p of g.parts) { c.globalAlpha = Math.max(0, p.life / p.max); c.fillStyle = p.col; c.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
+  const pa = clamp(1.2 - g.parts.length / 400, 0.4, 1);
+  for (const p of g.parts) { c.globalAlpha = pa * Math.max(0, p.life / p.max); c.fillStyle = p.col; c.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
   c.globalAlpha = 1;
   for (const r of g.rings) {
     const k = r.t / 0.45; c.strokeStyle = r.col; c.globalAlpha = 1 - k; c.lineWidth = 3 * (1 - k) + 0.5;
@@ -435,17 +443,12 @@ function render(dt) {
   c.globalCompositeOperation = 'source-over';
   // Schwebende Texte
   c.font = '700 14px "Chakra Petch", system-ui, sans-serif'; c.textAlign = 'center';
-  for (const f of g.fx) { c.globalAlpha = Math.min(1, f.t * 2); c.fillStyle = f.col; c.fillText(f.txt, clamp(f.x, 70, W - 70), Math.max(f.y, 110)); }
-  c.globalAlpha = 1;
-  if (g.call) {
-    const k = g.call, sc = k.t > 1.25 ? 1 + (k.t - 1.25) / 0.15 * 0.6 : 1, y = ST / S + 228;
-    c.save(); c.translate(W / 2, y); c.scale(sc, sc); c.globalAlpha = Math.min(1, k.t * 2.5);
-    c.font = '800 28px "Chakra Petch", system-ui, sans-serif'; c.lineWidth = 5; c.strokeStyle = 'rgba(5,8,19,.85)';
-    c.strokeText(k.txt, 0, 0); c.fillStyle = k.col; c.fillText(k.txt, 0, 0);
-    if (k.sub) { c.font = '700 15px "Chakra Petch", system-ui, sans-serif'; c.lineWidth = 4; c.strokeText(k.sub, 0, 22); c.fillStyle = '#ffffff'; c.fillText(k.sub, 0, 22); }
-    c.restore();
+  c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = 'rgba(5,8,19,.8)';
+  for (const f of g.fx) {
+    const hw = (f.w = f.w || c.measureText(f.txt).width) / 2 + 6, x = clamp(f.x, hw, W - hw), y = f.y;
+    c.globalAlpha = Math.min(1, f.t * 2); c.strokeText(f.txt, x, y); c.fillStyle = f.col; c.fillText(f.txt, x, y);
   }
-
+  c.globalAlpha = 1;
   // Abdeckung außerhalb der Wände auf breiten Bildschirmen
   c.setTransform(1, 0, 0, 1, 0, 0);
   { const hh = (ST + 84) * DPR, gr = c.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, 'rgba(5,8,19,.85)'); gr.addColorStop(1, 'rgba(5,8,19,0)'); c.fillStyle = gr; c.fillRect(0, 0, cv.width, hh); }
@@ -479,5 +482,6 @@ function hud() {
   setIf('combo', g.combo >= 3 ? g.combo : 0, v => { const el = $('combo'); el.hidden = !v; if (v) { el.innerHTML = msg('kette_2') + ' <b>' + v + '</b><span>×' + fmtD(comboMult(v), 2) + '</span>'; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } });
   const bk = Object.keys(g.boost).map(k => k + Math.ceil(g.boost[k])).join();
   setIf('boosts', bk, () => { $('chips').innerHTML = Object.keys(g.boost).map(k => `<span class="bchip"><i style="width:${g.boost[k] / BOOST_T * 100}%"></i>${BOOSTS[k].n} ${Math.ceil(g.boost[k])}s</span>`).join(''); });
+  setIf('msg', g.msgT > 0, v => { $('chips').style.opacity = v ? 0 : 1; }); // Platz für die große Meldung
   setIf('spst', act ? 'a' : g.sp >= 100 ? 'r' : 'n', v => { spBtn.classList.toggle('active', v === 'a'); spBtn.classList.toggle('ready', v === 'r'); });
 }

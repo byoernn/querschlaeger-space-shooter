@@ -21,7 +21,7 @@ function reihe({ bot, seed, F, BIS, SET }) {
   window.setTimeout = (fn, ms) => { q.push({ id, t: now + (ms || 0) / 1000, fn }); return id++; };
   window.clearTimeout = window.clearInterval = i => { q = q.filter(x => x.id !== i); };
   window.setInterval = () => 0;
-  for (const f of ['initAudio', 'persist', 'particles', 'explode', 'floatText', 'sfx', 'buzz', 'coin', 'coins', 'toast', 'banner', 'callout']) window[f] = () => {};
+  for (const f of ['initAudio', 'persist', 'particles', 'explode', 'floatText', 'sfx', 'buzz', 'coin', 'coins', 'toast', 'banner']) window[f] = () => {};
   save = defSave(); save.tut = 1; ensureMissions();
   const out = [];
   for (let f = 0; f < F; f++) {

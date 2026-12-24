@@ -18,7 +18,7 @@ function update(dt) {
   g.caps = g.caps.filter(c => !c.dead);
   if (g.shake > 0) g.shake = Math.max(0, g.shake - dt * 40);
   if (g.comboT > 0) { g.comboT -= dt; if (g.comboT <= 0) g.combo = 0; }
-  if (g.call) { g.call.t -= dt; if (g.call.t <= 0) g.call = null; }
+  msgUpdate(dt);
   if (g.hitFlash > 0) g.hitFlash -= dt;
 
   if (g.dead) {
@@ -51,8 +51,9 @@ function update(dt) {
       g.evQ = null;
       if (g.genMax && g.gen < g.genMax) { g.gen = g.genMax; floatText(ship.x, ship.y - 40, msg('generator_voll'), '#c45bff'); }
       const bonus = 5 * g.wave; cr('welle', bonus); for (let i = 0; i < 4; i++) setTimeout(coin, 300 + i * 80);
-      banner(msg('welle_geschafft', { n: g.wave }), '+' + bonus + msg('credits_bonus'), 2.2);
-      g.between = g.fast ? 0.9 : 2.4;
+      banner(msg('welle_geschafft', { n: g.wave }), '+' + bonus + msg('credits_bonus'), g.msgQ.length ? 1.2 : 2.2);
+      // Wartende Belohnungen verlängern die Kampfpause, im Schnellflug nur um eine
+      g.between = (g.fast ? 0.9 : 2.4) + REWARD_T * Math.min(g.msgQ.filter(m => m.pause).length, g.fast ? 1 : 2);
       if (g.wave % 5 === 0 || g.wave === 2) { g.cardsPending = 1.1; g.between = Math.max(g.between, 1.6); }
       snapRun('end');
     }
@@ -357,7 +358,7 @@ function zap(e, dm, src) {
 function checkSyn() {
   const now = synList(), fresh = now.filter(n => !G.syn.includes(n));
   G.syn = now;
-  if (fresh.length) setTimeout(() => { if (G) { callout(msg('synergie_2'), fresh[0], '#c45bff'); sfx('trick'); buzz('record'); track('syn'); } }, 900);
+  if (fresh.length) { toast(msg('synergie_2'), fresh[0], '#c45bff', [msg('synergie_2')]); sfx('trick'); buzz('record'); track('syn'); }
 }
 function onWall(b) {
   b.b--; b.bn++; b.last = null;

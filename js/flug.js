@@ -106,7 +106,7 @@ function newRun(partsOn = save.partsOn) {
     kills: 0, credits: 0, sp: 0, spId: save.equip, spLv: Math.max(1, save.sp[save.equip] | 0), spActive: 0, spDur: 1, spReadyNotified: false,
     aim: -PI / 2, firing: false, aimed: false, fireT: 0,
     bullets: [], eb: [], en: [], deb: [], parts: [], fx: [], rings: [], missiles: [], sats: [], nova: null,
-    t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, sec: 0, mods: {}, boost: {}, caps: [], tut: save.tut ? 0 : 1, tutT: 0, rerolls: 1 + (save.rank >= 5 ? 1 : 0), rs: {}, misNote: {}, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, gun: gunOf(save.gun), zaps: [], syn: [], combo: 0, comboT: 0, comboMax: 0, call: null, evQ: null, meteorT: 0, crateSec: -1, capSec: -1, capN: 0, dead: false, deadT: 0, wallFlash: [] };
+    t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, sec: 0, mods: {}, boost: {}, caps: [], tut: save.tut ? 0 : 1, tutT: 0, rerolls: 1 + (save.rank >= 5 ? 1 : 0), rs: {}, misNote: {}, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, gun: gunOf(save.gun), zaps: [], syn: [], combo: 0, comboT: 0, comboMax: 0, call: null, evQ: null, meteorT: 0, crateSec: -1, capSec: -1, capN: 0, dead: false, deadT: 0, wallFlash: [], msgT: 0, msgQ: [] };
   G.partsOn = partsOn.slice();
   const g = G, pil = pilotOf(save.pilot), d = defOf(save.def);
   g.pil = pil; g.def = d || null; g.gun2 = save.gun2 && g2Open() && save.guns.includes(save.gun2) && save.gun2 !== save.gun ? gunOf(save.gun2) : null;
@@ -152,11 +152,11 @@ function sight(k, e) {
   if (k in save.intel) return;
   save.intel[k] = 0;
   const it = INTEL[k]; if (!it || it.s === 1) return;
-  setTimeout(() => { if (G && state === 'play') { banner(msg('neu') + it.n, it.d + msg('aufklaerungsdatei_ergaenzt'), 3.6); buzz('pick'); } }, 300);
+  later(() => { banner(msg('neu') + it.n, it.d + msg('aufklaerungsdatei_ergaenzt'), 3); buzz('pick'); }, 3);
   const pl = PILOTS.find(x => x.by === k);
   if (pl && !save.pilots.includes(pl.id)) {
     save.pilots.push(pl.id); persist();
-    setTimeout(() => { if (G && state === 'play') { toast(msg('neuer_pilot') + pl.name, pl.pro + msg('im_hangar_unter_ausruestung'), '#7dffb0', PILOTS.map(x => x.name)); sfx('trick'); buzz('record'); } }, 4200);
+    toast(msg('neuer_pilot') + pl.name, pl.pro + msg('im_hangar_unter_ausruestung'), '#7dffb0', PILOTS.map(x => x.name)); sfx('trick'); buzz('record');
   }
 }
 function mkDebris(x, y, r, metal, vy, ice) {
@@ -268,9 +268,34 @@ function explode(x, y, r, col) {
   particles(x, y, Math.min(20, 4 + r * 0.5), '#ffffff', 40 + r * 5, 0.5, 2.2);
   G.rings.push({ x, y, r: 4, max: r * 3, t: 0, col });
 }
-function floatText(x, y, txt, col) { G.fx.push({ x, y, txt, col, t: 1.3 }); }
+// Kleiner Text am Ort des Geschehens. Er weicht Anzeige, großer Meldung und anderen Texten nach unten aus.
+function floatText(x, y, txt, col) {
+  const fx = G.fx; if (fx.length >= 8) fx.shift();
+  y = Math.max(y, (ST + (G.msgT > 0 ? 180 : 96)) / S + 40);
+  for (let i = 0; i < 6 && fx.some(f => Math.abs(f.y - y) < 15 && Math.abs(f.x - x) < 110); i++) y += 16;
+  fx.push({ x, y, txt, col, t: 1.3 });
+}
+// ================= Meldungen =================
+// Im Flug steht höchstens eine Meldung im Bild. banner() verdrängt die laufende (neue Welle, Boss, Ereignis).
+// later() wartet, bis der Platz frei ist; Belohnungen (pause) warten auf die Kampfpause zwischen zwei Wellen.
+function hideMsg() { clearInterval(rollTimer); clearTimeout(toastTimer); $('toast').hidden = true; banEl.classList.remove('show'); }
+const inFlight = () => !!G && !G.dead && (state === 'play' || state === 'cards');
+const REWARD_T = 2;
+function later(show, dur, pause) {
+  const q = G.msgQ; q.push({ show, dur, pause: !!pause, end: G.t + 7 });
+  if (q.length > 4) q.shift();
+}
+function msgUpdate(dt) {
+  const g = G; if (g.msgT > 0) { g.msgT -= dt; return; }
+  if (!g.msgQ.length || g.tut || g.cardsPending > 0) return;
+  g.msgQ = g.msgQ.filter(m => m.pause || m.end > g.t);
+  const i = g.msgQ.findIndex(m => !m.pause || (g.between > 0.8 && g.wave > 0));
+  if (i < 0) return;
+  const m = g.msgQ.splice(i, 1)[0]; hideMsg(); m.show(); g.msgT = m.dur;
+}
 const banEl = $('banner');
 function banner(t, s, dur) {
+  if (inFlight()) { hideMsg(); G.msgT = dur || 2.6; }
   $('banT').textContent = t; $('banS').textContent = s || '';
   banEl.classList.remove('show'); void banEl.offsetWidth;
   banEl.style.setProperty('--d', (dur || 2.6) + 's'); banEl.classList.add('show');
@@ -337,7 +362,6 @@ function hurtEnemy(e, dmg, src, ignoreBubble) {
   e.hp -= dmg; e.flash = 0.07;
   if (e.hp <= 0) kill(e, src);
 }
-function callout(txt, sub, col) { G.call = { txt, sub: sub || '', col, t: 1.4 }; }
 function coins(n, gap) { for (let i = 0; i < n; i++) setTimeout(coin, i * (gap || 70)); }
 function kill(e, src) {
   if (e.dead) return;
@@ -346,13 +370,13 @@ function kill(e, src) {
   if (e.ev) { eventKill(e); return; }
   // Combo: Abschüsse kurz nacheinander erhöhen einen Credit-Multiplikator
   g.combo++; g.comboT = 2.6; if (g.combo > g.comboMax) g.comboMax = g.combo;
-  if (g.combo >= 10 && g.combo % 10 === 0) { callout(msg('kette') + g.combo, 'Credits ×' + fmtD(comboMult(g.combo), 2), '#ffd23f'); sfx('trick'); buzz('pick'); }
+  if (g.combo >= 10 && g.combo % 10 === 0) { floatText(e.x, e.y + e.r + 12, msg('kette') + g.combo, '#ffe9a6'); sfx('trick'); buzz('pick'); }
   let bonus = 0, trick = null, bankB = 0;
   // Explosionen und Kettenblitz (indirekt) geben keinen Querschläger- oder Trickbonus; ein Abprall bringt weniger als ein echter Bandenschuss
   if (src && src.bn > 0 && !indirect) {
     bonus = Math.ceil(e.val * (src.bn === 1 ? 0.3 : 0.5 * Math.min(src.bn, 4)) * (g.pil.bankK || 1)); bankB = bonus;
     if (src.bn >= 3) trick = msg('billardmeister'); else if (src.bn === 2) trick = msg('doppelbande');
-    else { floatText(e.x, e.y - e.r - 8, msg('querschlaeger') + bonus, '#ffd23f'); buzz('tick'); coin(); }
+    else { floatText(e.x, e.y - e.r - 8, g.combo >= 10 ? '+' + bonus : msg('querschlaeger') + bonus, '#ffd23f'); buzz('tick'); coin(); }
   }
   if (src && !indirect) {
     src.kc = (src.kc | 0) + 1;
@@ -360,7 +384,9 @@ function kill(e, src) {
   }
   if (trick) {
     if (!src.tricked) { src.tricked = 1; track('trick'); }
-    callout(trick, '+' + bonus + ' Credits', '#ffd23f'); floatText(e.x, e.y - e.r - 8, '+' + bonus, '#ffd23f');
+    // Trickruf klein am Treffer; bei Serien nur der Betrag
+    const named = g.t - (g.trickT || -9) > 0.6; if (named) g.trickT = g.t;
+    floatText(e.x, e.y - e.r - 8, (named ? trick + ' ' : '') + '+' + bonus, '#ffd23f');
     sfx('trick'); buzz('pick'); coins(3);
   }
   { const tot = Math.round((e.val + bonus) * comboMult(g.combo)), bb = bankB || 0;
@@ -424,7 +450,7 @@ function blueprint(e) {
   if (!pool.length) return;
   const pt = pool[Math.random() * pool.length | 0];
   save.seen[key] = 1; save.parts.push(pt.id); if (save.partsOn.length < partSlots()) save.partsOn.push(pt.id); persist();
-  setTimeout(() => { if (G) { toast(msg('bauplan') + pt.name, MODS[pt.mod].n + msg('als_festes_schiffsteil'), '#3ef0ff', PARTS.map(x => x.name)); sfx('trick'); buzz('record'); } }, 1400);
+  toast(msg('bauplan') + pt.name, MODS[pt.mod].n + msg('als_festes_schiffsteil'), '#3ef0ff', PARTS.map(x => x.name)); sfx('trick'); buzz('record');
 }
 function addCharge(v) {
   if (G.spActive > 0) return;
@@ -473,10 +499,10 @@ function eventKill(e) {
   particles(e.x, e.y, 30, '#ffd23f', 200, 0.9, 3);
   if (e.type === 'frachter') {
     cr('event', e.loot); track('frachter');
-    floatText(e.x, e.y - 20, '+' + e.loot, '#ffd23f'); callout(msg('schatz_geborgen'), '+' + e.loot + ' Credits', '#ffd23f');
+    floatText(e.x, e.y - 20, msg('schatz_geborgen') + ' +' + e.loot, '#ffd23f');
     coins(8, 60); buzz('record'); dropCap(e.x, e.y);
   } else {
-    callout(msg('versorgung'), msg('waehle_ein_modul'), '#7dff9b'); buzz('record'); sfx('pickup');
+    floatText(e.x, e.y - 20, msg('versorgung'), '#7dff9b'); buzz('record'); sfx('pickup');
     if (pickMods(1).length) g.cardsPending = 0.5; else { cr('event', 40); floatText(e.x, e.y, '+40', '#ffd23f'); coins(4); }
   }
 }
@@ -573,10 +599,12 @@ function collect(c) {
   }
   particles(c.x, c.y, 18, col, 180, 0.6, 3); g.rings.push({ x: c.x, y: c.y, r: 6, max: 44, t: 0, col });
   sfx('pickup'); buzz('pick'); track('caps');
-  toast(name, desc, col, names); diagNote('caps', name);
+  floatText(c.x, c.y - 14, name, col); diagNote('caps', name);
+  if (c.cls === 'mod') toast(name, desc, col, names); // Boosts zeigt die Anzeige links oben
 }
 let toastTimer = null, rollTimer = null;
-function toast(name, desc, col, names) {
+function toast(name, desc, col, names, shown) {
+  if (!shown && inFlight()) { later(() => toast(name, desc, col, names, true), REWARD_T, true); return; }
   const el = $('toast'), t = $('toastT'), d = $('toastD');
   clearInterval(rollTimer); clearTimeout(toastTimer);
   el.style.setProperty('--c', col); el.hidden = false; el.classList.remove('land'); d.textContent = '';
@@ -585,7 +613,7 @@ function toast(name, desc, col, names) {
     t.textContent = names[Math.random() * names.length | 0];
     if (++i > 7) { clearInterval(rollTimer); t.textContent = name; d.textContent = desc; void el.offsetWidth; el.classList.add('land'); }
   }, 55);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+  toastTimer = setTimeout(() => { el.hidden = true; }, shown ? REWARD_T * 1000 : 2600);
 }
 let cardOpts = [];
 function showCards() {
@@ -609,7 +637,7 @@ $('cardRow').addEventListener('click', e => {
   addMod(b.dataset.k); sfx('buy'); buzz('pick'); diagNote('cards', cardOpts.join('/') + '>' + b.dataset.k);
   show('cards', false); state = 'play';
   const m = MODS[b.dataset.k];
-  toast(m.n + ' ' + roman(G.mods[b.dataset.k]), m.d, RAR[m.r].c, [m.n]);
+  floatText(ship.x, ship.y - 50, m.n + ' ' + roman(G.mods[b.dataset.k]), RAR[m.r].c);
 });
 $('reroll').addEventListener('click', () => { if (G.rerolls <= 0) return; G.rerolls--; cardOpts = pickMods(3); renderCards(); sfx('boing'); });
 function buildHtml() {
@@ -639,6 +667,40 @@ function activateSpecial() {
       break;
     }
   }
+}
+// Ziellinie mit Hindernissen: gleiche Regeln wie die Geschosse in update(). Metall, Schilde und Spiegel lenken um, Fels stoppt.
+// Normale Gegner halten die Linie nicht auf, damit der Winkel dahinter lesbar bleibt.
+function aimPath(a, maxB, maxLen, k) {
+  let x = ship.x + Math.cos(a) * 24, y = ship.y + 2 + Math.sin(a) * 24, ang = a, bn = 0, wb = maxB, len = 0;
+  const pts = [[x, y]], marks = pts.marks = [], step = 4;
+  const deb = G.deb.filter(d => !d.dead), en = G.en.filter(e => !e.dead && (e.arc || e.refl));
+  const mirror = (cx, cy, R) => {
+    const n = Math.atan2(y - cy, x - cx);
+    if (Math.cos(ang - n) < 0) ang = 2 * n + PI - ang;
+    x = cx + Math.cos(n) * R; y = cy + Math.sin(n) * R; bn++; pts.push([x, y]); marks.push(pts.length - 1);
+  };
+  walk: while (len < maxLen && marks.length < 9) {
+    ang += k * step; x += Math.cos(ang) * step; y += Math.sin(ang) * step; len += step;
+    const c = Math.cos(ang);
+    if ((x < 3 && c < 0) || (x > W - 3 && c > 0)) {
+      x = clamp(x, 3, W - 3); if (wb-- <= 0) break;
+      ang = PI - ang; k = -k; bn++; pts.push([x, y]); marks.push(pts.length - 1);
+    }
+    if (y < -30 || y > H + 30) break;
+    for (const d of deb) {
+      if ((x - d.x) ** 2 + (y - d.y) ** 2 >= (d.r + 3) ** 2) continue;
+      if (!d.metal) { pts.push([x, y]); marks.push(pts.length - 1); pts.stop = true; break walk; }
+      mirror(d.x, d.y, d.r + 3.5); break;
+    }
+    for (const e of en) {
+      const d2 = (x - e.x) ** 2 + (y - e.y) ** 2;
+      if (e.arc && d2 < (e.r + 9) ** 2 && Math.abs(angDiff(Math.atan2(y - e.y, x - e.x), facing(e))) < e.arc) { mirror(e.x, e.y, e.r + 10); break; }
+      if (e.refl && bn === 0 && d2 < (e.r + 3) ** 2) { mirror(e.x, e.y, e.r + 4); break; }
+    }
+    if (k && len % 20 < step) pts.push([x, y]);
+  }
+  pts.push([x, y]);
+  return pts;
 }
 function rayPath(a, maxB, maxLen, k) {
   let x = ship.x + Math.cos(a) * 24, y = ship.y + 2 + Math.sin(a) * 24, dx = Math.cos(a), dy = Math.sin(a), len = 0;

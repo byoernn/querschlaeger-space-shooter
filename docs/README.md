@@ -13,6 +13,7 @@ Stand: 23.12.2026 · Status: Entwurf
 - [x] Neue Flugbahnen (Drall, Wellenschuss, Schwung, stärkerer Suchkopf, Geschütz Bumerang) und Balancing, umgesetzt am 22.12.2026.
 - [x] Diagnose nach TrueGames-Standard (Kern 0.6.0), umgesetzt am 22.12.2026. Kopie am 23.12.2026 auf Kern 0.8.1 gehoben: In der App speichert „Datei speichern“ über den Android-Dialog.
 - [x] Module aus Kapseln gedeckelt, Gegnerhülle steiler, belegt mit `tests/simulation.js` (24.12.2026, Branch `claude/qualitaet`). Zahlen in `tests/README.md`.
+- [x] Lesbarkeit im Flug: eine Meldung zur Zeit, Trickruf am Treffer, ruhigere späte Wellen, Ziellinie mit Hindernissen (24.12.2026, Branch `claude/qualitaet`).
 - [ ] Balancing mit neuen Diagnoseprotokollen prüfen, vor allem Flug 2 bis 5. In der Simulation kommt der geübte Bot ab Flug 3 weiter über Welle 35. Vorschlag: Credits je Welle begrenzen.
 - [x] Diagnose-Versand über den eigenen Worker an `truegames-diag`, deployt am 22.12.2026 (Kern 0.7.3).
 - [x] Worker `querschlaeger` über Workers Builds mit dem Repo verbunden (22.12.2026). Jeder Push auf `main` deployt.
