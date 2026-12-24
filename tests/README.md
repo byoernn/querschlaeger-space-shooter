@@ -32,6 +32,24 @@ node tests/alle.js 09 diag    # nur Tests, deren Dateiname einen der Teile enth�
 | `12-erste-minuten.js` | Einführungskarte verdeckt den Wächter nicht (3 Bildgrößen, Touch), Tagesbelohnung erst nach dem 1. Flug, „Nochmal“ ohne Dreh, Altershinweis |
 | `13-zwischenstand.js` | Neuladen im Flug: fortsetzen, abrechnen, offene Modulwahl, zerstörtes Schiff |
 | `14-feldpruefung.js` | Alter Spielstand bleibt erhalten, beschädigte Felder und Dateien verhindern den Start nicht |
+| `15-kapseln.js` | Höchstens 1 Modul-Kapsel je Sektor, auch nach dem Fortsetzen |
+
+## Simulation
+
+`node tests/simulation.js --reihen 15` lässt 3 Bots den echten Spielcode beschleunigt spielen und zeigt Wellen, Credits und Module je Flug. `--set capMods=99,bossMod=1,hpK2=0.0032` stellt die Werte vor dem 24.12.2026 ein.
+
+Ein Bot ermüdet nicht und feuert ohne Pause. Absolute Wellen sind darum zu hoch. Aussagekräftig ist der Vergleich zweier Einstellungen.
+
+Ergebnis vom 24.12.2026, Welle im Median und Anteil der Flüge ab Welle 30. Vorher: 24 Reihen, Abbruch bei Welle 41. Nachher: 15 Reihen, Abbruch bei Welle 36.
+
+| Bot | Flug | Vorher | Nur Deckel (24 Reihen) | Deckel und Hülle (aktuell) |
+| --- | --- | --- | --- | --- |
+| Anfänger | 1 | 7 · 0 % | 6 · 0 % | 7 · 0 % |
+| Anfänger | 2 | 20 · 29 % | 14 · 8 % | 13 · 0 % |
+| Anfänger | 3 | 36 · 100 % | 40 · 71 % | 28 · 47 % |
+| Geübt | 1 | 12 · 4 % | 10 · 0 % | 10 · 0 % |
+| Geübt | 2 | 36 · 96 % | 33 · 50 % | 23 · 33 % |
+| Geübt | 3 | 41 · 100 % | 41 · 100 % | 36 · 100 % |
 
 ## Neuer Test
 

@@ -286,6 +286,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 23.12.2026 | GitHub Pages abgeschaltet, ohne Übernahme der Spielstände | Eine Adresse, eigene Origin | Übernahme-Knopf auf der alten Seite |
 | 23.12.2026 | Sprachkataloge `lang/de.json` und `lang/en.json`, beide vor dem Start geladen | Schreibregeln: keine Spieltexte im Code; eine neue Sprache braucht nur eine Datei | Texte im Code mit `T()`, Katalog nur bei Bedarf laden |
 | 23.12.2026 | Spielstand-Datei zum Sichern und Laden | Der Speicher einer WebView kann verloren gehen; Gerätewechsel | Sicherung über ein Konto (braucht einen Server) |
+| 24.12.2026 | Höchstens 1 Modul-Kapsel je Sektor, Hülle der Gegner wächst mit 0,006·k² statt 0,0032·k² | Mehr Abschüsse brachten mehr Module, Flug 2 war kaum zu verlieren (Simulation) | Nur mehr Hülle; 0,009·k² (trifft Rekorde ab Welle 45 zu stark) |
 | 23.12.2026 | Zwischenstand je Welle, Fortsetzen am Wellenanfang | Kein Verlust beim Schließen; kleiner Datensatz, keine doppelten Credits | Ganzes Spielfeld speichern; nur abrechnen |
 | 23.12.2026 | `game.js` in 10 klassische Skripte unter `js/` aufgeteilt | Kleinere Dateien, kein Build, Code bleibt unverändert | ES-Module (geteilte Variablen wie `save` und `G` lassen sich über Importe nicht neu zuweisen) |
 | 22.12.2026 | Deploy über Cloudflare Workers Builds: jeder Push auf `main` führt `npx wrangler deploy` aus | Wie die anderen TrueGames-Spiele; `wrangler deploy` mit Static Assets scheitert in Cloud-Sessions am Proxy | Deploy aus der Session mit eingebetteten Dateien (Notlösung vom 22.12.2026, entfernt) |
@@ -306,7 +307,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | Thema | Risiko oder Schuld | Gegenmaßnahme |
 | --- | --- | --- |
 | Gemeinsamer Gültigkeitsbereich | Die Dateien in `js/` teilen sich ihre Namen. Ein doppelter Name bricht das Laden ab. | Tests laden das ganze Spiel; neue Namen vorher suchen. |
-| Balancing | Ein Protokoll vom 21.12.2026 zeigte zu viele Credits und Kapseln ab Welle 8. Die Änderungen vom 22.12.2026 sind noch nicht im Spiel geprüft. | Neue Diagnoseprotokolle mit Credits nach Quelle auswerten. |
+| Balancing | Ein Protokoll vom 21.12.2026 zeigte zu viele Credits und Kapseln ab Welle 8. Die Simulation zeigt nach dem Deckel vom 24.12.2026 noch zu viele Credits ab Flug 3. | Neue Diagnoseprotokolle mit Credits nach Quelle auswerten. |
 | Cache | Ein vergessener Cache-Name liefert alte Dateien. | Schritte in Kapitel 7. |
 | Kernmodul-Kopie | `tg-diag.js` und die Route in `cloudflare/index-route.js` veralten, wenn sich der Kern ändert. | Bei neuer Kernversion die Kopie neu erzeugen und die Route mit `handleDiag` vergleichen. |
 

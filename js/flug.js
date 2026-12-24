@@ -106,7 +106,7 @@ function newRun(partsOn = save.partsOn) {
     kills: 0, credits: 0, sp: 0, spId: save.equip, spLv: Math.max(1, save.sp[save.equip] | 0), spActive: 0, spDur: 1, spReadyNotified: false,
     aim: -PI / 2, firing: false, aimed: false, fireT: 0,
     bullets: [], eb: [], en: [], deb: [], parts: [], fx: [], rings: [], missiles: [], sats: [], nova: null,
-    t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, sec: 0, mods: {}, boost: {}, caps: [], tut: save.tut ? 0 : 1, tutT: 0, rerolls: 1 + (save.rank >= 5 ? 1 : 0), rs: {}, misNote: {}, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, gun: gunOf(save.gun), zaps: [], syn: [], combo: 0, comboT: 0, comboMax: 0, call: null, evQ: null, meteorT: 0, crateSec: -1, dead: false, deadT: 0, wallFlash: [] };
+    t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, sec: 0, mods: {}, boost: {}, caps: [], tut: save.tut ? 0 : 1, tutT: 0, rerolls: 1 + (save.rank >= 5 ? 1 : 0), rs: {}, misNote: {}, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, gun: gunOf(save.gun), zaps: [], syn: [], combo: 0, comboT: 0, comboMax: 0, call: null, evQ: null, meteorT: 0, crateSec: -1, capSec: -1, capN: 0, dead: false, deadT: 0, wallFlash: [] };
   G.partsOn = partsOn.slice();
   const g = G, pil = pilotOf(save.pilot), d = defOf(save.def);
   g.pil = pil; g.def = d || null; g.gun2 = save.gun2 && g2Open() && save.guns.includes(save.gun2) && save.gun2 !== save.gun ? gunOf(save.gun2) : null;
@@ -124,7 +124,7 @@ function newRun(partsOn = save.partsOn) {
 }
 
 // ================= Gegner erzeugen =================
-function hpMult() { const k = G.wave - 1; return (1 + 0.09 * k + 0.0032 * k * k) * (hazOn('panzer') ? 1.3 : 1); }
+function hpMult() { const k = G.wave - 1; return (1 + BAL.hpK * k + BAL.hpK2 * k * k) * (hazOn('panzer') ? 1.3 : 1); }
 function mkEnemy(type, x, y, plain) {
   const d = ET[type], n = G.wave, hm = hpMult();
   const shoot = (type === 'drohne' && n < 2) ? 0 : (d.shoot || 0);
@@ -378,7 +378,7 @@ function kill(e, src) {
   addCharge(e.boss ? 100 : e.val * 2.4);
   if (bonus && G.mods.resonanz) addCharge(e.val * 2.4 * G.mods.resonanz);
   if (G.mods.leech) G.hull = Math.min(G.st.hull, G.hull + 1.5 * G.mods.leech);
-  if (e.boss) { dropCap(e.x - 20, e.y, 'mod'); dropCap(e.x + 20, e.y); blueprint(e); }
+  if (e.boss) { dropCap(e.x - 20, e.y, BAL.bossMod ? 'mod' : 'inst'); dropCap(e.x + 20, e.y); blueprint(e); }
   else if (Math.random() < (0.05 + 0.03 * (G.mods.magnet | 0)) * (hazOn('kapsel') ? 0.5 : 1)) dropCap(e.x, e.y);
   explode(e.x, e.y, e.r, e.col);
   if (e.boss) {
@@ -529,7 +529,13 @@ $('tutSkip').addEventListener('click', e => { e.stopPropagation(); if (G && G.tu
 
 // ================= Kapseln und Module =================
 function dropCap(x, y, cls) {
-  if (!cls) { const r = Math.random(); cls = r < 0.6 ? 'boost' : r < 0.85 ? 'inst' : 'mod'; }
+  if (!cls) { const r = Math.random(); cls = r < 0.6 ? 'boost' : r < 0.85 ? 'inst' : 'mod';
+    // Modul-Kapseln sind je Sektor begrenzt, sonst schaukelt sich der Flug auf: mehr Abschüsse, mehr Kapseln, mehr Module
+    if (cls === 'mod') {
+      if (G.capSec !== G.sec) { G.capSec = G.sec; G.capN = 0; }
+      if (G.capN >= BAL.capMods) cls = 'boost'; else G.capN++;
+    }
+  }
   G.caps.push({ x, y, cls, r: 12, vy: 46 - 9 * (G.mods.magnet | 0), t: 0, ph: rnd(0, TAU) });
 }
 function pickMods(n, excl) {

@@ -227,6 +227,12 @@ const MODS = {
   schwung: { max: 3, r: 2, minW: 11 },
 };
 const BOOST_T = 10;
+// Stellwerte für das Balancing. tests/simulation.js kann sie mit --set überschreiben.
+const BAL = {
+  capMods: 1,   // Modul-Kapseln je Sektor
+  bossMod: 0,   // 1: Boss lässt zusätzlich eine Modul-Kapsel fallen
+  hpK: 0.09, hpK2: 0.006, // Hülle der Gegner je Welle: 1 + hpK·k + hpK2·k²
+};
 // Benannte Synergien: erscheinen, wenn zwei Eigenschaften zusammenkommen
 const SYN = [
   ['explo', 'split', ''], ['rico', 'split', ''], ['pierce', 'blitz', ''],

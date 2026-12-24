@@ -69,13 +69,13 @@ Ab Welle 4 startet mit 35 % Chance ein Ereignis in der Welle.
 
 ### Kapseln
 
-Abschüsse lassen mit 5 % Chance eine Kapsel fallen. Das Modul Bergungsdrohne erhöht die Chance um 3 % je Stufe. Bosse lassen immer 2 fallen. Die Person sammelt eine Kapsel ein, indem sie sie trifft.
+Abschüsse lassen mit 5 % Chance eine Kapsel fallen. Das Modul Bergungsdrohne erhöht die Chance um 3 % je Stufe. Bosse lassen immer 2 fallen, davon 1 mit Sofort-Effekt. Je Sektor fällt höchstens 1 Modul-Kapsel, danach kommt an ihrer Stelle ein Boost. Die Person sammelt eine Kapsel ein, indem sie sie trifft.
 
 | Art | Anteil | Wirkung |
 | --- | --- | --- |
 | Boost | 60 % | 10 s lang: Dreifachschuss, Turbo-Feuer, Gummiwände, Sprenggeschosse, Zeitlupe oder Panzerbrecher |
 | Sofort-Effekt | 25 % | Reparatur, Credit-Kiste oder Energiezelle |
-| Modul | 15 % | Zufälliges Modul für den Flug |
+| Modul | 15 %, höchstens 1 je Sektor | Zufälliges Modul für den Flug |
 
 ## 2. Bildschirme
 
@@ -155,7 +155,7 @@ Beim ersten Flug führt die Einführung durch 6 Schritte: Feuern, Zielen, Wächt
 
 - Ab Welle 11 tragen manche Gegner einen Blasenschild, der sich auflädt.
 - Ab Welle 15 erscheinen Elite-Gegner: schnell, gepanzert, Gummihülle, explosiv oder mit Schild.
-- Die Hülle der Gegner wächst je Welle um den Faktor `1 + 0,09·k + 0,0032·k²` mit k = Welle − 1.
+- Die Hülle der Gegner wächst je Welle um den Faktor `1 + 0,09·k + 0,006·k²` mit k = Welle − 1. Beispiele: Welle 10 ×2,3, Welle 20 ×4,9, Welle 30 ×8,7.
 - Gegner schießen mit jeder Welle 2 % häufiger. Ab Welle 8 kommen je Welle weitere 1,5 % dazu.
 
 ### Bosse

@@ -54,13 +54,13 @@ function cleanSave(d) {
 function snapRun(kind) {
   const g = G; if (!g || g.tut || g.banked) return;
   save.run = { wave: g.wave, open: kind !== 'end', cards: kind === 'end' && g.cardsPending > 0, over: kind === 'over',
-    credits: g.credits, kills: g.kills, comboMax: g.comboMax, hull: Math.max(0, g.hull), shield: g.shield, gen: g.gen, dr: g.dr, sp: g.sp, rerolls: g.rerolls, crateSec: g.crateSec,
+    credits: g.credits, kills: g.kills, comboMax: g.comboMax, hull: Math.max(0, g.hull), shield: g.shield, gen: g.gen, dr: g.dr, sp: g.sp, rerolls: g.rerolls, crateSec: g.crateSec, capSec: g.capSec, capN: g.capN,
     mods: Object.assign({}, g.mods), rs: Object.assign({}, g.rs), parts: g.partsOn.slice() };
   persist();
 }
 function cleanRun(r) {
   if (!isObj(r) || intOr(r.wave, 0, 0, 1e6) < 1) return null;
-  const o = { wave: intOr(r.wave, 1, 1, 1e6), open: !!r.open, cards: !!r.cards, over: !!r.over, crateSec: intOr(r.crateSec, -1, -1, 1e6), dr: numOr(r.dr, 0, 0, 1), sp: numOr(r.sp, 0, 0, 100), rerolls: intOr(r.rerolls, 0, 0, 9), mods: {}, rs: {}, parts: [] };
+  const o = { wave: intOr(r.wave, 1, 1, 1e6), open: !!r.open, cards: !!r.cards, over: !!r.over, crateSec: intOr(r.crateSec, -1, -1, 1e6), capSec: intOr(r.capSec, -1, -1, 1e6), capN: intOr(r.capN, 0, 0, 99), dr: numOr(r.dr, 0, 0, 1), sp: numOr(r.sp, 0, 0, 100), rerolls: intOr(r.rerolls, 0, 0, 9), mods: {}, rs: {}, parts: [] };
   for (const k of ['credits', 'kills', 'comboMax', 'hull', 'shield', 'gen']) o[k] = numOr(r[k], 0, 0, 1e12);
   if (isObj(r.mods)) for (const k in r.mods) if (Object.hasOwn(MODS, k)) { const n = intOr(r.mods[k], 0, 0, MODS[k].max); if (n) o.mods[k] = n; }
   if (isObj(r.rs)) for (const k in r.rs) o.rs[k] = intOr(r.rs[k], 0, 0, 1e9);
@@ -75,7 +75,7 @@ function restoreRun(r) {
   g.sec = secOf(g.wave); g.mods = Object.assign({}, r.mods);
   g.shMax = g.st.shield * (1 + 0.25 * (g.mods.shield | 0));
   g.hull = r.over ? 0 : clamp(r.hull, 1, g.st.hull); g.shield = Math.min(r.shield, g.shMax); g.gen = Math.min(r.gen, g.genMax); g.dr = Math.min(r.dr, g.dr);
-  for (const k of ['credits', 'kills', 'comboMax', 'sp', 'rerolls', 'crateSec']) g[k] = r[k];
+  for (const k of ['credits', 'kills', 'comboMax', 'sp', 'rerolls', 'crateSec', 'capSec', 'capN']) g[k] = r[k];
   g.rs = Object.assign({}, r.rs); g.tut = 0;
   if (r.cards) { g.cardsPending = 0.6; g.between = 1.6; }
   for (const m of save.mis) if (!m.done && misLive(m) >= m.n) g.misNote[m.id] = 1;
