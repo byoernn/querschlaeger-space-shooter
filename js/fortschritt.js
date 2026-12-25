@@ -9,6 +9,7 @@ const MIS = [
   { id: 'boss', key: 'bosses', base: 1, w: 1.5 },
   { id: 'caps', key: 'caps', base: 5 },
   { id: 'orbs', key: 'orbs', base: 6 },
+  { id: 'abwehr', key: 'abwehr', base: 15 },
   { id: 'spec', key: 'specials', base: 4 },
   { id: 'waech', key: 'waechter', base: 8 },
   { id: 'reach', key: 'wave', base: 7, run: true, w: 1.3 },

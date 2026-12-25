@@ -14,7 +14,7 @@ const FIG = (() => {
   const glo = (c, col, w = 1.6, a = 1) => {
     const g0 = c.globalAlpha; c.strokeStyle = col; c.lineJoin = c.lineCap = 'round';
     if (gross) { c.globalAlpha = a * 0.13; c.lineWidth = w * 5; c.stroke(); }
-    if (gross || w >= 1.3) { c.globalAlpha = a * 0.3; c.lineWidth = w * 2.8; c.stroke(); }
+    if (gross || (w >= 1.3 && !fig.sparsam)) { c.globalAlpha = a * 0.3; c.lineWidth = w * 2.8; c.stroke(); }
     c.globalAlpha = a; c.lineWidth = w; c.stroke(); c.globalAlpha = g0;
   };
   // Rumpf: dunkler Verlauf, rechte Hälfte im Schatten, leuchtende Kante
@@ -133,9 +133,11 @@ const FIG = (() => {
   };
   // Verkleinerung für Figuren, die sonst weit über ihre Trefferfläche ragen
   const MASS = { traeger: 0.85, minen: 0.88, kristall: 0.88, heiler: 0.85, boss: 0.92 };
-  return {
+  const fig = {
+    sparsam: false, // true: Gegner ohne Leuchtsaum, gesetzt von sharpCheck() auf langsamen Geräten
     kennt: type => type in GEGNER,
     gegner(c, type, r, t, a, col) { gross = false; const k = MASS[type] || 1; c.scale(k, k); GEGNER[type](c, r, t, a, col); },
-    boss(c, fig, r, t) { gross = true; c.scale(MASS.boss, MASS.boss); BOSSE[fig](c, r, t); },
+    boss(c, f, r, t) { gross = true; c.scale(MASS.boss, MASS.boss); BOSSE[f](c, r, t); },
   };
+  return fig;
 })();

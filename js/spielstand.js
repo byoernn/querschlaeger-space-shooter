@@ -86,7 +86,7 @@ function restoreRun(r) {
 // Modul selbst; das Spiel ergänzt seine Balancing-Daten (Wellen, Credits nach Quelle, Schaden, Auswahl, Käufe).
 // Solange sie läuft, sendet das Spiel sie alle 10 s an den Diagnosedienst von TrueGames, aber nur auf der eigenen
 // Cloudflare-Origin (Route /api/v1/diag in cloudflare/index-route.js). Sonst: Datei oder TrueGames-App.
-const GAME_ID = 'querschlaeger', GAME_VERSION = '0.25.1', DIAG_VER = 'p15';
+const GAME_ID = 'querschlaeger', GAME_VERSION = '0.26.0', DIAG_VER = 'p15';
 const DIAG_SEND = /\.workers\.dev$/.test(location.hostname);
 const TGD = window.TGDiag ? window.TGDiag.createDiag({ service: GAME_ID, version: GAME_VERSION, endpoint: DIAG_SEND ? '/api/v1/diag' : null }) : null;
 try { localStorage.removeItem('querschlaeger.diag'); } catch (e) {} // altes lokales Protokoll (bis p12)

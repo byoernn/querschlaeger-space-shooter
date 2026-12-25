@@ -89,7 +89,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 | `manifest.json`, `manifest-en.json` | PWA-Manifest auf Deutsch und Englisch |
 | `fonts/` | Schrift Chakra Petch (500, 700) mit Lizenz `OFL.txt` |
 | `icons/` | App-Symbole |
-| `store/de/`, `store/en/` | Screenshots und Cover für den Katalog |
+| `store/de/`, `store/en/` | Screenshots und Cover für den Katalog, aufgenommen mit `node tools/store-bilder.js` |
 | `tests/` | Browser-Tests mit Playwright, Runner `tests/alle.js` |
 
 ### Dateien und Abschnitte in `js/`
@@ -287,6 +287,8 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 21.12.2026 | Schrift lokal statt Google Fonts | Offline vollständig, keine IP-Übertragung | Google Fonts |
 | 25.12.2026 | Der Neon-Stil bleibt. Andere Stile kommen nur für besondere Abschnitte in Frage | Entscheidung des Inhabers: erinnert an Weltraumspiele aus der Spielhalle | Billardsalon, Raumfahrtplakat oder Kreidetafel für das ganze Spiel |
 | 25.12.2026 | Dateien zuerst aus dem Cache, Neuladen nach einem Update nur im Hangar | Start in jedem Netz sofort, kein Abbruch im Flug | Zuerst das Netz (hing bei schlechter Verbindung) |
+| 25.12.2026 | Kleine feindliche Schüsse fängt nur ein Querschläger ab, das Geschoss fliegt weiter | Lohnt das Spiel über die Bande und gibt ein Mittel gegen Schüsse. Mit direkten Schüssen kam der geübte Bot in Flug 2 bis Welle 30 statt 20 | Alle Geschosse fangen ab |
+| 25.12.2026 | Vier Grafikstufen: volle Schärfe, Schärfe 2, Figuren ohne Leuchtsaum, Schärfe 1,5 | Schwache Geräte bleiben flüssig. Unter 45 Bildern je Sekunde sinkt die Stufe, nach dem Neuladen beginnt sie wieder oben | Einstellung in den Optionen |
 | 25.12.2026 | Jeder Gegner und jeder Boss hat eine eigene Figur im Neon-Stil | Form zeigt die Aufgabe, vorher unterschieden sich Bosse nur in der Farbe. Vorschlag vom Inhaber angenommen | Ein Grundkörper für alle Bosse |
 | 25.12.2026 | Hülle der Gegner wächst von Welle 26 bis 60 um zusätzlich 5 % je Welle | Der geübte Bot kam in Flug 3 über Welle 80, jetzt bis Welle 52. Flug 1 und 2 bleiben gleich | 3 % (Welle 70), 8 % (Welle 40) |
 | 25.12.2026 | Bonus-Credits haben je Welle ein Budget, darüber zählt ein Viertel | Frühe Flüge bleiben gleich, späte überschwemmen den Hangar weniger. Belegt mit `tests/simulation.js` | Boni ganz streichen, Preise erhöhen |

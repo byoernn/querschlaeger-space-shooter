@@ -148,7 +148,13 @@ function update(dt) {
       if (!c.dead && (b.x - c.x) ** 2 + (b.y - c.y) ** 2 < (c.r + 4) ** 2) collect(c);
     }
     for (const o of g.eb) {
-      if (!o.orb || o.dead) continue;
+      if (o.dead) continue;
+      if (!o.orb) { // Kleine Schüsse fängt nur ein Querschläger ab, also ein Geschoss nach einem Abpraller
+        if (!BAL.abw || (b.bn < 1 && BAL.abw < 2) || (b.x - o.x) ** 2 + (b.y - o.y) ** 2 >= (o.r + 4) ** 2) continue;
+        o.dead = true; particles(o.x, o.y, 5, '#ffd23f', 130, 0.3, 2.2); g.rings.push({ x: o.x, y: o.y, r: 2, max: 16, t: 0, col: '#ffd23f' }); sfx('hit'); track('abwehr');
+        if ((g.abwN = (g.abwN | 0) + 1) <= 3) floatText(o.x, o.y - 14, msg('abgefangen'), '#ffd23f');
+        continue; // Das Geschoss fliegt weiter
+      }
       if ((b.x - o.x) ** 2 + (b.y - o.y) ** 2 < (o.r + 3) ** 2) {
         o.dead = true; particles(o.x, o.y, 12, '#ff8adf', 150, 0.45, 2.6); G.rings.push({ x: o.x, y: o.y, r: 3, max: 26, t: 0, col: '#ff8adf' });
         addCharge(1.5); cr('kugel', 1); sfx('hit'); track('orbs');
@@ -373,7 +379,7 @@ function wallHit(x, y, b) {
   particles(x, y, 3, colorOf().a, 90, 0.3, 2);
 }
 function bossUpdate(e, dt) {
-  if (e.y < 125) { e.y += 55 * dt; return; }
+  if (e.y < 160) { e.y += 55 * dt; return; }
   const sb = e.sector !== undefined;
   if (e.inv > 0) e.inv -= dt;
   if (sb && e.pn < 3 && e.hp < e.mhp * (1 - e.pn / 3)) {

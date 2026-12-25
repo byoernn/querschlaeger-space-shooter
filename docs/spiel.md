@@ -26,6 +26,7 @@ Das Schiff wächst sichtbar mit dem Ausbau. Es zählt die Summe aller Upgrade-St
 - Upgrade „Abpraller“ legt die Zahl der Abpraller fest, Upgrade „Durchschlag“ die Zahl durchdrungener Gegner.
 - Jeder Abpraller erhöht den Schaden des Geschosses um 25 %, höchstens 4-mal.
 - Ein Abschuss mit abgeprallten Geschossen ist ein Querschläger. Er bringt Bonus-Credits: 30 % des Gegnerwerts bei 1 Abpraller, sonst 50 % je Abpraller, höchstens 4 Abpraller.
+- Ein Geschoss fängt nach dem ersten Abpraller kleine feindliche Schüsse ab und fliegt weiter. Direkte Schüsse fangen sie nicht ab. Plasmakugeln zerstört jedes Geschoss.
 - Trickschüsse: Doppelbande (2 Abpraller), Billardmeister (3 und mehr), Doppeltreffer, Dreifachtreffer und Kettenreaktion (mehrere Abschüsse mit einem Geschoss).
 - Ein indirekter Treffer bringt keinen Querschläger-Bonus und zählt nicht als Trickschuss.
 

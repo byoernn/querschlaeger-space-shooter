@@ -39,6 +39,7 @@ node tests/alle.js 09 diag    # nur Tests, deren Dateiname einen der Teile enth�
 | `19-betrieb.js` | Start bei hängendem Netz und offline, Update nur im Hangar, CSP, Ladehinweis, Diagnose-Band oben, keine Spielstandwerte |
 | `20-figuren.js` | Alle 10 Gegner und 7 Bosse: Größe im Verhältnis zur Trefferfläche, richtiger Boss je Welle, Zeichenzeit. `MESSEN=1` zeigt die Werte |
 | `21-tipp-nach-wisch.js` | Pause direkt nach einem schnellen Wisch (echte Touch-Ereignisse), Zielen per Wisch |
+| `22-abwehr.js` | Querschläger fangen kleine Schüsse ab, direkte nicht. Grafikstufen auf langsamen Geräten. Anzeige beim Boss ohne Überschneidung |
 
 ## Simulation
 

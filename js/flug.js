@@ -205,8 +205,8 @@ function startWave() {
   G.queue = q; G.spawnT = G.fast ? 0.4 : 1;
   G.waveTotal = q.reduce((a, it) => a + (it.type === 'squad' ? 5 : 1), 0);
   const fastTxt = G.fast ? msg('schnellflug') + fmtD(G.st.engine, 1) + msg('rekord_welle') + G.best0 : '';
-  const NEW = EN ? { 3: 'New: Fighters – fast and agile.', 4: 'Fighters now fly in zigzags.', 6: 'New: Wardens – their front shield faces you. Hit them off the walls!', 8: 'New: Tanks – they fire plasma orbs. Shoot them down!', 9: 'New: Lurkers – hiding behind wreckage.', 11: 'New: bubble shields that recharge.' }
-    : { 3: 'Neu: Jäger – schnell und wendig.', 4: 'Jäger fliegen jetzt im Zickzack.', 6: 'Neu: Wächter – ihr Frontschild zeigt zu dir. Triff sie über die Wände!', 8: 'Neu: Panzer – feuern Plasmakugeln. Schieß sie ab!', 9: 'Neu: Lauerer – versteckt hinter Trümmern.', 11: 'Neu: Blasenschilde, die sich aufladen.' };
+  const NEW = EN ? { 2: msg('neu_abwehr'), 3: 'New: Fighters – fast and agile.', 4: 'Fighters now fly in zigzags.', 6: 'New: Wardens – their front shield faces you. Hit them off the walls!', 8: 'New: Tanks – they fire plasma orbs. Shoot them down!', 9: 'New: Lurkers – hiding behind wreckage.', 11: 'New: bubble shields that recharge.' }
+    : { 2: msg('neu_abwehr'), 3: 'Neu: Jäger – schnell und wendig.', 4: 'Jäger fliegen jetzt im Zickzack.', 6: 'Neu: Wächter – ihr Frontschild zeigt zu dir. Triff sie über die Wände!', 8: 'Neu: Panzer – feuern Plasmakugeln. Schieß sie ab!', 9: 'Neu: Lauerer – versteckt hinter Trümmern.', 11: 'Neu: Blasenschilde, die sich aufladen.' };
   if (newSec) {
     const first = ns > (save.maxSec | 0);
     let sub = secDef(ns).d;

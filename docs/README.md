@@ -19,7 +19,9 @@ Stand: 25.12.2026 · Status: Entwurf
 - [ ] Action für automatische Releases (`release.yml`, Hausstandard). Sie würde beim nächsten Merge Tag und Release anlegen, darum erst nach Freigabe des Inhabers.
 - [x] Gegner und Bosse neu gezeichnet (25.12.2026, Version 0.25.0).
 - [x] Verschluckter Tipp auf Pause direkt nach einem Wisch behoben (25.12.2026, Version 0.25.1). Bestätigung am echten Handy steht aus.
-- [ ] Idee des Inhabers: besondere Level in einer anderen Dimension mit eigenem Stil, zum Beispiel einer Kreidedimension. Regeln und Auslöser sind noch offen.
+- [x] Kleine feindliche Schüsse lassen sich mit Querschlägern abfangen (25.12.2026, Version 0.26.0).
+- [x] Bilder und Cover für den Katalog neu aufgenommen, Skript `tools/store-bilder.js` (25.12.2026).
+- [ ] Idee des Inhabers: Kreidedimension als kleine Story-Mission. Ein Schwarzes Loch verschluckt das Schiff, es landet in der Kreidedimension und muss nach Hause finden. Kommt nach den anderen offenen Punkten. Vor dem Bau bekommt der Inhaber einen Vorschlag mit Regeln und Bildern.
 - [ ] Balancing mit neuen Diagnoseprotokollen prüfen, vor allem Flug 2 bis 5. Der geübte Bot endet in Flug 3 im Median bei Welle 52 (vorher über 80).
 - [x] Diagnose-Versand über den eigenen Worker an `truegames-diag`, deployt am 22.12.2026 (Kern 0.7.3).
 - [x] Worker `querschlaeger` über Workers Builds mit dem Repo verbunden (22.12.2026). Jeder Push auf `main` deployt.

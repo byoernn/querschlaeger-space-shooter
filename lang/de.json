@@ -127,6 +127,8 @@
   "musik_lautstaerke": "Musik-Lautstärke",
   "musik_und_effekte_insgesamt": "Musik und Effekte insgesamt.",
   "neu": "Neu: ",
+  "abgefangen": "Abgefangen",
+  "neu_abwehr": "Neu: Drohnen schießen. Querschläger fangen kleine Schüsse ab.",
   "neu_2": "Neu",
   "neu_wuerfeln": "Neu würfeln (",
   "neuer_pilot": "Neuer Pilot: ",
@@ -790,6 +792,9 @@
   },
   "caps": {
    "t": "Sammle {n} Bonus-Kapseln"
+  },
+  "abwehr": {
+   "t": "Fange {n} Schüsse mit Querschlägern ab"
   },
   "orbs": {
    "t": "Schieße {n} Plasmakugeln ab"

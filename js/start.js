@@ -4,14 +4,17 @@
 
 // ================= Hauptschleife =================
 let last = performance.now();
-// Schärfe: Zeichenfläche bis zu 3 Pixel je CSS-Pixel. Unter 52 Bildern je Sekunde im Schnitt über 2 s bleibt es bei 2.
+// Schärfe: Zeichenfläche bis zu 3 Pixel je CSS-Pixel. Ist das Gerät über 2 s zu langsam, sinkt die Grafik um eine Stufe.
 let shN = 0, shT = 0;
+let sparStufe = 0; // 0 volle Grafik, 1 Schärfe 2, 2 Figuren ohne Leuchtsaum, 3 Schärfe 1,5
 function sharpCheck(raw) {
-  if (DPR <= 2 || raw > 0.25) return;
+  if (sparStufe > 2 || raw > 0.25) return;
   shT += raw; shN++;
   if (shT < 2) return;
-  if (shN / shT < 52) { dprMax = 2; resize(); }
-  shN = shT = 0;
+  const fps = shN / shT; shN = shT = 0;
+  if (fps >= (DPR > 2 ? 52 : 45)) return;
+  sparStufe = DPR > 2 ? 1 : Math.max(2, sparStufe + 1);
+  if (sparStufe === 2) FIG.sparsam = true; else { dprMax = sparStufe === 1 ? 2 : 1.5; resize(); }
 }
 function frame(now) {
   const last0 = last, dt = Math.min(0.033, (now - last) / 1000); last = now;

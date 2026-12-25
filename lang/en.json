@@ -127,6 +127,8 @@
   "musik_lautstaerke": "Music volume",
   "musik_und_effekte_insgesamt": "Music and effects overall.",
   "neu": "New: ",
+  "abgefangen": "Intercepted",
+  "neu_abwehr": "New: Drones shoot. Ricochets intercept small shots.",
   "neu_2": "New",
   "neu_wuerfeln": "Reroll (",
   "neuer_pilot": "New pilot: ",
@@ -790,6 +792,9 @@
   },
   "caps": {
    "t": "Collect {n} bonus capsules"
+  },
+  "abwehr": {
+   "t": "Intercept {n} shots with ricochets"
   },
   "orbs": {
    "t": "Shoot down {n} plasma orbs"
