@@ -85,7 +85,8 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 | `lang/de.json`, `lang/en.json` | Sprachkataloge: alle Spieltexte, Tabellentexte und (nur Englisch) HTML-Texte |
 | `cloudflare/index-route.js`, `wrangler.toml` | Worker: liefert `index.html` für `/`, leitet `POST /api/v1/diag` an `truegames-diag` weiter |
 | `tg-diag.js` | Kopie von `createDiag()`, `saveFile()` und `openFile()` aus truegames-core 0.8.1, ohne Build zu einem Skript zusammengefügt. Nicht von Hand ändern. |
-| `sw.js` | Service Worker mit Dateiliste und Cache-Name |
+| `sw.js` | Service Worker mit Dateiliste, Fingerabdrücken und Cache-Name |
+| `tools/sw-hashes.mjs` | schreibt und prüft die Fingerabdrücke in `sw.js`, vergleicht mit `--live` die Live-Adresse |
 | `manifest.json`, `manifest-en.json` | PWA-Manifest auf Deutsch und Englisch |
 | `fonts/` | Schrift Chakra Petch (500, 700) mit Lizenz `OFL.txt`; Kreideschrift `qs-kreide-700` (umbenannter Ausschnitt von Cabin Sketch) mit Lizenz `OFL-qs-kreide.txt` |
 | `icons/` | App-Symbole |
@@ -188,6 +189,7 @@ Reihenfolge beim Laden steht in `js/laden.js`: `grundlagen`, `kreide-regeln`, `s
 - GitHub Pages ist seit dem 23.12.2026 abgeschaltet. Spielstände der alten Adresse `byoernn.github.io` gehen nicht auf die neue Adresse über (Entscheidung des Inhabers).
 - Der Service Worker speichert alle Dateien aus `FILES` in `sw.js` und liefert sie zuerst aus dem Cache. So startet das Spiel auch bei hängendem Netz.
 - Neue Versionen lädt der Browser im Hintergrund: beim Start und bei jeder Rückkehr in die App. Danach lädt sich die Seite einmal neu, aber nur im Hangar, nie im Flug.
+- Der Service Worker übernimmt eine Version nur, wenn jede Datei zu ihrem Fingerabdruck passt (gekürzte SHA-256-Prüfsumme, `HASHES` in `sw.js`). Kurz nach einem Deploy liefert Cloudflare einzelne Dateien noch in der alten Fassung. Dann bleibt die bisherige Version, und der Browser versucht es später neu. Regel: `truegames-core/docs/versionen.md`.
 - `_headers` setzt die Sicherheits-Header. Die CSP (Content Security Policy, Regel des Browsers für erlaubte Quellen) steht zusätzlich in `index.html`, damit sie auch lokal gilt. Beide Stellen sind gleich, `tests/18-regeln.js` prüft das.
 - Lädt das Spiel beim ersten Besuch nicht, zeigt `js/laden.js` einen Hinweis mit „Neu versuchen“.
 
@@ -198,8 +200,10 @@ So veröffentlichst du eine neue Version:
 1. Erhöhe die Version an 3 Stellen auf denselben Wert: `version.txt`, `CACHE` in `sw.js` und `GAME_VERSION` in `js/spielstand.js`.
 2. Schreibe in `CHANGELOG.md` einen Abschnitt `## X.Y.Z – TT.MM.JJJJ`.
 3. Wenn du eine neue Datei anlegst, trage sie in `FILES` ein.
-4. Führe `node tests/alle.js` aus. `18-regeln.js` prüft Version, Changelog und Dateiliste.
-5. Committe und pushe nach Freigabe des Inhabers. Der Push deployt den Worker automatisch.
+4. Führe `node tools/sw-hashes.mjs` aus. Danach darfst du keine ausgelieferte Datei mehr ändern.
+5. Führe `node tests/alle.js` aus. `18-regeln.js` prüft Version, Changelog, Dateiliste und Fingerabdrücke.
+6. Committe und pushe nach Freigabe des Inhabers. Der Push deployt den Worker automatisch.
+7. Vergleiche die Live-Adresse: `node tools/sw-hashes.mjs --live https://querschlaeger.byoernn.workers.dev/`.
 
 ## 8. Querschnittliche Konzepte
 
