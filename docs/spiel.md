@@ -18,6 +18,8 @@ Die Person fliegt Welle um Welle, bis die Hülle des Schiffs leer ist. Jeder Flu
 - Wenn das Schiff 2,5 s lang keinen Treffer bekommt, lädt der Schild nach.
 - Wenn die Hülle unter 25 % fällt, vibriert das Handy wie ein Herzschlag.
 
+Das Schiff wächst sichtbar mit dem Ausbau. Es zählt die Summe aller Upgrade-Stufen: ab 6 Seitenkanonen, ab 25 Außenflügel, ab 60 Heckfinnen und Lichtkante. Die eigenen Geschosse werden je Ausbaustufe etwas breiter. Trefferfläche und Schaden ändern sich dadurch nicht.
+
 ### Geschosse
 
 - Geschosse prallen an den Seitenwänden und an Metalltrümmern ab.
@@ -40,6 +42,8 @@ Die Person fliegt Welle um Welle, bis die Hülle des Schiffs leer ist. Jeder Flu
 - Nach Welle 2 und jeder 5. Welle wählt die Person ein Modul aus 3 Karten.
 - Welle 5 bringt den Mini-Boss „Kanonenboot“. Jede weitere 5. Welle bringt einen Boss.
 - Jede 10. Welle bringt einen Sektorboss mit 3 Phasen. Sein goldener Schwachpunkt sitzt hinten. Treffer dort zählen 2,5-fach.
+- Jeder Sektor hat eine eigene Kulisse in 2 Ebenen: Asteroiden, Wolkenbänke, Ringplanet, Sonne, Wracks oder Raumgitter. Die Kulisse ist dunkler als alles, was trifft, und hat keine Wirkung.
+- Ein besiegter Boss zerfällt in 12 Splitter. Dazu läuft das Spiel 0,9 s in Zeitlupe.
 - Wenn die Person einen Sektor zum ersten Mal erreicht, bekommt sie 60 Credits je Sektornummer.
 
 ### Zwischenstand

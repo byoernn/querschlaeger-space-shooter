@@ -7,8 +7,9 @@ const cv = $('cv'); let ctx = cv.getContext('2d');
 let W = 400, H = 700, S = 1, DPR = 1, OX = 0, VW = 0, VH = 0, SB = 0, ST = 0;
 let stars = [], neb = null;
 const ship = { x: 200, y: 600 };
+let dprMax = 3; // sinkt auf 2, wenn das Gerät im Flug nicht mitkommt (sharpCheck)
 function resize() {
-  VW = innerWidth; VH = innerHeight; DPR = Math.min(window.devicePixelRatio || 1, 2);
+  VW = innerWidth; VH = innerHeight; DPR = Math.min(window.devicePixelRatio || 1, dprMax);
   cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
   const fw = Math.min(VW, VH * 0.62);
   OX = (VW - fw) / 2; S = fw / 400; W = 400; H = VH / S;
@@ -23,7 +24,7 @@ function makeStars() {
   for (let i = 0; i < n; i++) { const z = Math.random(); stars.push({ x: Math.random() * VW, y: Math.random() * VH, z, s: z < 0.7 ? 1 : z < 0.94 ? 1.7 : 2.6 }); }
 }
 let nebCache = {}, bgFrom = 0, bgTo = 0, bgK = 1, amb = [], flash = 0, flashT = 3, bolt = null;
-function makeNebula() { nebCache = {}; }
+function makeNebula() { nebCache = {}; kulReset(); }
 function nebOf(i) {
   i %= SECTORS.length;
   if (nebCache[i]) return nebCache[i];
@@ -105,9 +106,9 @@ function newRun(partsOn = save.partsOn) {
   G = { st, hull: st.hull, shield: st.shield, shieldDelay: 0, wave: 0, queue: [], spawnT: 0, between: 1.4,
     kills: 0, credits: 0, sp: 0, spId: save.equip, spLv: Math.max(1, save.sp[save.equip] | 0), spActive: 0, spDur: 1, spReadyNotified: false,
     aim: -PI / 2, firing: false, aimed: false, fireT: 0,
-    bullets: [], eb: [], en: [], deb: [], parts: [], fx: [], rings: [], missiles: [], sats: [], nova: null,
+    bullets: [], eb: [], en: [], deb: [], parts: [], wreck: [], slow: 0, fx: [], rings: [], missiles: [], sats: [], nova: null,
     t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, sec: 0, mods: {}, boost: {}, caps: [], tut: save.tut ? 0 : 1, tutT: 0, rerolls: 1 + (save.rank >= 5 ? 1 : 0), rs: {}, misNote: {}, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, gun: gunOf(save.gun), zaps: [], syn: [], combo: 0, comboT: 0, comboMax: 0, call: null, evQ: null, meteorT: 0, crateSec: -1, capSec: -1, capN: 0, dead: false, deadT: 0, wallFlash: [], msgT: 0, msgQ: [] };
-  G.partsOn = partsOn.slice();
+  G.partsOn = partsOn.slice(); G.tier = shipTier();
   const g = G, pil = pilotOf(save.pilot), d = defOf(save.def);
   g.pil = pil; g.def = d || null; g.gun2 = save.gun2 && g2Open() && save.guns.includes(save.gun2) && save.gun2 !== save.gun ? gunOf(save.gun2) : null;
   const ks = [pil.k || {}];
@@ -162,7 +163,7 @@ function sight(k, e) {
 function mkDebris(x, y, r, metal, vy, ice) {
   const pts = [], k = ice ? 10 : metal ? 7 : 9;
   for (let i = 0; i < k; i++) { const a = i / k * TAU; const rr = r * (ice ? (i % 2 ? 0.55 : rnd(0.95, 1.2)) : metal ? rnd(0.8, 1.1) : rnd(0.75, 1.1)); pts.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
-  return { x, y, r, metal: metal || !!ice, ice: !!ice, vy, hp: metal || ice ? Infinity : 40 * hpMult(), rot: rnd(0, TAU), vr: rnd(-0.6, 0.6) * (metal ? 0.3 : 1), pts, flash: 0, cols: secDef(G.sec).rock };
+  return { x, y, r, metal: metal || !!ice, ice: !!ice, vy, hp: metal || ice ? Infinity : 40 * hpMult(), rot: rnd(0, TAU), vr: rnd(-0.6, 0.6) * (metal ? 0.3 : 1), pts, flash: 0, cols: secDef(G.sec).rock || ['#2a5468', '#8fd4ee'] };
 }
 function startWave() {
   if (G.dg) { diagWaveEnd(); diagWaveReset(); }
@@ -363,6 +364,14 @@ function hurtEnemy(e, dmg, src, ignoreBubble) {
   if (e.hp <= 0) kill(e, src);
 }
 function coins(n, gap) { for (let i = 0; i < n; i++) setTimeout(coin, i * (gap || 70)); }
+// Boss zerfällt in 12 Splitter, dazu 0,9 s Zeitlupe
+function wreckBoss(e) {
+  G.slow = 0.9;
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * TAU, b = a + TAU / 12, m = (a + b) / 2, r = e.r * (i % 2 ? 1.05 : 0.8), v = rnd(60, 170), q = e.r * 0.55, cx = Math.cos(m) * q, cy = Math.sin(m) * q;
+    G.wreck.push({ x: e.x + cx, y: e.y + cy, vx: Math.cos(m) * v, vy: Math.sin(m) * v + 20, rot: 0, vr: rnd(-3, 3), life: 2.2, col: e.col, pts: [[-cx * 0.7, -cy * 0.7], [Math.cos(a) * r - cx, Math.sin(a) * r - cy], [Math.cos(b) * r - cx, Math.sin(b) * r - cy]] });
+  }
+}
 function kill(e, src) {
   if (e.dead) return;
   e.dead = true;
@@ -411,7 +420,7 @@ function kill(e, src) {
     for (let i = 0; i < 6; i++) setTimeout(() => G && explode(e.x + rnd(-50, 50), e.y + rnd(-40, 40), 30, i % 2 ? '#ffd23f' : '#ff3d7f'), i * 120);
     G.boss = null; $('bossbar').hidden = true; diagNote('boss', Math.round((performance.now() - (e.born || 0)) / 100) / 10);
     floatText(e.x, e.y, '+' + e.val, '#ffd23f');
-    sfx('big'); G.shake = 22; buzz('boss');
+    sfx('big'); G.shake = 22; buzz('boss'); wreckBoss(e);
   } else { sfx('boom'); G.shake = Math.max(G.shake, e.r * 0.22); }
 }
 function bossSig(e) {

@@ -9,7 +9,21 @@ function poly(c, pts) { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let 
 function fs(c, fill, stroke, lw) { c.fillStyle = fill; c.fill(); c.lineWidth = lw || 2; c.strokeStyle = stroke; c.stroke(); }
 function ngon(c, n, r, rot) { const p = []; for (let i = 0; i < n; i++) { const a = rot + i / n * TAU; p.push([Math.cos(a) * r, Math.sin(a) * r]); } poly(c, p); }
 
-function drawShip(c, x, y, sc, shId, coId, aim, t) {
+// Ausbaustufe des Schiffs, 0 bis 3: Summe aller Upgrade-Stufen ab 6, 25 und 60
+function shipTier() { let n = 0; for (const k in save.up) n += save.up[k] | 0; return n >= 60 ? 3 : n >= 25 ? 2 : n >= 6 ? 1 : 0; }
+// Anbauten unter dem Rumpf: 1 Seitenkanonen, 2 Außenflügel, 3 Heckfinnen und Lichtkante
+function drawTier(c, tier, co, wx, ey) {
+  c.lineJoin = 'round';
+  for (const s of [-1, 1]) {
+    c.save(); c.scale(s, 1);
+    if (tier >= 2) { poly(c, [[wx * 0.5, 0], [wx + 9, -7], [wx + 12, 6], [wx * 0.6, 13]]); fs(c, '#0d1430', co.a, 1.6); c.fillStyle = co.a; c.fillRect(wx + 8.5, -13, 2.4, 9); }
+    if (tier >= 3) { poly(c, [[3, ey - 6], [13, ey + 9], [6, ey + 5]]); fs(c, co.b, '#ffffff', 1.2); }
+    c.fillStyle = '#0d1430'; c.strokeStyle = co.a; c.lineWidth = 1.5; c.beginPath(); c.rect(wx * 0.62 - 2.6, -14, 5.2, 20); c.fill(); c.stroke();
+    c.fillStyle = '#ffffff'; c.fillRect(wx * 0.62 - 1.2, -17, 2.4, 4);
+    c.restore();
+  }
+}
+function drawShip(c, x, y, sc, shId, coId, aim, t, tier) {
   const sh = shapeOf(shId), co = COLORS.find(k => k.id === coId) || COLORS[0];
   c.save(); c.translate(x, y); c.scale(sc, sc);
   c.globalCompositeOperation = 'lighter';
@@ -20,10 +34,12 @@ function drawShip(c, x, y, sc, shId, coId, aim, t) {
     c.fillStyle = gr; c.beginPath(); c.moveTo(ex - 4.5, sh.ey - 2); c.lineTo(ex + 4.5, sh.ey - 2); c.lineTo(ex, sh.ey + fl); c.closePath(); c.fill();
   }
   c.globalCompositeOperation = 'source-over';
+  if (tier) drawTier(c, tier, co, Math.max(...sh.pts.map(p => p[0])), sh.ey);
   const gr = c.createLinearGradient(0, -30, 0, 22);
   gr.addColorStop(0, co.a); gr.addColorStop(1, co.b);
   poly(c, sh.pts); c.fillStyle = gr; c.fill();
   c.lineWidth = 1.4; c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineJoin = 'round'; c.stroke();
+  if (tier >= 3) { c.globalCompositeOperation = 'lighter'; c.lineWidth = 5; c.strokeStyle = co.a + '55'; c.stroke(); c.globalCompositeOperation = 'source-over'; }
   // Schattierung der Platten
   c.save(); poly(c, sh.pts); c.clip();
   c.fillStyle = 'rgba(5,8,19,.28)'; c.fillRect(0, -40, 40, 80);
@@ -265,6 +281,7 @@ function renderBg(dt) {
   if (bgK < 1) { c.globalAlpha = 0.9 * (1 - bgK); c.drawImage(nebOf(bgFrom), 0, 0, cv.width, cv.height); }
   c.globalAlpha = 0.9 * bgK; c.drawImage(nebOf(bgTo), 0, 0, cv.width, cv.height);
   c.globalAlpha = 1;
+  drawKulisse(dt, sp);
   ambient(dt, sp, bgK);
   c.fillStyle = B.star;
   for (const s of stars) {
@@ -288,6 +305,8 @@ function render(dt) {
     gr.addColorStop(0, co.a + '55'); gr.addColorStop(1, co.a + '00');
     c.fillStyle = gr; c.fillRect(x ? x - 14 : 0, 0, 14, H);
     c.fillStyle = co.a + '99'; c.fillRect(x ? x - 1.5 : 0, 0, 1.5, H);
+    // Visierpunkte wie an der Bande eines Billardtischs
+    c.fillStyle = co.a + 'cc'; for (let y = 50; y < H; y += 100) { const q = x ? x - 7 : 7; c.beginPath(); c.moveTo(q, y - 6); c.lineTo(q + 3.5, y); c.lineTo(q, y + 6); c.lineTo(q - 3.5, y); c.fill(); }
   }
   for (const w of g.wallFlash) {
     const a = w.t / 0.3, gr = c.createRadialGradient(w.x, w.y, 0, w.x, w.y, 34);
@@ -350,8 +369,8 @@ function render(dt) {
       c.fillStyle = '#fff'; c.beginPath(); c.arc(b.x - 1.5, b.y - 1.5, r * 0.35, 0, TAU); c.fill(); continue;
     }
     const tl = k === 'lanze' ? 0.045 : 0.025, tx = b.x - b.vx * tl, ty = b.y - b.vy * tl;
-    c.strokeStyle = col + '66'; c.lineWidth = k === 'lanze' ? 5 : 6; c.beginPath(); c.moveTo(tx, ty); c.lineTo(b.x, b.y); c.stroke();
-    c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.moveTo(tx, ty); c.lineTo(b.x, b.y); c.stroke();
+    c.strokeStyle = col + '66'; c.lineWidth = (k === 'lanze' ? 5 : 6) + g.tier; c.beginPath(); c.moveTo(tx, ty); c.lineTo(b.x, b.y); c.stroke();
+    c.strokeStyle = '#ffffff'; c.lineWidth = 2 + g.tier * 0.4; c.beginPath(); c.moveTo(tx, ty); c.lineTo(b.x, b.y); c.stroke();
   }
   c.globalAlpha = 1; c.lineCap = 'butt'; c.globalCompositeOperation = 'source-over';
   for (const cp of g.caps) drawCap(cp);
@@ -407,7 +426,7 @@ function render(dt) {
 
   // Schiff
   if (!g.dead) {
-    drawShip(c, ship.x, ship.y, 1, save.shape, save.color, g.aim, g.t);
+    drawShip(c, ship.x, ship.y, 1, save.shape, save.color, g.aim, g.t, g.tier);
     // Schildschimmer
     if (g.shield > 0) {
       c.globalCompositeOperation = 'lighter';
@@ -433,6 +452,7 @@ function render(dt) {
   // Partikel
   c.globalCompositeOperation = 'lighter';
   const pa = clamp(1.2 - g.parts.length / 400, 0.4, 1);
+  for (const p of g.wreck) { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); poly(c, p.pts); c.globalAlpha = Math.min(1, p.life) * 0.9; c.fillStyle = '#0d1430'; c.fill(); glow(c, p.col, Math.min(1, p.life), 1.2); c.restore(); }
   for (const p of g.parts) { c.globalAlpha = pa * Math.max(0, p.life / p.max); c.fillStyle = p.col; c.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
   c.globalAlpha = 1;
   for (const r of g.rings) {

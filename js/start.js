@@ -4,11 +4,20 @@
 
 // ================= Hauptschleife =================
 let last = performance.now();
+// Schärfe: Zeichenfläche bis zu 3 Pixel je CSS-Pixel. Unter 52 Bildern je Sekunde im Schnitt über 2 s bleibt es bei 2.
+let shN = 0, shT = 0;
+function sharpCheck(raw) {
+  if (DPR <= 2 || raw > 0.25) return;
+  shT += raw; shN++;
+  if (shT < 2) return;
+  if (shN / shT < 52) { dprMax = 2; resize(); }
+  shN = shT = 0;
+}
 function frame(now) {
   const last0 = last, dt = Math.min(0.033, (now - last) / 1000); last = now;
   try {
     if (state !== bandSt) { bandSt = state; diagBand(); }
-    if (state === 'play' && G) { update(dt); hud(); if (G.dg) diagFrame(dt, (now - last0) / 1000); }
+    if (state === 'play' && G) { sharpCheck((now - last0) / 1000); const sl = G.slow > 0 ? 0.35 : 1; G.slow = Math.max(0, G.slow - dt); update(dt * sl); hud(); if (G.dg) diagFrame(dt, (now - last0) / 1000); }
     render(state === 'pause' || state === 'cards' ? 0 : dt);
     if (state === 'menu' && !$('hangar').hidden) drawPreview(now / 1000);
     drawFx(dt);

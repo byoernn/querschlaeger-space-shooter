@@ -356,7 +356,7 @@ input[type=range]{width:150px;height:44px;accent-color:var(--acc)}
 // Beide Sprachkataloge laden (die Fortschrittsdatei braucht beide), dann die Spieldateien der Reihe nach
 Promise.all(['de', 'en'].map(function (l) { return fetch('lang/' + l + '.json').then(function (r) { return r.json(); }); })).then(function (c) {
   window.QS_LANG = { de: c[0], en: c[1] };
-  ['grundlagen', 'spielstand', 'ton', 'flug', 'aktualisieren', 'zeichnen', 'ablauf', 'hangar', 'fortschritt', 'start'].forEach(function (f) {
+  ['grundlagen', 'spielstand', 'ton', 'flug', 'aktualisieren', 'kulisse', 'zeichnen', 'ablauf', 'hangar', 'fortschritt', 'start'].forEach(function (f) {
     var s = document.createElement('script'); s.src = 'js/' + f + '.js'; s.async = false; document.body.appendChild(s);
   });
 });

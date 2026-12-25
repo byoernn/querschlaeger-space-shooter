@@ -352,7 +352,7 @@ $('list').addEventListener('click', e => {
 // Vorschau im Hangar
 const prev = $('prev'), pctx = prev.getContext('2d');
 function drawPreview(t) {
-  const r = prev.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  const r = prev.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 3);
   if (!r.width) return;
   const w = Math.round(r.width * d), h = Math.round(r.height * d);
   if (prev.width !== w || prev.height !== h) { prev.width = w; prev.height = h; }
@@ -364,5 +364,5 @@ function drawPreview(t) {
   pctx.fillStyle = gr; pctx.fillRect(0, 0, w, h);
   pctx.strokeStyle = co.a + '30'; pctx.lineWidth = d;
   for (let i = 1; i <= 3; i++) { pctx.beginPath(); pctx.ellipse(cx, cy + 28 * sc, i * 14 * sc, i * 3.5 * sc, 0, 0, TAU); pctx.stroke(); }
-  drawShip(pctx, cx, cy + Math.sin(t * 1.5) * 2 * sc, sc, save.shape, save.color, -PI / 2 + Math.sin(t * 0.9) * 0.9, t);
+  drawShip(pctx, cx, cy + Math.sin(t * 1.5) * 2 * sc, sc, save.shape, save.color, -PI / 2 + Math.sin(t * 0.9) * 0.9, t, shipTier());
 }

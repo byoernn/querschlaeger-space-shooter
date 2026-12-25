@@ -313,6 +313,8 @@ function update(dt) {
   g.deb = g.deb.filter(d => !d.dead);
   g.missiles = g.missiles.filter(m => !m.dead);
   g.parts = g.parts.filter(p => p.life > 0);
+  for (const p of g.wreck) { p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.life -= dt; }
+  g.wreck = g.wreck.filter(p => p.life > 0);
   g.rings = g.rings.filter(r => r.t < 0.45);
   g.fx = g.fx.filter(f => f.t > 0);
   g.wallFlash = g.wallFlash.filter(w => w.t > 0);

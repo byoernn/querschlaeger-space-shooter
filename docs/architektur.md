@@ -112,6 +112,7 @@ Reihenfolge beim Laden: `grundlagen`, `spielstand`, `ton`, `flug`, `aktualisiere
 | `js/flug.js` | Kapseln und Module | Kapseln, Boosts, Modulwahl |
 | `js/flug.js` | Spezialwaffen | Die 5 Spezialwaffen |
 | `js/aktualisieren.js` | Aktualisieren | Spielschleife je Bild |
+| `js/kulisse.js` | Kulissen | Kulisse je Sektor in 2 Ebenen, jedes Objekt als eigenes Bild vorgezeichnet |
 | `js/zeichnen.js` | Zeichnen | Zeichnen von Feld, Gegnern, Geschossen, Ziellinie |
 | `js/zeichnen.js` | Anzeige im Flug | Anzeigen im Flug |
 | `js/ablauf.js` | Ablauf | Start, Ende, Pause, Abrechnung |
@@ -276,6 +277,8 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 22.12.2026 | Käufe im Hangar ohne Bestätigung | Wer mehrere Upgrades verteilt, ist sonst zu langsam | Bestätigung vor jedem Kauf |
 | 22.12.2026 | Indirekte Treffer zählen nicht als Querschläger oder Trickschuss | Boni belohnen echtes Zielen, weniger Dauermeldungen | Alle Abschüsse gleich zählen |
 | 21.12.2026 | Schrift lokal statt Google Fonts | Offline vollständig, keine IP-Übertragung | Google Fonts |
+| 25.12.2026 | Der Neon-Stil bleibt. Andere Stile kommen nur für besondere Abschnitte in Frage | Entscheidung des Inhabers: erinnert an Weltraumspiele aus der Spielhalle | Billardsalon, Raumfahrtplakat oder Kreidetafel für das ganze Spiel |
+| 25.12.2026 | Bis zu 3 Pixel je CSS-Pixel. Unter 52 Bildern je Sekunde fällt das Spiel auf 2 zurück | Schärfere Linien auf starken Geräten, flüssig auf schwachen | Feste Obergrenze 2 |
 | 21.12.2026 | Englisch für alle Gerätesprachen außer Deutsch | Internationale Spielende verstehen Englisch eher | Deutsch als Rückfall (Vorschlag der Katalog-Sitzung) |
 | 21.12.2026 | Englische Texte als Überlagerung in `lang-en.js` | Deutsche Tabellen bleiben lesbar, wenig Umbau | Schlüssel-Tabellen mit `t(key)` (abgelöst am 23.12.2026) |
 | 21.12.2026 | Fortschrittsdatei zweisprachig | Die App wählt die Sprache selbst | Nur die aktive Sprache |
@@ -322,8 +325,10 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | Boost | Zeitlich begrenzter Effekt aus einer Kapsel, 10 s lang. |
 | Bandenschuss | Treffer mit einem Geschoss, das vorher abgeprallt ist. |
 | Credits | Währung für Käufe im Hangar. |
+| Ausbaustufe | Aussehen des Schiffs in 4 Stufen (0 bis 3), abhängig von der Summe aller Upgrade-Stufen. |
 | Defensivplatz | Platz für einen Gegenstand der Verteidigung: Schildgenerator oder Panzerung. |
 | Diagnose | Freiwilliges Erfassen technischer Einträge und der Werte von Flügen. Schalter unter Optionen. |
+| Kulisse | Hintergrundbild eines Sektors aus einer fernen und einer nahen Ebene. Es hat keine Wirkung auf das Spiel. |
 | Lauf-ID | Zufällige Kennung eines Diagnoselaufs aus 10 Zeichen. |
 | EP | Erfahrungspunkte. Sie heben den Rang. |
 | Elite-Gegner | Gegner mit Zusatzeigenschaft ab Welle 15, dreifache Credits. |

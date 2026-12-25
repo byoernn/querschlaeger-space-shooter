@@ -1,6 +1,6 @@
 // Zuerst das Netz, der Cache nur offline: Updates kommen beim nächsten Start an.
-const CACHE = 'querschlaeger-v31';
-const FILES = ['./', 'index.html', 'js/grundlagen.js', 'js/spielstand.js', 'js/ton.js', 'js/flug.js', 'js/aktualisieren.js', 'js/zeichnen.js', 'js/ablauf.js', 'js/hangar.js', 'js/fortschritt.js', 'js/start.js', 'tg-diag.js', 'lang/de.json', 'lang/en.json', 'manifest.json', 'manifest-en.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/chakra-petch-latin-500-normal.woff2', 'fonts/chakra-petch-latin-700-normal.woff2'];
+const CACHE = 'querschlaeger-v32';
+const FILES = ['./', 'index.html', 'js/grundlagen.js', 'js/spielstand.js', 'js/ton.js', 'js/flug.js', 'js/aktualisieren.js', 'js/kulisse.js', 'js/zeichnen.js', 'js/ablauf.js', 'js/hangar.js', 'js/fortschritt.js', 'js/start.js', 'tg-diag.js', 'lang/de.json', 'lang/en.json', 'manifest.json', 'manifest-en.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/chakra-petch-latin-500-normal.woff2', 'fonts/chakra-petch-latin-700-normal.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
