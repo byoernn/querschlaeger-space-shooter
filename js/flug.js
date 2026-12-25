@@ -106,7 +106,7 @@ function newRun(partsOn = save.partsOn) {
   G = { st, hull: st.hull, shield: st.shield, shieldDelay: 0, wave: 0, queue: [], spawnT: 0, between: 1.4,
     kills: 0, credits: 0, sp: 0, spId: save.equip, spLv: Math.max(1, save.sp[save.equip] | 0), spActive: 0, spDur: 1, spReadyNotified: false,
     aim: -PI / 2, firing: false, aimed: false, fireT: 0,
-    bullets: [], eb: [], en: [], deb: [], parts: [], wreck: [], slow: 0, fx: [], rings: [], missiles: [], sats: [], nova: null,
+    bullets: [], eb: [], en: [], deb: [], parts: [], wreck: [], slow: 0, bon: 0, fx: [], rings: [], missiles: [], sats: [], nova: null,
     t: 0, shake: 0, hitFlash: 0, debrisT: 6, best0: save.best, sec: 0, mods: {}, boost: {}, caps: [], tut: save.tut ? 0 : 1, tutT: 0, rerolls: 1 + (save.rank >= 5 ? 1 : 0), rs: {}, misNote: {}, shMax: st.shield, cardsPending: 0, ef: null, fast: false, waveTotal: 1, touch: null, boss: null, gun: gunOf(save.gun), zaps: [], syn: [], combo: 0, comboT: 0, comboMax: 0, call: null, evQ: null, meteorT: 0, crateSec: -1, capSec: -1, capN: 0, dead: false, deadT: 0, wallFlash: [], msgT: 0, msgQ: [] };
   G.partsOn = partsOn.slice(); G.tier = shipTier();
   const g = G, pil = pilotOf(save.pilot), d = defOf(save.def);
@@ -166,6 +166,7 @@ function mkDebris(x, y, r, metal, vy, ice) {
   return { x, y, r, metal: metal || !!ice, ice: !!ice, vy, hp: metal || ice ? Infinity : 40 * hpMult(), rot: rnd(0, TAU), vr: rnd(-0.6, 0.6) * (metal ? 0.3 : 1), pts, flash: 0, cols: secDef(G.sec).rock || ['#2a5468', '#8fd4ee'] };
 }
 function startWave() {
+  G.bon = 0;
   if (G.dg) { diagWaveEnd(); diagWaveReset(); }
   G.wave++;
   const n = G.wave, q = [];
@@ -372,6 +373,8 @@ function wreckBoss(e) {
     G.wreck.push({ x: e.x + cx, y: e.y + cy, vx: Math.cos(m) * v, vy: Math.sin(m) * v + 20, rot: 0, vr: rnd(-3, 3), life: 2.2, col: e.col, pts: [[-cx * 0.7, -cy * 0.7], [Math.cos(a) * r - cx, Math.sin(a) * r - cy], [Math.cos(b) * r - cx, Math.sin(b) * r - cy]] });
   }
 }
+// Bonus-Credits (Bande, Mehrfachtreffer, Kette): je Welle voll bis zum Budget, danach nur noch zum Anteil bonK
+const bonusK = () => G.bon < BAL.bonA + BAL.bonB * G.wave ? 1 : BAL.bonK;
 function kill(e, src) {
   if (e.dead) return;
   e.dead = true;
@@ -380,16 +383,16 @@ function kill(e, src) {
   // Combo: Abschüsse kurz nacheinander erhöhen einen Credit-Multiplikator
   g.combo++; g.comboT = 2.6; if (g.combo > g.comboMax) g.comboMax = g.combo;
   if (g.combo >= 10 && g.combo % 10 === 0) { floatText(e.x, e.y + e.r + 12, msg('kette') + g.combo, '#ffe9a6'); sfx('trick'); buzz('pick'); }
-  let bonus = 0, trick = null, bankB = 0;
+  let bonus = 0, trick = null, bankB = 0; const bk = bonusK(), ev = e.val * bk;
   // Explosionen und Kettenblitz (indirekt) geben keinen Querschläger- oder Trickbonus; ein Abprall bringt weniger als ein echter Bandenschuss
   if (src && src.bn > 0 && !indirect) {
-    bonus = Math.ceil(e.val * (src.bn === 1 ? 0.3 : 0.5 * Math.min(src.bn, 4)) * (g.pil.bankK || 1)); bankB = bonus;
+    bonus = Math.ceil(ev * (src.bn === 1 ? 0.3 : 0.5 * Math.min(src.bn, 4)) * (g.pil.bankK || 1)); bankB = bonus;
     if (src.bn >= 3) trick = msg('billardmeister'); else if (src.bn === 2) trick = msg('doppelbande');
     else { floatText(e.x, e.y - e.r - 8, g.combo >= 10 ? '+' + bonus : msg('querschlaeger') + bonus, '#ffd23f'); buzz('tick'); coin(); }
   }
   if (src && !indirect) {
     src.kc = (src.kc | 0) + 1;
-    if (src.kc >= 2) { bonus += e.val * Math.min(src.kc - 1, 2); trick = src.kc === 2 ? msg('doppeltreffer') : src.kc === 3 ? msg('dreifachtreffer') : msg('kettenreaktion') + src.kc; }
+    if (src.kc >= 2) { bonus += Math.ceil(ev * Math.min(src.kc - 1, 2)); trick = src.kc === 2 ? msg('doppeltreffer') : src.kc === 3 ? msg('dreifachtreffer') : msg('kettenreaktion') + src.kc; }
   }
   if (trick) {
     if (!src.tricked) { src.tricked = 1; track('trick'); }
@@ -398,7 +401,7 @@ function kill(e, src) {
     floatText(e.x, e.y - e.r - 8, (named ? trick + ' ' : '') + '+' + bonus, '#ffd23f');
     sfx('trick'); buzz('pick'); coins(3);
   }
-  { const tot = Math.round((e.val + bonus) * comboMult(g.combo)), bb = bankB || 0;
+  { const tot = Math.round((e.val + bonus) * (1 + (comboMult(g.combo) - 1) * bk)), bb = bankB || 0; g.bon += tot - e.val;
     cr(e.boss ? 'boss' : 'kill', e.val); if (bb) cr('bank', bb); if (bonus - bb) cr('multi', bonus - bb); if (tot - e.val - bonus) cr('combo', tot - e.val - bonus); }
   g.kills++;
   if (e.type in INTEL) save.intel[e.type] = (save.intel[e.type] | 0) + 1;

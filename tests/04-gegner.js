@@ -15,7 +15,7 @@ module.exports = async ({ browser, url, out }) => {
   });
   await p.waitForTimeout(3000);
   await p.mouse.move(180, H - 50); await p.mouse.down();
-  for (let i = 0; i < 40; i++) { await p.mouse.move(120 + (i % 8) * 25, H - 50); await p.waitForTimeout(200); }
+  for (let i = 0; i < 40 || (i < 120 && !(await p.evaluate(() => __dbg.G().kills))); i++) { await p.mouse.move(120 + (i % 8) * 25, H - 50); await p.waitForTimeout(200); }
   await p.mouse.up();
   await p.screenshot({ path: out + '/04-kampf.png' });
   assert.ok(await p.evaluate(() => __dbg.G().kills) > 0, 'Keine Abschüsse');

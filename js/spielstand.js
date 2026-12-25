@@ -86,7 +86,7 @@ function restoreRun(r) {
 // Modul selbst; das Spiel ergänzt seine Balancing-Daten (Wellen, Credits nach Quelle, Schaden, Auswahl, Käufe).
 // Solange sie läuft, sendet das Spiel sie alle 10 s an den Diagnosedienst von TrueGames, aber nur auf der eigenen
 // Cloudflare-Origin (Route /api/v1/diag in cloudflare/index-route.js). Sonst: Datei oder TrueGames-App.
-const GAME_ID = 'querschlaeger', GAME_VERSION = '0.22.0', DIAG_VER = 'p14';
+const GAME_ID = 'querschlaeger', GAME_VERSION = '0.23.0', DIAG_VER = 'p15';
 const DIAG_SEND = /\.workers\.dev$/.test(location.hostname);
 const TGD = window.TGDiag ? window.TGDiag.createDiag({ service: GAME_ID, version: GAME_VERSION, endpoint: DIAG_SEND ? '/api/v1/diag' : null }) : null;
 try { localStorage.removeItem('querschlaeger.diag'); } catch (e) {} // altes lokales Protokoll (bis p12)
@@ -99,9 +99,10 @@ function diagStart() {
   if (!diagOn() || !G) { if (G) G.dg = null; return; }
   const g = G;
   g.dg = { t0: performance.now(), run: {
-    v: DIAG_VER, t: new Date().toISOString(), dev: { w: innerWidth, h: innerHeight, dpr: devicePixelRatio, ua: navigator.userAgent.replace(/\s+/g, ' ').slice(0, 160) },
-    cfg: { cr: save.credits, best: save.best, runs: save.runs, rank: save.rank, prest: save.prest, up: Object.assign({}, save.up), gun: save.gun, gun2: g.gun2 ? g.gun2.id : '', sp: save.equip + (save.sp[save.equip] | 0),
-      pil: save.pilot, def: save.def, parts: save.partsOn.slice(0, partSlots()), haz: HAZ.filter(h => hazOn(h.id)).map(h => h.id), perk: Object.assign({}, save.perk), start: Object.assign({}, g.mods), res: g.wave, // res: Welle, nach der ein Zwischenstand fortgesetzt wurde, sonst 0
+    v: DIAG_VER, t: new Date().toISOString(), dev: { w: innerWidth, h: innerHeight, dpr: devicePixelRatio },
+    // Nur Werte des Flugs, nichts aus dem Spielstand (Credits, Rekord, Rang, Ausbaustufen)
+    cfg: { gun: save.gun, gun2: g.gun2 ? g.gun2.id : '', sp: save.equip + (save.sp[save.equip] | 0),
+      pil: save.pilot, def: save.def, parts: save.partsOn.slice(0, partSlots()), haz: HAZ.filter(h => hazOn(h.id)).map(h => h.id), start: Object.assign({}, g.mods), res: g.wave, // res: Welle, nach der ein Zwischenstand fortgesetzt wurde, sonst 0
      
       st: { hull: Math.round(g.st.hull), sh: Math.round(g.shMax), dmg: r1(g.st.dmg), rate: r1(g.st.rate), multi: g.st.multi, bounce: g.st.bounce, pierce: g.st.pierce } },
     waves: [], cards: [], caps: [], ev: [], boss: [], hits: {}, src: {} } };

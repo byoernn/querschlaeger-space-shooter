@@ -260,4 +260,15 @@ $('installBtn').addEventListener('click', async () => {
   try { deferredPrompt.prompt(); await deferredPrompt.userChoice; } catch (e) {}
   deferredPrompt = null; $('installBtn').hidden = true;
 });
-try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+// Neue Version: übernimmt sofort und lädt die Seite einmal neu, aber nur im Hangar, nie im Flug oder über einem Fenster
+let swNeu = false;
+function swReload() { if (swNeu && state === 'menu' && !$('hangar').hidden && $('daily').hidden && $('cont').hidden) { swNeu = false; location.reload(); } }
+try {
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    let known = !!navigator.serviceWorker.controller; // beim ersten Besuch gibt es keine alte Version
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!known) { known = true; return; } swNeu = true; swReload(); });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; reg.update().catch(() => {}); swReload(); });
+    }).catch(() => {});
+  }
+} catch (e) {}

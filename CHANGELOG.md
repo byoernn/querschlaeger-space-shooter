@@ -1,0 +1,20 @@
+# Änderungen
+
+Was sich für die Spielenden ändert. Die Version steht in `version.txt`.
+
+## 0.23.0 – 25.12.2026
+
+- Jeder Sektor hat eine eigene Kulisse mit Tiefe. Besiegte Bosse zerfallen in Splitter.
+- Dein Schiff wächst sichtbar mit dem Ausbau. Auf starken Handys ist das Bild schärfer.
+- Ein unterbrochener Flug lässt sich fortsetzen. Credits und Rekord gehen nicht mehr verloren.
+- Die Einführung verdeckt ihr Ziel nicht mehr. „Nochmal“ startet ohne Belohnungs-Dreh.
+- Im Flug erscheint nur noch eine große Meldung zur Zeit. Die Ziellinie zeigt auch Abpraller an Hindernissen.
+- Spätere Flüge bleiben spannend: weniger Module aus Kapseln, stärkere Gegnerhülle, Budget für Bonus-Credits je Welle.
+- Das Spiel startet auch bei schlechtem Netz sofort. Neue Versionen kommen von selbst an.
+- Fehler behoben: Im Eisring konnte das Bild bei einem Meteorschauer unvollständig bleiben.
+- Fehler behoben: Die Meldung beim Laden einer falschen Sicherungsdatei erscheint jetzt immer.
+- Die Diagnose überträgt keine Werte aus dem Spielstand und keinen Browsertyp je Flug mehr.
+
+## 0.20.0 – 23.12.2026
+
+- Spielstand sichern und laden, auch in der TrueGames-App.

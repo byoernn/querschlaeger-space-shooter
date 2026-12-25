@@ -499,7 +499,7 @@ function hud() {
   setIf('cr', Math.floor(g.credits), v => $('hCr').textContent = fmtN(v));
   const act = g.spActive > 0, p = act ? g.spActive / g.spDur * 100 : g.sp;
   setIf('sp', p.toFixed(0), v => spBtn.style.setProperty('--p', v));
-  setIf('combo', g.combo >= 3 ? g.combo : 0, v => { const el = $('combo'); el.hidden = !v; if (v) { el.innerHTML = msg('kette_2') + ' <b>' + v + '</b><span>×' + fmtD(comboMult(v), 2) + '</span>'; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } });
+  setIf('combo', g.combo >= 3 ? g.combo + (bonusK() < 1 ? '|' : '') : 0, v => { const el = $('combo'); el.hidden = !v; if (v) { el.innerHTML = msg('kette_2') + ' <b>' + g.combo + '</b><span>×' + fmtD(1 + (comboMult(g.combo) - 1) * bonusK(), 2) + '</span>'; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } });
   const bk = Object.keys(g.boost).map(k => k + Math.ceil(g.boost[k])).join();
   setIf('boosts', bk, () => { $('chips').innerHTML = Object.keys(g.boost).map(k => `<span class="bchip"><i style="width:${g.boost[k] / BOOST_T * 100}%"></i>${BOOSTS[k].n} ${Math.ceil(g.boost[k])}s</span>`).join(''); });
   setIf('msg', g.msgT > 0, v => { $('chips').style.opacity = v ? 0 : 1; }); // Platz für die große Meldung

@@ -35,6 +35,8 @@ Das Schiff wächst sichtbar mit dem Ausbau. Es zählt die Summe aller Upgrade-St
 - Wenn 2,6 s lang kein Abschuss kommt oder die Hülle Schaden nimmt, reißt die Kette.
 - Jeder Abschuss in der Kette erhöht die Credits um 2 %, höchstens um 50 % ab 25 Abschüssen.
 
+Bonus-Credits aus Bande, Mehrfachtreffern und Kette haben je Welle ein Budget von 20 + 5 × Welle. Darüber zählen sie nur noch zu einem Viertel. Der Grundwert jedes Abschusses zählt immer voll. Die Anzeige nennt immer den gezahlten Betrag.
+
 ### Wellen und Sektoren
 
 - 10 Wellen bilden einen Sektor. Nach 6 Sektoren beginnt der Kreis von vorn, mit römischer Ziffer.

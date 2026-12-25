@@ -35,6 +35,8 @@ node tests/alle.js 09 diag    # nur Tests, deren Dateiname einen der Teile enth�
 | `15-kapseln.js` | Höchstens 1 Modul-Kapsel je Sektor, auch nach dem Fortsetzen |
 | `16-lesbarkeit.js` | Höchstens eine Meldung zur Zeit, Belohnung erst in der Kampfpause, Ziellinie gegen echte Geschossbahn an Metall, Fels, Schild und Spiegel |
 | `17-kulissen.js` | Kulisse je Sektor, Ausbaustufen des Schiffs, Rückfall der Schärfe, Felsfarbe im Eisring, Splitter und Zeitlupe beim Boss |
+| `18-regeln.js` | Ohne Browser: Bonus-Budget, Preise, Feldprüfung, Version, Dateiliste, CSP, Sprachschlüssel, Worker. Läuft auch allein mit `node tests/18-regeln.js` |
+| `19-betrieb.js` | Start bei hängendem Netz und offline, Update nur im Hangar, CSP, Ladehinweis, Diagnose-Band oben, keine Spielstandwerte |
 
 ## Simulation
 
@@ -52,6 +54,20 @@ Ergebnis vom 24.12.2026, Welle im Median und Anteil der Flüge ab Welle 30. Vorh
 | Geübt | 1 | 12 · 4 % | 10 · 0 % | 10 · 0 % |
 | Geübt | 2 | 36 · 96 % | 33 · 50 % | 23 · 33 % |
 | Geübt | 3 | 41 · 100 % | 41 · 100 % | 36 · 100 % |
+
+Bonus-Budget vom 25.12.2026, Credits je Flug im Median (Flug 1 bis 3: 8 Reihen, Abbruch bei Welle 36. Flug 3 lang: 3 Reihen, Abbruch bei Welle 81). `--set bonK=1` schaltet das Budget aus.
+
+| Bot | Flug | Ohne Budget | Mit Budget |
+| --- | --- | --- | --- |
+| Anfänger | 1 | 486 | 486 |
+| Anfänger | 2 | 3.942 | 3.839 |
+| Anfänger | 3 | 10.821 | 12.716 (Streuung) |
+| Geübt | 1 | 1.087 | 1.087 |
+| Geübt | 2 | 8.473 | 8.081 |
+| Geübt | 3 | 61.983 | 37.426 |
+| Geübt | 3 lang | 413.560 | 239.310 |
+
+Die erreichten Wellen ändern sich dadurch kaum.
 
 ## Neuer Test
 

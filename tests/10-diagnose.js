@@ -24,7 +24,7 @@ module.exports = async ({ browser, url, out, server }) => {
     assert.equal(await p.evaluate(() => document.getElementById('rec').textContent), 'DIAG ' + run);
     await p.evaluate(() => __dbg.setWave(2)); await p.waitForTimeout(1500);
     await p.evaluate(m => { console.warn('Testwarnung https://x.y/a?token=abc'); setTimeout(() => { throw new Error(m); }, 0); }, TESTFEHLER); await p.waitForTimeout(100);
-    await p.evaluate(() => { __dbg.G().hull = -1; __dbg.dmg(1e9); }); await p.waitForTimeout(2500);
+    await p.evaluate(() => { __dbg.G().hull = -1; __dbg.dmg(1e9); }); await p.waitForSelector('#over:not([hidden])', { timeout: 15000 }); await p.waitForTimeout(300);
     const st = JSON.parse(await p.evaluate(() => localStorage.getItem('truegames.diag.v1')));
     const ev = st.records.map(r => r.attributes.find(a => a.key === 'event.name').value.stringValue);
     for (const e of ['diag.start', 'game.start', 'game.wave', 'game.run', 'game.cfg', 'console.warn', 'js.error', 'metric']) assert.ok(ev.includes(e), 'Eintrag fehlt: ' + e);
@@ -61,7 +61,7 @@ module.exports = async ({ browser, url, out, server }) => {
   // ?diag=1 fragt nach und schaltet ein
   const { p, ctx } = await seite(browser, url, { query: '?diag=1' });
   p.on('dialog', d => d.accept());
-  await p.reload(); await p.waitForTimeout(500);
+  await p.goto(url + '/?diag=1'); await p.waitForTimeout(500);
   assert.equal(await p.evaluate(() => document.getElementById('diagBand').hidden), false, '?diag=1 schaltet nicht ein');
   await ctx.close();
   assert.deepEqual(server.requests.filter(r => !r.startsWith('GET')), [], 'Lokal darf nichts gesendet werden');

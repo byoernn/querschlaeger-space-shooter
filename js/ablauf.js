@@ -95,7 +95,7 @@ function toHangar() {
   show('hud', false); show('spBtn', false); $('combo').hidden = true; show('pause', false); show('over', false); $('bossbar').hidden = true; $('tut').hidden = true;
   G = null;
   setSector(secOf(save.best)); renderHangar(); show('hangar', true);
-  checkDaily();
+  checkDaily(); swReload();
 }
 // Offener Zwischenstand beim Start: fortsetzen oder abrechnen. Ein zerstörtes Schiff zeigt gleich das Ergebnis.
 function checkRun() {

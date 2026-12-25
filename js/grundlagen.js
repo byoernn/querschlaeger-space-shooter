@@ -229,6 +229,7 @@ const MODS = {
 const BOOST_T = 10;
 // Stellwerte für das Balancing. tests/simulation.js kann sie mit --set überschreiben.
 const BAL = {
+  bonA: 20, bonB: 5, bonK: 0.25, // Budget für Bonus-Credits je Welle: bonA + bonB × Welle; darüber zählt der Anteil bonK
   capMods: 1,   // Modul-Kapseln je Sektor
   bossMod: 0,   // 1: Boss lässt zusätzlich eine Modul-Kapsel fallen
   hpK: 0.09, hpK2: 0.006, // Hülle der Gegner je Welle: 1 + hpK·k + hpK2·k²

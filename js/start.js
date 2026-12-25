@@ -51,6 +51,7 @@ function boot(data) {
   if (TGD) {
     // ?diag=1 fragt einmal, ob die Diagnose eingeschaltet werden soll
     if (/[?&]diag=1\b/.test(location.search) && !diagOn() && confirm(msg('diagnose_einschalten_das_spiel_speichert'))) { TGD.start(); dlog('game.start', { v: DIAG_VER, lang: EN ? 'en' : 'de' }); }
+    if (/[?&]diag=1\b/.test(location.search)) history.replaceState(null, '', location.pathname + (location.search.replace(/([?&])diag=1\b&?/, '$1').replace(/[?&]$/, '')) + location.hash); // sonst fragt jedes Neuladen wieder
     diagBand();
   }
   requestAnimationFrame(t => { last = t; frame(t); });

@@ -194,7 +194,7 @@ function renderHangar() {
     (diagOn() ? row(msg('protokoll'), msg('lauf') + TGD.run + ' · ' + TGD.count + msg('eintraege') + (DIAG_SEND ? (TGD.remote === 'on' ? msg('wird_gesendet') : msg('versand_aus')) : ''),
       `<div class="btns"><button class="tog" data-diag="file">${msg('datei_speichern')}</button><button class="tog" data-diag="share">${msg('teilen')}</button><button class="tog" data-diag="copy">${msg('kopieren')}</button><button class="tog danger" data-diag="stop">${msg('beenden')}</button></div>`) : '') : '') +
     row(msg('dauerfeuer'), msg('feuert_nach_dem_loslassen_weiter_in_die'), tg('auto', o.auto)) +
-    row(msg('statistik'), save.runs + msg('fluege_rekord_welle') + save.best) +
+    row(msg('statistik'), save.runs + msg('fluege_rekord_welle') + save.best + ' · ' + msg('version') + GAME_VERSION) +
     row(msg('spielstand_datei'), msg('spielstand_datei_info'), `<div class="btns"><button class="tog" data-opt="backup">${msg('sichern')}</button><button class="tog" data-opt="restore">${msg('laden')}</button></div>`) +
     row(msg('fortschritt_loeschen'), msg('setzt_credits_upgrades_und_aussehen_zuru'), `<button class="tog danger" data-opt="reset">${msg('loeschen')}</button>`);
   }
@@ -225,7 +225,8 @@ function diagAction(k, b) {
 // Spielstand als Datei sichern und laden (saveFile/openFile aus dem Kern; in der App mit dem Android-Dialog).
 // Format: { game, v: 1, savedAt, save }. Laden ersetzt den Spielstand nach Rückfrage und lädt die Seite neu.
 const SAVE_FILE_V = 1;
-function saveFileNote(b, m) { b.textContent = m; setTimeout(() => { if (tab === 'optionen' && state !== 'play') renderHangar(); }, 1800); }
+let noteT = 0; // nur ein Zeitgeber, sonst löscht eine alte Meldung die neue
+function saveFileNote(b, m) { b = document.querySelector(`[data-opt=${b.dataset.opt}]`) || b; b.textContent = m; /* die Liste kann inzwischen neu gezeichnet sein */ clearTimeout(noteT); noteT = setTimeout(() => { if (tab === 'optionen' && state !== 'play') renderHangar(); }, 1800); }
 function backupSave(b) {
   persist();
   const day = new Date().toISOString().slice(0, 10);
@@ -345,7 +346,7 @@ $('list').addEventListener('click', e => {
       resetArm = false; save = defSave(); ensureMissions();
     }
   }
-  if (diagOn() && (save.credits !== crB || save.stars !== starB)) { const k = Object.keys(d)[0]; dlog('game.buy', [k + ':' + d[k], crB - save.credits, save.best, save.stars !== starB ? starB - save.stars : 0]); }
+  if (diagOn() && (save.credits !== crB || save.stars !== starB)) { const k = Object.keys(d)[0]; dlog('game.buy', [k + ':' + d[k], crB - save.credits, save.stars !== starB ? starB - save.stars : 0]); }
   persist(); renderHangar();
 });
 

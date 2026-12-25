@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Querschläger</title>
 <meta name="claude:search" content="Querschläger ist ein Top-down-Weltraum-Shooter im Endlosmodus für das Handy, mit einer Hand spielbar. Das Schiff steht fest am unteren Rand und feuert in die Richtung des Fingers; Geschosse prallen an den Wänden ab, um Gegner hinter Trümmern und Schilden über Winkel zu treffen. Im Hangar werden Hülle, Schild, Waffen, Aussehen und Spezialwaffen wie Nova, Hyperlaser, Super-Schild, Satelliten und Raketenschwarm ausgebaut. Ein Arcade-Shmup als installierbare PWA.">
@@ -11,19 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Querschläger">
 <link rel="manifest" href="manifest.json">
-<script>
-// Sprache: gespeicherte Wahl, sonst die Gerätesprache (Deutsch → de, alles andere → en)
-(function () {
-  var l; try { l = JSON.parse(localStorage.getItem('querschlaeger.v1')).opt.lang; } catch (e) {}
-  if (l !== 'de' && l !== 'en') l = /^de\b/i.test(navigator.language || '') ? 'de' : 'en';
-  document.documentElement.lang = l;
-  if (l === 'en') {
-    document.title = 'Ricochet';
-    document.querySelector('link[rel=manifest]').href = 'manifest-en.json';
-    document.querySelector('meta[name=apple-mobile-web-app-title]').content = 'Ricochet';
-  }
-})();
-</script>
+<script src="js/sprache.js"></script>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -143,9 +132,12 @@ h2{font-size:18px;margin:18px 0 0}
 @keyframes cpop{0%{transform:scale(1.5)}100%{transform:scale(1)}}
 .lockrow{opacity:.55}
 #rec{position:fixed;left:14px;bottom:calc(var(--sb) + 8px);z-index:3;font-size:11px;font-weight:700;color:#ff5d73;pointer-events:none;letter-spacing:.08em}
-#diagBand{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 8px);z-index:20;display:flex;gap:8px;align-items:center;background:#2a0f18ee;border:1px solid #ff5d73;color:#ffd0d7;border-radius:12px;padding:4px 6px 4px 12px;font-size:12px;font-weight:600;white-space:nowrap;max-width:calc(100% - 16px)}
-body.diagon #hangar{padding-bottom:calc(var(--sb) + 80px)}
-#diagBand button{min-height:32px;padding:0 10px;border-radius:9px;background:#ffffff18;color:#fff;font-weight:700;font-size:12px}
+#ladefehler:not([hidden]){position:fixed;inset:0;z-index:99;display:grid;place-content:center;gap:16px;text-align:center;padding:24px;background:var(--bg)}
+#ladeneu{min-height:48px;padding:0 20px;border-radius:12px;background:var(--acc);color:#04121a;font-weight:700}
+#diagBand{position:fixed;left:8px;right:8px;margin:0 auto;width:fit-content;top:calc(var(--st) + 6px);z-index:20;display:flex;gap:8px;align-items:center;background:#2a0f18ee;border:1px solid #ff5d73;color:#ffd0d7;border-radius:12px;padding:4px 6px 4px 12px;font-size:12px;font-weight:600;white-space:nowrap;max-width:calc(100% - 16px)}
+#diagBand span{white-space:normal;line-height:1.25}
+body.diagon #hangar,body.diagon #over{padding-top:calc(var(--st) + 56px)}
+#diagBand button{flex:none;min-height:32px;padding:0 10px;border-radius:9px;background:#ffffff18;color:#fff;font-weight:700;font-size:12px}
 #rec::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff5d73;margin-right:5px;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.2}}
 .opt .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -351,15 +343,8 @@ input[type=range]{width:150px;height:44px;accent-color:var(--acc)}
 </section>
 <canvas id="fx"></canvas>
 
+<div id="ladefehler" hidden><p>Das Spiel lädt nicht. Prüfe die Verbindung.<br><small lang="en">The game does not load. Check your connection.</small></p><button id="ladeneu">Neu versuchen · Try again</button></div>
 <script src="tg-diag.js"></script>
-<script>
-// Beide Sprachkataloge laden (die Fortschrittsdatei braucht beide), dann die Spieldateien der Reihe nach
-Promise.all(['de', 'en'].map(function (l) { return fetch('lang/' + l + '.json').then(function (r) { return r.json(); }); })).then(function (c) {
-  window.QS_LANG = { de: c[0], en: c[1] };
-  ['grundlagen', 'spielstand', 'ton', 'flug', 'aktualisieren', 'kulisse', 'zeichnen', 'ablauf', 'hangar', 'fortschritt', 'start'].forEach(function (f) {
-    var s = document.createElement('script'); s.src = 'js/' + f + '.js'; s.async = false; document.body.appendChild(s);
-  });
-});
-</script>
+<script src="js/laden.js"></script>
 </body>
 </html>

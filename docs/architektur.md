@@ -98,6 +98,8 @@ Reihenfolge beim Laden: `grundlagen`, `spielstand`, `ton`, `flug`, `aktualisiere
 
 | Datei | Abschnitt (Kommentar `// ===== … =====`) | Aufgabe |
 | --- | --- | --- |
+| `js/sprache.js` | – | Sprache vor dem ersten Bild festlegen |
+| `js/laden.js` | – | Sprachkataloge und Spieldateien laden, Hinweis bei Fehlern |
 | `js/grundlagen.js` | Hilfsfunktionen | Sprache (`msg`, `fmtN`, `fmtD`) |
 | `js/grundlagen.js` | Daten | Tabellen: `UPS`, `SPECIALS`, `GUNS`, `DEF`, `PARTS`, `PILOTS`, `HAZ`, `PERKS`, `SHAPES`, `COLORS`, `ET`, `INTEL`, `ELITE`, `SECTORS`, `BOOSTS`, `INSTANTS`, `MODS`, `SYN`, `EVENTS` |
 | `js/spielstand.js` | Spielstand | Laden und speichern |
@@ -176,15 +178,20 @@ Reihenfolge beim Laden: `grundlagen`, `spielstand`, `ton`, `flug`, `aktualisiere
 - Cloudflare Workers Builds deployt jeden Push auf `main` mit `npx wrangler deploy`, ohne Build-Befehl. `.assetsignore` hält Doku, Werkzeuge und Konfiguration fern. Der Build nutzt noch das Build-Token von Bildpuzzelei; ein eigenes Token ist offen (`docs/README.md`).
 - Geheimnis `TG_SALT` steht nur im Worker (Settings → Variables and Secrets), nie im Repo.
 - GitHub Pages ist seit dem 23.12.2026 abgeschaltet. Spielstände der alten Adresse `byoernn.github.io` gehen nicht auf die neue Adresse über (Entscheidung des Inhabers).
-- Der Service Worker cacht alle Dateien aus `FILES` in `sw.js`.
+- Der Service Worker speichert alle Dateien aus `FILES` in `sw.js` und liefert sie zuerst aus dem Cache. So startet das Spiel auch bei hängendem Netz.
+- Neue Versionen lädt der Browser im Hintergrund: beim Start und bei jeder Rückkehr in die App. Danach lädt sich die Seite einmal neu, aber nur im Hangar, nie im Flug.
+- `_headers` setzt die Sicherheits-Header. Die CSP (Content Security Policy, Regel des Browsers für erlaubte Quellen) steht zusätzlich in `index.html`, damit sie auch lokal gilt. Beide Stellen sind gleich, `tests/18-regeln.js` prüft das.
+- Lädt das Spiel beim ersten Besuch nicht, zeigt `js/laden.js` einen Hinweis mit „Neu versuchen“.
 
-Achtung: Wenn du eine Datei änderst und den Cache-Namen nicht erhöhst, bleiben alte Dateien offline im Cache.
+Achtung: Wenn du eine Datei änderst und die Version nicht erhöhst, bleiben alle Geräte auf dem alten Stand.
 
 So veröffentlichst du eine neue Version:
 
-1. Erhöhe `CACHE` in `sw.js`, zum Beispiel von `querschlaeger-v17` auf `querschlaeger-v18`.
-2. Wenn du eine neue Datei anlegst, trage sie in `FILES` ein.
-3. Committe und pushe nach Freigabe des Inhabers. Der Push deployt den Worker automatisch.
+1. Erhöhe die Version an 3 Stellen auf denselben Wert: `version.txt`, `CACHE` in `sw.js` und `GAME_VERSION` in `js/spielstand.js`.
+2. Schreibe in `CHANGELOG.md` einen Abschnitt `## X.Y.Z – TT.MM.JJJJ`.
+3. Wenn du eine neue Datei anlegst, trage sie in `FILES` ein.
+4. Führe `node tests/alle.js` aus. `18-regeln.js` prüft Version, Changelog und Dateiliste.
+5. Committe und pushe nach Freigabe des Inhabers. Der Push deployt den Worker automatisch.
 
 ## 8. Querschnittliche Konzepte
 
@@ -193,7 +200,7 @@ So veröffentlichst du eine neue Version:
 - Das Spiel kennt Deutsch und Englisch.
 - Wenn ein Spielstand eine Sprache enthält (`save.opt.lang`), gilt diese.
 - Sonst gilt: Gerätesprache Deutsch ergibt Deutsch, jede andere Sprache ergibt Englisch.
-- Alle Spieltexte stehen in den Sprachkatalogen `lang/de.json` und `lang/en.json`. `index.html` lädt beide und startet danach die Dateien in `js/`. Die Fortschrittsdatei braucht beide Sprachen.
+- Alle Spieltexte stehen in den Sprachkatalogen `lang/de.json` und `lang/en.json`. Ausnahme: Der Ladehinweis steht zweisprachig in `index.html`, weil er ohne Kataloge erscheint. `js/laden.js` lädt beide und startet danach die Dateien in `js/`. Die Fortschrittsdatei braucht beide Sprachen.
 - Ein Katalog hat den Teil `text` (Schlüssel → Text) und je Datentabelle einen Teil mit demselben Namen, zum Beispiel `UPS` oder `MODS`. `en.json` hat zusätzlich `html` (CSS-Selektor → Text).
 - Code holt Texte mit `msg('schluessel')`. Platzhalter: `msg('welle_geschafft', { n: 12 })` ersetzt `{n}`. Fehlt ein englischer Text, gilt der deutsche.
 - `applyCat()` mischt beim Start die Tabellentexte nach id, Schlüssel oder Index in die Datentabellen. Im Code stehen dort nur Zahlen und IDs.
@@ -226,9 +233,9 @@ Die Spielstand-Datei sichert `querschlaeger.v1` als JSON-Datei `{ game: 'quersch
 
 Die Diagnose folgt dem TrueGames-Standard (`docs/diagnose.md` in truegames-core). Das Format ist OTLP/JSON mit LogRecords.
 
-- Standardmäßig aus. Die Person schaltet sie unter Optionen ein, oder mit `?diag=1` in der Adresse nach einer Rückfrage.
+- Standardmäßig aus. Die Person schaltet sie unter Optionen ein, oder mit `?diag=1` in der Adresse nach einer Rückfrage. Danach entfernt das Spiel `diag=1` aus der Adresse.
 - Beim Einschalten entsteht eine Lauf-ID mit 10 Zeichen. Nach 24 Stunden schaltet sich die Diagnose selbst aus.
-- Solange sie läuft, zeigt der Hangar unten das Band „Diagnose aktiv · Lauf-ID“ mit „Datei speichern“ und „Beenden“. Im Flug zeigt ein kleines Zeichen „DIAG“ mit Lauf-ID.
+- Solange sie läuft, zeigt der Hangar oben das Band „Diagnose aktiv · Lauf-ID“ mit „Datei speichern“ und „Beenden“. Im Flug zeigt ein kleines Zeichen „DIAG“ mit Lauf-ID.
 - Das Kernmodul erfasst Fehler, abgelehnte Promises, `console.error`, `console.warn` und Ladezeiten.
 - Das Spiel ergänzt Einträge mit `event.name`:
 
@@ -237,11 +244,11 @@ Die Diagnose folgt dem TrueGames-Standard (`docs/diagnose.md` in truegames-core)
 | `game.start` | Version des Protokolls, Sprache |
 | `game.wave` | Je Welle: Welle, Sekunden, Abschüsse, Credits, Hüllen- und Schildschaden, Bildrate, Höchstzahl Gegner und Geschosse, Schnellflug. Dazu der Messwert `perf.fps`. |
 | `game.run` | Je Flug: Gerätegröße, Ende, Credits nach Quelle, Schaden nach Quelle |
-| `game.cfg` | Ausgangslage des Flugs: Upgrades, Geschütze, Pilot, Ausrüstung, Erschwernisse. `res` ist die Welle, nach der ein Zwischenstand fortgesetzt wurde, sonst 0. |
+| `game.cfg` | Ausgangslage des Flugs: wirksame Werte des Schiffs, Geschütze, Pilot, Ausrüstung, Erschwernisse. `res` ist die Welle, nach der ein Zwischenstand fortgesetzt wurde, sonst 0. |
 | `game.cards`, `game.caps`, `game.ev`, `game.boss` | Modulwahl, Kapseln, Ereignisse, Bosszeiten |
 | `game.buy`, `game.income` | Käufe und Credits im Hangar |
 
-- Die Einträge enthalten nur Zahlen und IDs, keine Namen und keine Eingaben.
+- Die Einträge enthalten nur Zahlen und IDs, keine Namen und keine Eingaben. Werte aus dem Spielstand (Credits, Rekord, Rang, Ausbaustufen) stehen nicht darin.
 - Versand: Auf der eigenen Origin (`*.workers.dev`) sendet das Kernmodul die Einträge alle 10 s und beim Verlassen an `/api/v1/diag`. Der Worker setzt `service.name = querschlaeger`, bildet einen Tageshash der IP-Adresse nur für die Ratenbegrenzung (Salz im Geheimnis `TG_SALT`) und leitet per Service Binding `DIAG` an `truegames-diag` weiter. Cloudflare löscht die Einträge nach höchstens 7 Tagen. Eine Cloud-Session findet sie über die Lauf-ID.
 - Auf anderen Adressen (lokal, claude.ai-Artefakt) sendet das Spiel nichts (`endpoint: null`).
 - „Datei speichern“ lädt die Datei `truegames-diag-querschlaeger-<Lauf-ID>.json` herunter. In der TrueGames-App gehen die Einträge stattdessen an `window.TrueGames`, weil die Android-WebView keine Blob-Downloads kann.
@@ -278,6 +285,8 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 22.12.2026 | Indirekte Treffer zählen nicht als Querschläger oder Trickschuss | Boni belohnen echtes Zielen, weniger Dauermeldungen | Alle Abschüsse gleich zählen |
 | 21.12.2026 | Schrift lokal statt Google Fonts | Offline vollständig, keine IP-Übertragung | Google Fonts |
 | 25.12.2026 | Der Neon-Stil bleibt. Andere Stile kommen nur für besondere Abschnitte in Frage | Entscheidung des Inhabers: erinnert an Weltraumspiele aus der Spielhalle | Billardsalon, Raumfahrtplakat oder Kreidetafel für das ganze Spiel |
+| 25.12.2026 | Dateien zuerst aus dem Cache, Neuladen nach einem Update nur im Hangar | Start in jedem Netz sofort, kein Abbruch im Flug | Zuerst das Netz (hing bei schlechter Verbindung) |
+| 25.12.2026 | Bonus-Credits haben je Welle ein Budget, darüber zählt ein Viertel | Frühe Flüge bleiben gleich, späte überschwemmen den Hangar weniger. Belegt mit `tests/simulation.js` | Boni ganz streichen, Preise erhöhen |
 | 25.12.2026 | Bis zu 3 Pixel je CSS-Pixel. Unter 52 Bildern je Sekunde fällt das Spiel auf 2 zurück | Schärfere Linien auf starken Geräten, flüssig auf schwachen | Feste Obergrenze 2 |
 | 21.12.2026 | Englisch für alle Gerätesprachen außer Deutsch | Internationale Spielende verstehen Englisch eher | Deutsch als Rückfall (Vorschlag der Katalog-Sitzung) |
 | 21.12.2026 | Englische Texte als Überlagerung in `lang-en.js` | Deutsche Tabellen bleiben lesbar, wenig Umbau | Schlüssel-Tabellen mit `t(key)` (abgelöst am 23.12.2026) |
@@ -322,6 +331,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | Abpraller | Ein Geschoss prallt an einer Wand ab. Upgrade „Abpraller“ legt fest, wie oft. |
 | Aufklärungsdatei | Tab mit Wissen über Gegner. Abschüsse decken Schwachstelle und Taktik auf. |
 | Bauplan | Beute von Bossen. Schaltet ein Schiffsteil frei. |
+| Bonus-Budget | Betrag an Bonus-Credits je Welle, der voll zählt: 20 + 5 × Welle. |
 | Boost | Zeitlich begrenzter Effekt aus einer Kapsel, 10 s lang. |
 | Bandenschuss | Treffer mit einem Geschoss, das vorher abgeprallt ist. |
 | Credits | Währung für Käufe im Hangar. |
