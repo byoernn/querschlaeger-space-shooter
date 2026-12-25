@@ -32,4 +32,6 @@ Das Spiel braucht keinen Build-Schritt und keine Abhängigkeiten.
 
 ## Lizenzen
 
+© 2026 byoernn. Der Code und die eigenen Inhalte stehen unter der [GNU General Public License 3.0](LICENSE). Ausgenommen ist die Schrift:
+
 Schrift Chakra Petch (Cadson Demak), SIL Open Font License 1.1, siehe `fonts/OFL.txt`.
