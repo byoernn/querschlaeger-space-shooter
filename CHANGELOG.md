@@ -2,6 +2,10 @@
 
 Was sich für die Spielenden ändert. Die Version steht in `version.txt`.
 
+## 0.25.1 – 25.12.2026
+
+- Fehler behoben: Der Pause-Knopf reagierte direkt nach einem schnellen Wisch manchmal nicht.
+
 ## 0.25.0 – 25.12.2026
 
 - Alle Gegner sind neu gezeichnet und bewegen sich: Spinnenbeine, drehende Türme, ein Minenleger, der dich mit seinem Auge verfolgt.

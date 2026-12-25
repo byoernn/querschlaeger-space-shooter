@@ -142,6 +142,8 @@ function setAim(e) {
   if (a > -m || a < -PI + m) a = dx >= 0 ? -m : -PI + m;
   G.aim = a;
 }
+// Der Browser deutet einen schnellen Wisch sonst als eigene Geste und verschluckt den nächsten Tipp, zum Beispiel auf Pause
+cv.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 cv.addEventListener('pointerdown', e => {
   if (state !== 'play' || !G || G.dead) return;
   if (pid !== null && e.pointerId !== pid) return;
