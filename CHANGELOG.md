@@ -2,6 +2,12 @@
 
 Was sich für die Spielenden ändert. Die Version steht in `version.txt`.
 
+## 0.25.0 – 25.12.2026
+
+- Alle Gegner sind neu gezeichnet und bewegen sich: Spinnenbeine, drehende Türme, ein Minenleger, der dich mit seinem Auge verfolgt.
+- Jeder Boss hat eine eigene Gestalt, vom Felsbrecher mit Greifzangen bis zum Leerenauge.
+- Der goldene Schwachpunkt der Bosse ist besser zu sehen.
+
 ## 0.24.0 – 25.12.2026
 
 - Gegner halten ab Welle 26 mehr aus. Späte Wellen bleiben auch mit starkem Ausbau spannend.

@@ -174,6 +174,8 @@ Beim ersten Flug führt die Einführung durch 6 Schritte: Feuern, Zielen, Wächt
 
 ### Bosse
 
+Jeder Boss hat eine eigene Gestalt: Kanonenboot (Welle 5, Kriegsschiff), Felsbrecher (Gestein mit Greifzangen und Bohrer), Nebelhai (Hai), Frostkoloss (Schneeflocke mit Gesicht), Sonnenfürst (gekrönte Sonne), Schrottkönig (Flickwerk mit Sägeblatt und Magnet), Leerenauge (Auge mit Schwarzem Loch). Die Gestalt ändert weder Trefferfläche noch Regeln. Die Trefferfläche ist ein Kreis, Spitzen und Arme ragen darüber hinaus.
+
 | Sektor | Boss | Angriff |
 | --- | --- | --- |
 | 1 Asteroidengürtel | Felsbrecher | Wirft Metallbrocken als Deckung und schwere Felsen |

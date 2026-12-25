@@ -37,6 +37,7 @@ node tests/alle.js 09 diag    # nur Tests, deren Dateiname einen der Teile enth�
 | `17-kulissen.js` | Kulisse je Sektor, Ausbaustufen des Schiffs, Rückfall der Schärfe, Felsfarbe im Eisring, Splitter und Zeitlupe beim Boss |
 | `18-regeln.js` | Ohne Browser: Bonus-Budget, Preise, Feldprüfung, Version, Dateiliste, CSP, Sprachschlüssel, Worker. Läuft auch allein mit `node tests/18-regeln.js` |
 | `19-betrieb.js` | Start bei hängendem Netz und offline, Update nur im Hangar, CSP, Ladehinweis, Diagnose-Band oben, keine Spielstandwerte |
+| `20-figuren.js` | Alle 10 Gegner und 7 Bosse: Größe im Verhältnis zur Trefferfläche, richtiger Boss je Welle, Zeichenzeit. `MESSEN=1` zeigt die Werte |
 
 ## Simulation
 

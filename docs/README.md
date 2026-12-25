@@ -17,6 +17,7 @@ Stand: 25.12.2026 · Status: Entwurf
 - [x] Grafik im Neon-Stil: Kulisse je Sektor, Schiff wächst mit dem Ausbau, schärfere Zeichenfläche, Boss zerfällt (25.12.2026, Branch `claude/qualitaet`).
 - [x] Bonus-Budget je Welle, Start aus dem Cache, Selbst-Update, CSP, `version.txt`, Changelog, Diagnose ohne Spielstandwerte (25.12.2026, Branch `claude/qualitaet`).
 - [ ] Action für automatische Releases (`release.yml`, Hausstandard). Sie würde beim nächsten Merge Tag und Release anlegen, darum erst nach Freigabe des Inhabers.
+- [x] Gegner und Bosse neu gezeichnet (25.12.2026, Version 0.25.0).
 - [ ] Idee des Inhabers: besondere Level in einer anderen Dimension mit eigenem Stil, zum Beispiel einer Kreidedimension. Regeln und Auslöser sind noch offen.
 - [ ] Balancing mit neuen Diagnoseprotokollen prüfen, vor allem Flug 2 bis 5. Der geübte Bot endet in Flug 3 im Median bei Welle 52 (vorher über 80).
 - [x] Diagnose-Versand über den eigenen Worker an `truegames-diag`, deployt am 22.12.2026 (Kern 0.7.3).

@@ -94,7 +94,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 
 ### Dateien und Abschnitte in `js/`
 
-Reihenfolge beim Laden: `grundlagen`, `spielstand`, `ton`, `flug`, `aktualisieren`, `zeichnen`, `ablauf`, `hangar`, `fortschritt`, `start`. Code, der beim Laden läuft, darf nur Namen aus früheren Dateien nutzen. Funktionen, die erst später aufgerufen werden, dürfen alles nutzen.
+Reihenfolge beim Laden: `grundlagen`, `spielstand`, `ton`, `flug`, `aktualisieren`, `kulisse`, `figuren`, `zeichnen`, `ablauf`, `hangar`, `fortschritt`, `start`. Code, der beim Laden läuft, darf nur Namen aus früheren Dateien nutzen. Funktionen, die erst später aufgerufen werden, dürfen alles nutzen.
 
 | Datei | Abschnitt (Kommentar `// ===== … =====`) | Aufgabe |
 | --- | --- | --- |
@@ -115,6 +115,7 @@ Reihenfolge beim Laden: `grundlagen`, `spielstand`, `ton`, `flug`, `aktualisiere
 | `js/flug.js` | Spezialwaffen | Die 5 Spezialwaffen |
 | `js/aktualisieren.js` | Aktualisieren | Spielschleife je Bild |
 | `js/kulisse.js` | Kulissen | Kulisse je Sektor in 2 Ebenen, jedes Objekt als eigenes Bild vorgezeichnet |
+| `js/figuren.js` | Figuren | Aussehen der 10 Gegner und 7 Bosse, nur über `FIG` erreichbar |
 | `js/zeichnen.js` | Zeichnen | Zeichnen von Feld, Gegnern, Geschossen, Ziellinie |
 | `js/zeichnen.js` | Anzeige im Flug | Anzeigen im Flug |
 | `js/ablauf.js` | Ablauf | Start, Ende, Pause, Abrechnung |
@@ -286,6 +287,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 21.12.2026 | Schrift lokal statt Google Fonts | Offline vollständig, keine IP-Übertragung | Google Fonts |
 | 25.12.2026 | Der Neon-Stil bleibt. Andere Stile kommen nur für besondere Abschnitte in Frage | Entscheidung des Inhabers: erinnert an Weltraumspiele aus der Spielhalle | Billardsalon, Raumfahrtplakat oder Kreidetafel für das ganze Spiel |
 | 25.12.2026 | Dateien zuerst aus dem Cache, Neuladen nach einem Update nur im Hangar | Start in jedem Netz sofort, kein Abbruch im Flug | Zuerst das Netz (hing bei schlechter Verbindung) |
+| 25.12.2026 | Jeder Gegner und jeder Boss hat eine eigene Figur im Neon-Stil | Form zeigt die Aufgabe, vorher unterschieden sich Bosse nur in der Farbe. Vorschlag vom Inhaber angenommen | Ein Grundkörper für alle Bosse |
 | 25.12.2026 | Hülle der Gegner wächst von Welle 26 bis 60 um zusätzlich 5 % je Welle | Der geübte Bot kam in Flug 3 über Welle 80, jetzt bis Welle 52. Flug 1 und 2 bleiben gleich | 3 % (Welle 70), 8 % (Welle 40) |
 | 25.12.2026 | Bonus-Credits haben je Welle ein Budget, darüber zählt ein Viertel | Frühe Flüge bleiben gleich, späte überschwemmen den Hangar weniger. Belegt mit `tests/simulation.js` | Boni ganz streichen, Preise erhöhen |
 | 25.12.2026 | Bis zu 3 Pixel je CSS-Pixel. Unter 52 Bildern je Sekunde fällt das Spiel auf 2 zurück | Schärfere Linien auf starken Geräten, flüssig auf schwachen | Feste Obergrenze 2 |

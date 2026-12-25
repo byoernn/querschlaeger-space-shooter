@@ -59,82 +59,13 @@ function drawEnemy(e) {
   const c = ctx, r = e.r;
   c.save(); c.translate(e.x, e.y);
   const toShip = Math.atan2(ship.y - e.y, ship.x - e.x);
-  switch (e.type) {
-    case 'jaeger': {
-      c.rotate(e.zig ? Math.cos(e.t * 3.5 + e.ph) * 0.35 : 0);
-      c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,93,115,.55)';
-      c.beginPath(); c.moveTo(-4, -r * 0.6); c.lineTo(4, -r * 0.6); c.lineTo(0, -r * 0.6 - 10 - Math.random() * 5); c.fill();
-      c.globalCompositeOperation = 'source-over';
-      poly(c, [[0, r], [-r, -r * 0.6], [-r * 0.35, -r * 0.25], [0, -r * 0.7], [r * 0.35, -r * 0.25], [r, -r * 0.6]]); fs(c, '#3a0d1a', e.col, 2);
-      c.fillStyle = '#ffd1d8'; c.beginPath(); c.arc(0, r * 0.15, 2.4, 0, TAU); c.fill();
-      break;
-    }
-    case 'drohne': {
-      ngon(c, 6, r, e.t * 0.6); fs(c, '#2b1a05', e.col, 2);
-      ngon(c, 6, r * 0.6, -e.t * 0.6); c.strokeStyle = 'rgba(255,179,71,.4)'; c.lineWidth = 1.5; c.stroke();
-      c.fillStyle = e.col; c.beginPath(); c.arc(0, 0, r * 0.36, 0, TAU); c.fill();
-      c.fillStyle = '#1a0d00'; c.beginPath(); c.arc(Math.cos(toShip) * 2.5, Math.sin(toShip) * 2.5, r * 0.16, 0, TAU); c.fill();
-      break;
-    }
-    case 'panzer': {
-      ngon(c, 8, r, PI / 8); fs(c, '#1d1533', e.col, 2.5);
-      ngon(c, 8, r * 0.62, PI / 8); c.strokeStyle = 'rgba(180,140,255,.45)'; c.lineWidth = 2; c.stroke();
-      for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + PI / 4; c.fillStyle = 'rgba(180,140,255,.6)'; c.fillRect(Math.cos(a) * r * 0.8 - 1.5, Math.sin(a) * r * 0.8 - 1.5, 3, 3); }
-      c.rotate(toShip - PI / 2); c.fillStyle = '#d9ccff'; c.fillRect(-3, 4, 6, r * 0.9);
-      c.beginPath(); c.arc(0, 0, r * 0.35, 0, TAU); c.fillStyle = '#3a2a66'; c.fill(); c.strokeStyle = e.col; c.stroke();
-      break;
-    }
-    case 'waechter': {
-      poly(c, [[0, r], [r * 0.85, 0], [0, -r], [-r * 0.85, 0]]); fs(c, '#06263a', e.col, 2);
-      c.fillStyle = e.col; c.beginPath(); c.arc(0, 0, r * 0.3 + Math.sin(e.t * 5) * 1, 0, TAU); c.fill();
-      break;
-    }
-    case 'lauerer': {
-      c.strokeStyle = e.col; c.lineWidth = 2;
-      for (let s = -1; s <= 1; s += 2) for (let i = 0; i < 3; i++) {
-        const a = (i - 1) * 0.6 + Math.sin(e.t * 6 + i) * 0.15;
-        c.beginPath(); c.moveTo(s * r * 0.6, 0); c.lineTo(s * (r + 7) * Math.cos(a), (r + 4) * Math.sin(a)); c.stroke();
-      }
-      c.beginPath(); c.arc(0, 0, r, 0, TAU); fs(c, '#0d2a16', e.col, 2);
-      c.rotate(toShip - PI / 2); c.fillStyle = '#c9ffd6'; c.fillRect(-2.5, 2, 5, r);
-      c.beginPath(); c.arc(0, 0, r * 0.4, 0, TAU); c.fillStyle = e.col; c.fill();
-      break;
-    }
-    case 'spiegel': {
-      c.rotate(e.t * 0.5);
-      const gr = c.createLinearGradient(-r, -r, r, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#8a93b8'); gr.addColorStop(0.55, '#e8ecff'); gr.addColorStop(1, '#4a5275');
-      ngon(c, 6, r, 0); fs(c, gr, '#ffffff', 2);
-      c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(255,255,255,' + (0.3 + 0.3 * Math.sin(e.t * 4)) + ')'; c.lineWidth = 3;
-      c.beginPath(); c.moveTo(-r * 0.5, -r * 0.5); c.lineTo(r * 0.2, r * 0.3); c.stroke(); c.globalCompositeOperation = 'source-over';
-      break;
-    }
-    case 'heiler': {
-      const pr = r + 4 + Math.sin(e.t * 3) * 2;
-      c.strokeStyle = 'rgba(125,255,176,.35)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, pr, 0, TAU); c.stroke();
-      c.beginPath(); c.arc(0, 0, r, 0, TAU); fs(c, '#0a2a18', e.col, 2);
-      c.fillStyle = e.col; c.fillRect(-r * 0.15, -r * 0.55, r * 0.3, r * 1.1); c.fillRect(-r * 0.55, -r * 0.15, r * 1.1, r * 0.3);
-      break;
-    }
-    case 'traeger': {
-      c.beginPath(); c.roundRect(-r, -r * 0.7, r * 2, r * 1.4, 8); fs(c, '#2a1208', e.col, 2.5);
-      c.fillStyle = '#5a5f6e'; for (const s of [-1, 1]) { c.fillRect(s * r * 0.95 - (s > 0 ? 6 : 0), -r * 0.5, 6, r); }
-      c.fillStyle = '#ffb08f'; c.fillRect(-r * 0.4, r * 0.35, r * 0.8, 5);
-      c.fillStyle = 'rgba(255,138,92,.5)'; for (let i = -1; i <= 1; i++) { c.beginPath(); c.arc(i * r * 0.45, -r * 0.15, 3.5, 0, TAU); c.fill(); }
-      break;
-    }
-    case 'minen': {
-      c.beginPath(); c.ellipse(0, 0, r, r * 0.55, 0, 0, TAU); fs(c, '#2a0826', e.col, 2);
-      c.beginPath(); c.ellipse(0, -r * 0.3, r * 0.5, r * 0.35, 0, PI, 0); fs(c, '#4a1046', e.col, 1.5);
-      for (let i = 0; i < 4; i++) { c.fillStyle = (Math.floor(e.t * 4) % 4 === i) ? '#fff' : e.col; c.beginPath(); c.arc((i - 1.5) * r * 0.45, r * 0.15, 2, 0, TAU); c.fill(); }
-      break;
-    }
-    case 'kristall': {
-      c.rotate(e.t * 0.8 + e.ph);
-      const p = []; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, rr = i % 2 ? r * 0.6 : r; p.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
-      poly(c, p); c.globalCompositeOperation = 'lighter'; fs(c, 'rgba(120,230,255,.3)', e.col, 2); c.globalCompositeOperation = 'source-over';
-      c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1; c.beginPath(); for (const [x, y] of p) { c.moveTo(0, 0); c.lineTo(x, y); } c.stroke();
-      break;
-    }
+  if (FIG.kennt(e.type)) {
+    c.save();
+    if (e.type === 'jaeger' && e.zig) c.rotate(Math.cos(e.t * 3.5 + e.ph) * 0.35);
+    // Der Wächter dreht sich mit seinem Schild, der Kristall startet je Bruchstück anders
+    const dreh = e.type === 'waechter' && G ? facing(e) - PI / 2 : e.type === 'kristall' ? e.ph : 0;
+    c.rotate(dreh); FIG.gegner(c, e.type, r, e.t || 0, toShip - dreh, e.col); c.restore();
+  } else switch (e.type) {
     case 'frachter': {
       c.scale(e.dir, 1);
       c.globalCompositeOperation = 'lighter';
@@ -158,22 +89,8 @@ function drawEnemy(e) {
       break;
     }
     case 'boss': {
-      const p = [];
-      for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, rr = i % 2 ? r * 0.82 : r; p.push([Math.cos(a) * rr, Math.sin(a) * rr * 0.8]); }
-      poly(c, p); fs(c, '#2a0716', e.col, 3);
-      c.save(); c.rotate(e.t * 0.6);
-      for (let i = 0; i < 6; i++) { c.rotate(TAU / 6); c.fillStyle = 'rgba(255,61,127,.35)'; c.fillRect(r * 0.42, -5, r * 0.3, 10); }
-      c.restore();
-      for (let s = -1; s <= 1; s += 2) { c.fillStyle = '#ffd1e0'; c.fillRect(s * r * 0.62 - 4, r * 0.3, 8, 22); }
-      if (e.sector !== undefined) {
-        const n = 6 + e.sector; c.fillStyle = e.col;
-        for (let i = 0; i < n; i++) { const a = -PI / 2 + (i - (n - 1) / 2) * 0.22; c.beginPath(); c.moveTo(Math.cos(a - 0.07) * r * 0.95, Math.sin(a - 0.07) * r * 0.78); c.lineTo(Math.cos(a) * r * 1.35, Math.sin(a) * r * 1.1); c.lineTo(Math.cos(a + 0.07) * r * 0.95, Math.sin(a + 0.07) * r * 0.78); c.fill(); }
-      }
+      c.save(); FIG.boss(c, e.fig, r, e.t); c.restore();
       if (e.inv > 0) { c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(255,255,255,' + (0.4 + 0.4 * Math.sin(e.t * 30)) + ')'; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, r * 1.2, 0, TAU); c.stroke(); c.globalCompositeOperation = 'source-over'; }
-      const pr = r * 0.32 + Math.sin(e.t * 4) * 2;
-      const gr = c.createRadialGradient(0, 0, 2, 0, 0, pr);
-      gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, '#ffd23f'); gr.addColorStop(1, '#ff3d7f');
-      c.fillStyle = gr; c.beginPath(); c.arc(0, 0, pr, 0, TAU); c.fill();
       break;
     }
   }
@@ -197,6 +114,8 @@ function drawEnemy(e) {
   }
   if (e.boss && e.y >= 100) {
     const ba = facing(e) + PI, wx = e.x + Math.cos(ba) * (r + 4), wy = e.y + Math.sin(ba) * (r + 4), pu = 4 + Math.sin((e.t || 0) * 6) * 1.5;
+    // Dunkler Hof, damit der Schwachpunkt auch vor hellen Bossen auffällt
+    c.globalCompositeOperation = 'source-over'; c.fillStyle = 'rgba(5,8,19,.75)'; c.beginPath(); c.arc(wx, wy, pu + 7, 0, TAU); c.fill();
     c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,210,63,.35)'; c.beginPath(); c.arc(wx, wy, pu + 6, 0, TAU); c.fill();
     c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(wx, wy, pu, 0, TAU); c.fill(); c.globalCompositeOperation = 'source-over';
   }
@@ -207,7 +126,11 @@ function drawEnemy(e) {
     c.fillText(ELITE[e.elite], e.x, e.y + r + 17);
   }
   if (e.gummi) { c.strokeStyle = 'rgba(255,120,200,.6)'; c.lineWidth = 3; c.beginPath(); c.arc(e.x, e.y, r + 2 + Math.sin((e.t || 0) * 6) * 1.5, 0, TAU); c.stroke(); }
-  if (e.plates) { c.fillStyle = '#9aa3b8'; for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + PI / 4; c.fillRect(e.x + Math.cos(a) * (r + 1) - 3, e.y + Math.sin(a) * (r + 1) - 3, 6, 6); } }
+  if (e.plates) { // Panzerplatten: vier Stahlbögen um die Figur
+    const q = r + (e.type === 'traeger' ? r * 0.3 + 2.5 : 7); c.lineCap = 'round';
+    for (const [col, w] of [['rgba(10,14,30,.8)', 6], ['#aeb8d0', 3]]) { c.strokeStyle = col; c.lineWidth = w; for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + PI / 4; c.beginPath(); c.arc(e.x, e.y, q, a - 0.28, a + 0.28); c.stroke(); } }
+    c.lineCap = 'butt';
+  }
   if (e.slowT > 0) {
     c.strokeStyle = 'rgba(170,230,255,.7)'; c.lineWidth = 2; c.setLineDash([3, 4]);
     c.beginPath(); c.arc(e.x, e.y, r + 4, 0, TAU); c.stroke(); c.setLineDash([]);

@@ -247,7 +247,7 @@ function spawn(type) {
 function spawnBoss() {
   const no = G.wave / 5, hm = hpMult() * (no === 1 ? 0.55 : 1);
   const e = { type: 'boss', boss: true, no, x: W / 2, y: -80, r: no === 1 ? 38 : 46, hp: 700 * hm, mhp: 700 * hm, spd: 50, val: 60 * no, col: secDef(G.sec).boss,
-    t: 0, ph: 0, arc: 0.85, shoot: 0, fire: 0, atk: 2.5, phase: 0, bub: 0, bubM: 0, bubT: 0, flash: 0 };
+    t: 0, ph: 0, arc: 0.85, shoot: 0, fire: 0, atk: 2.5, phase: 0, bub: 0, bubM: 0, bubT: 0, flash: 0, fig: no === 1 ? 'boot' : G.sec % SECTORS.length };
   if (G.wave % 10 === 0) { e.sector = G.sec % SECTORS.length; e.pn = 1; e.inv = 0; e.hp = e.mhp = e.mhp * 1.25; }
   G.en.push(e); G.boss = e; e.born = performance.now();
   $('bossName').textContent = no === 1 ? msg('kanonenboot') : secDef(G.sec).bn + (e.sector !== undefined ? ' · Phase 1/3' : ''); $('bossbar').hidden = false;
