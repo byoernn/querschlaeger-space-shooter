@@ -109,6 +109,7 @@ $('contGo').addEventListener('click', () => { if (!save.run) return; show('cont'
 $('contEnd').addEventListener('click', () => {
   if (!save.run) return;
   initAudio(); show('cont', false);
+  if (save.kreide.lauf && save.kreide.lauf.art === 'lohn') save.run.credits += krPreis(save.run.wave, save.kreide.lauf.sterne); // offene Belohnung geht nicht verloren
   save.kreide.lauf = null; restoreRun(save.run); G.wave = save.run.wave; bankRun();
   const pay = '+' + fmtN(G.credits) + ' Credits', xp = '+' + fmtN(G.xpGain) + msg('ep');
   toHangar(); toast(pay, msg('flug_abgerechnet') + ' · ' + xp, '#ffd23f', [pay]);

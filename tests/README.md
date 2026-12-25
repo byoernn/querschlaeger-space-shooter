@@ -41,7 +41,13 @@ node tests/alle.js 09 diag    # nur Tests, deren Dateiname einen der Teile enth�
 | `21-tipp-nach-wisch.js` | Pause direkt nach einem schnellen Wisch (echte Touch-Ereignisse), Zielen per Wisch |
 | `22-abwehr.js` | Querschläger fangen kleine Schüsse ab, direkte nicht. Grafikstufen auf langsamen Geräten. Anzeige beim Boss ohne Überschneidung |
 
+| `23-kreide-regeln.js` | Ohne Browser: Regeln der Kreidedimension, kein unlösbarer Raum, gleiche Bahn bei jeder Bildrate, Bots für alle 15 Räume |
+| `24-kreide.js` | Erster Besuch mit echtem Touch: Texte, Zielen, Fehlversuch, Pause, Neuladen, Boss, Belohnung, Überspringen, Abrechnen |
+| `25-kreide-tafel.js` | Wiederkehr im Flug, Kreidetafel, Begleiter, kleine Bildschirme, Zeichenzeit. `MESSEN=1` zeigt die Werte |
+
 ## Simulation
+
+Kreidedimension: `node tools/kreide-bots.js 250` misst alle Räume, `node tools/kreide-bots.js 250 4` nur Raum 4. Werte und Ziele stehen in `docs/kreidedimension.md`.
 
 `node tests/simulation.js --reihen 15` lässt 3 Bots den echten Spielcode beschleunigt spielen und zeigt Wellen, Credits und Module je Flug. `--set capMods=99,bossMod=1,hpK2=0.0032` stellt die Werte vor dem 24.12.2026 ein.
 

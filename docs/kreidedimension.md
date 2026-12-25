@@ -1,89 +1,73 @@
-# Kreidedimension – Umsetzungsplan
+# Kreidedimension
 
-Stand: 25.12.2026 · Status: Entwurf, Umsetzung noch nicht freigegeben
+Stand: 25.12.2026 · Status: gebaut in Version 0.27.0 auf dem Branch `claude/qualitaet`, Handytest offen
 
-Spielbare Probe: https://claude.ai/artifact/MgCRdUxs63k41Ww1zYTmJ7 (nur für den Inhaber sichtbar)
+Die Regeln für die Spielenden stehen in [spiel.md](spiel.md), der technische Aufbau in [architektur.md](architektur.md). Dieses Dokument hält Ziel, Bewertung und Messwerte fest.
 
 ## 1. Ziel
 
-Die Kreidedimension ist eine Story-Mission von 3 bis 4 Minuten. Ein Schwarzes Loch verschluckt das Schiff. Die Person zeichnet Sternbilder mit gezielten Schüssen und findet so nach Hause. Die Mission übt das Zielen über die Bande. Das hilft danach im Endlos-Modus.
+Die Kreidedimension ist eine Story-Mission von wenigen Minuten. Die Person zeichnet Sternbilder mit gezielten Schüssen und findet so nach Hause. Die Mission übt das Zielen über die Bande. Das hilft danach im Endlos-Modus.
 
-## 2. Regeln
+## 2. Räume
 
-- 5 Räume. Jeder Raum hat ein Sternbild mit nummerierten Sternen. Nur der nächste Stern zählt.
-- Ein Schuss je Loslassen. Es gibt kein Dauerfeuer.
-- Ein voller Stern zählt bei jedem Treffer. Ein hohler Stern zählt nur nach einem Abpraller.
-- Ab Raum 2 rutscht der Schwamm je Fehlschuss um 28 tiefer. Ein Treffer schiebt ihn um 45 hoch. Bei 400 ist der Raum verloren.
-- Upgrades, Module und Spezialwaffe wirken nicht. Der Flug wartet unverändert.
-- Nach 2 Fehlversuchen wird die Ziellinie länger. Nach 3 zeichnet Stummel den Raum fertig.
-- Die Person kann die Mission sofort überspringen und im Hangar nachholen.
-
-| Raum | Neu | Stand |
-| --- | --- | --- |
-| 1 Ankunft | Zielen und Loslassen, ohne Schwamm | in der Probe |
-| 2 Über den Rand | Hohle Sterne, Schwamm | in der Probe |
-| 3 Schräge Striche | Zusätzliche Banden, 1 Stern mit 2 Abprallern | Probe ohne 2 Abpraller |
-| 4 Kritzel | Bewegte Störer, kehren nach 6 s zurück | Probe ohne Rückkehr |
-| 5 Der Schwamm | Boss in 3 Phasen mit wechselnder offener Seite, dann die Tür | Probe zu harmlos |
-
-**Auslöser:** Beim ersten Mal in der ersten Kampfpause ab Welle 11. Danach höchstens einmal je Flug als Wahl zwischen zwei Wellen: hineinfliegen oder weiter.
-
-**Belohnung:** Modul oder 40 % Hülle, dazu 20 + 6 × Welle Credits. Beim ersten Mal kommen Stummel als Begleiter und die Schiffsform „Kreide“ dazu. Beides ist nur Aussehen.
+| Raum | Neu |
+| --- | --- |
+| 1 Der Drachen | Zielen und Loslassen, ohne Schwamm |
+| 2 Der Fisch | Hohle Sterne, Schwamm |
+| 3 Das Boot | Schräge Striche als Banden, 1 Stern mit 2 Abprallern |
+| 4 Der Fuchs | Kritzel, kurze Ziellinie |
+| 5 Die Tür | Schwamm als Boss, danach die Tür mit Tropfen |
+| 6 bis 15 | Weitere Sternbilder für Wiederkehr und Kreidetafel, 3 davon mit wanderndem, 4 mit glimmendem Stern |
 
 ## 3. Bewertung
 
-Noten von 1 bis 5. 3 ist solide, 4 ist neben guten Handyspielen vorzeigbar. „Probe“ ist die unabhängige Bewertung vom 25.12.2026, vor der Regel „ein Schuss je Loslassen“. Grundlage waren Konzept und Regeln, nicht das Spielen.
+Noten von 1 bis 5. 3 ist solide, 4 ist neben guten Handyspielen vorzeigbar. Unabhängige Prüfer haben am 25.12.2026 in mehreren Runden bewertet. Nach jeder Runde wurde nachgebessert.
 
-| Achse | Probe | Ziel nach M2 | Ziel zur Veröffentlichung |
-| --- | --- | --- | --- |
-| Spielidee | 4 | 4 | 4 |
-| Lernkurve | 4 | 4 | 4 |
-| Spannung | 2 | 4 | 4 |
-| Abwechslung | 3 | 4 | 4 |
-| Wiederspielwert | 2 | 2 | 4 |
-| Anbindung ans Hauptspiel | 3 | 3 | 4 |
-| Geschichte | 4 | 4 | 4 |
-| Rückmeldung, Touch, Grafik | offen | 3 | 4 |
+| Achse | Probe | Runde 1 | Runde 2 | Runde 3 und 4 | Zuletzt geändert |
+| --- | --- | --- | --- | --- | --- |
+| Spielidee | 4 | 4 | 4 | – | – |
+| Lernkurve | 4 | 3 | 4 | – | – |
+| Spannung | 2 | 3 | 3 | 3 | Boss kommt stetig näher, aber langsamer als in Runde 4 |
+| Abwechslung | 3 | 3 | 3 | 4 (knapp) | Glimmende Sterne in 4 Bildern |
+| Wiederspielwert | 2 | 3 | 3 | 4 (knapp) | Zielzeit mit Abzeichen je Bild |
+| Anbindung ans Hauptspiel | 3 | 4 | 4 | – | – |
+| Geschichte | 4 | 4 | 4 | – | – |
+| Touch | offen | 3 | 4 (knapp) | 4 | Finger zählt auch, wenn er beim Neustart schon aufliegt |
+| Lesbarkeit | offen | 3 | 4 | – | – |
 
-Befunde und Abhilfe:
+Spannung steht als einzige Achse auf 3. Der Prüfer nannte eine knappe 4, wenn der Boss mit 8 bis 10 statt 14 Einheiten je Sekunde sinkt. Das ist umgesetzt (9), aber nicht neu benotet. Alle Noten beruhen auf Code, Bots und Bildern, nicht auf einem echten Handy.
 
-| Befund | Abhilfe | Meilenstein |
-| --- | --- | --- |
-| Blindes Schwenken mit Dauerfeuer schaffte die Räume meist in 7 bis 21 s | Ein Schuss je Loslassen, Fehlschuss kostet | erledigt in der Probe |
-| Ziellinie verrät jeden hohlen Stern | Ab Raum 3 nur 60 Einheiten nach dem ersten Abpraller | M1 |
-| Alle Sternbilder sind spiegelgleich | Ab Raum 2 höchstens 1 Spiegelpaar | M1 |
-| Raum 5 ist nicht verlierbar | Boss in 3 Phasen, Tropfen löschen Türsterne | M2 |
-| Raum 4 ist nach dem Wegradieren leer | Kritzel kehren nach 6 s zurück | M2 |
-| Nur 5 Bilder für alle Besuche | 10 weitere Sternbilder, Wertung nach Schüssen | M4 |
-| Bildzeit 13 bis 22 ms im Testrechner | Fertige Teile zwischenspeichern, Ziel höchstens 8 ms | M1 |
+## 4. Messwerte
 
-## 4. Meilensteine
+Bots spielen die echten Regeln. `node tools/kreide-bots.js 250` misst neu. Die Bots kennen die richtigen Winkel, Menschen brauchen länger.
 
-Nach jedem Meilenstein folgt eine Bewertung mit Noten und Belegen. Liegt eine Achse unter ihrem Ziel, wird erst nachgebessert. Die Bewertung macht nicht der Autor der Änderung allein: Dazu kommt jedes Mal ein unabhängiger Prüfer.
+| Bot | Ziel | Raum 2 bis 4 | Raum 5 | Raum 6 bis 15 |
+| --- | --- | --- | --- | --- |
+| Blind | höchstens 5 % | 0 bis 4 % | 3 % | 0 bis 8 % |
+| Anfänger, ±7° Zielfehler | 40 bis 75 % | 53 bis 65 % | 69 % | 46 bis 61 % |
+| Geübt, ±2° Zielfehler | mindestens 95 % | 99 bis 100 % | 100 % | 99 bis 100 % |
+| Ruhig, ±2°, 2,6 s je Schuss | mindestens 90 % | 96 bis 100 % | 99 % | 99 bis 100 % |
 
-| Meilenstein | Inhalt | Bewertung danach |
-| --- | --- | --- |
-| M1 Kern | Eigener Spielzustand, Räume 1 bis 3, Steuerung, Zeichnung, Hilfe nach Fehlversuchen. Start nur über `?debug` | Spielgefühl, Zielen, Touch. **Der Inhaber testet auf dem Handy** |
-| M2 Finale | Räume 4 und 5, Tür | Spannung, Abwechslung |
-| M3 Geschichte | Schwarzes Loch, Stummels Sätze zwischen den Räumen, Kreideklang, Belohnung, Überspringen, Zwischenstand | Geschichte, Rückmeldung, Grafik. **Der Inhaber testet den ganzen Ablauf** |
-| M4 Wiederkehr | 10 weitere Sternbilder, Wahl im Flug, „Zielübung“ im Hangar mit 1 bis 3 Sternen je Raum | Wiederspielwert, Anbindung |
-| M5 Abnahme | Code-Prüfung, alle Tests, Doku, Version, Katalogbild | Gesamtnote, dann Freigabe für `main` |
+- Einzelwerte schwanken bei 80 Läufen je Bild um mehrere Prozentpunkte.
+- Jeder Stern hat mindestens 2,5° Trefferfenster.
+- Zeichenzeit: 3 bis 7 ms je Bild im Testrechner, Ziel höchstens 8 ms. Die Probe brauchte 13 bis 22 ms.
 
-## 5. Technik
+## 5. Entscheidungen
 
-- `js/kreide-regeln.js`: Räume und Regeln ohne Zeichnung. Läuft auch in Node, damit Bots jeden Raum prüfen.
-- `js/kreide-bild.js`: Zeichnung. Tafel, Figuren und fertige Striche werden vorgezeichnet.
-- `js/kreide.js`: Ablauf, Eingabe, Texte, Belohnung. Neuer Wert `state = 'kreide'`. `G` bleibt unberührt.
-- Spielstand: `save.kreide` mit Raum, Fehlversuchen, Abschluss und Wertung. `cleanSave()` prüft jedes Feld.
-- Schließt die Person das Spiel, beginnt der laufende Raum beim Fortsetzen neu.
-- Ein Tipp auf Pause geht wie im Flug. Texte stehen in `lang/de.json` und `lang/en.json`.
-- Zu prüfen: Zielmodus „Direkt“, Querformat, kleine Handys, Flug mit Rekord über Welle 11, Spezialknopf ausgeblendet.
+| Entscheidung | Grund |
+| --- | --- |
+| Ein Schuss je Loslassen | Dauerfeuer schaffte jeden Raum ohne Zielen in 7 bis 21 s |
+| Verdeckte Sterne werden übersprungen, Querschläger drücken den Schwamm zurück | Sonst war ein Raum lange vor dem Verlust unlösbar |
+| Die Türszene ist nicht verlierbar | Nach dem Boss soll niemand scheitern |
+| Der Abschluss zählt beim Sieg in Raum 5, nicht nach dem Schlusstext | Überspringen oder Schließen kostet nichts |
+| Der Boss sinkt nur mit 9 Einheiten je Sekunde | Mit 14 verlor, wer genau, aber ruhig zielt. Zielen soll zählen, nicht Tempo |
+| Bestzeit nur bei 3 Sternen und in einem Zug | Erst genau, dann schnell |
+| Üben im Hangar bringt keine Credits | Kein Zwang zum Wiederholen |
 
-## 6. Abnahme
+## 6. Offen: Test auf dem Handy
 
-- Blindes Schießen schafft Raum 2 bis 5 in höchstens 5 % von 200 Läufen.
-- Ein Bot mit ±7° Zielfehler schafft Raum 2 bis 5 je zu 40 bis 75 % im ersten Versuch, mit ±2° zu mindestens 95 %. Aktuell in Raum 2 bis 4: blind 0 bis 2 %, ±7° 32 bis 54 % (Raum 4 noch zu schwer), ±2° 98 bis 100 %. Die Bots kennen die Winkel, Menschen brauchen länger.
-- Jeder Stern hat mindestens 1,5° Trefferfenster.
-- Welle, Hülle, Module und Credits sind nach der Mission unverändert, bis auf die Belohnung.
-- Überspringen braucht höchstens 2 Tipps.
-- Auf dem Handy: ganze Mission in 3 bis 4 Minuten, flüssig, mit einem Daumen.
+- Ist das Zielen mit einem Daumen angenehm, vor allem der Stern mit 2 Abprallern im Boot?
+- Ist Raum 5 spannend oder zu leicht?
+- Dauert die ganze Story 3 bis 5 Minuten?
+- Passen Ton, Vibration und Bildrate?
+- Im Querformat ist die Tafel klein. Hochformat ist empfohlen.

@@ -81,20 +81,20 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 | Datei | Aufgabe |
 | --- | --- |
 | `index.html` | Bildschirme, Anzeigen, CSS, Spracherkennung im `<head>` |
-| `js/*.js` | Spiellogik in 10 Dateien nach Abschnitten, etwa 2.800 Zeilen. Klassische Skripte mit `'use strict'`, die sich einen Gültigkeitsbereich teilen. `index.html` lädt sie der Reihe nach. |
+| `js/*.js` | Spiellogik in Dateien nach Abschnitten. Klassische Skripte mit `'use strict'`, die sich einen Gültigkeitsbereich teilen. `index.html` lädt sie der Reihe nach. |
 | `lang/de.json`, `lang/en.json` | Sprachkataloge: alle Spieltexte, Tabellentexte und (nur Englisch) HTML-Texte |
 | `cloudflare/index-route.js`, `wrangler.toml` | Worker: liefert `index.html` für `/`, leitet `POST /api/v1/diag` an `truegames-diag` weiter |
 | `tg-diag.js` | Kopie von `createDiag()`, `saveFile()` und `openFile()` aus truegames-core 0.8.1, ohne Build zu einem Skript zusammengefügt. Nicht von Hand ändern. |
 | `sw.js` | Service Worker mit Dateiliste und Cache-Name |
 | `manifest.json`, `manifest-en.json` | PWA-Manifest auf Deutsch und Englisch |
-| `fonts/` | Schrift Chakra Petch (500, 700) mit Lizenz `OFL.txt` |
+| `fonts/` | Schrift Chakra Petch (500, 700) mit Lizenz `OFL.txt`; Kreideschrift `qs-kreide-700` (umbenannter Ausschnitt von Cabin Sketch) mit Lizenz `OFL-qs-kreide.txt` |
 | `icons/` | App-Symbole |
 | `store/de/`, `store/en/` | Screenshots und Cover für den Katalog, aufgenommen mit `node tools/store-bilder.js` |
 | `tests/` | Browser-Tests mit Playwright, Runner `tests/alle.js` |
 
 ### Dateien und Abschnitte in `js/`
 
-Reihenfolge beim Laden: `grundlagen`, `spielstand`, `ton`, `flug`, `aktualisieren`, `kulisse`, `figuren`, `zeichnen`, `ablauf`, `hangar`, `fortschritt`, `start`. Code, der beim Laden läuft, darf nur Namen aus früheren Dateien nutzen. Funktionen, die erst später aufgerufen werden, dürfen alles nutzen.
+Reihenfolge beim Laden steht in `js/laden.js`: `grundlagen`, `kreide-regeln`, `spielstand`, `ton`, `flug`, `aktualisieren`, `kulisse`, `figuren`, `zeichnen`, `ablauf`, `hangar`, `fortschritt`, `kreide-bild`, `kreide`, `start`. Code, der beim Laden läuft, darf nur Namen aus früheren Dateien nutzen. Funktionen, die erst später aufgerufen werden, dürfen alles nutzen.
 
 | Datei | Abschnitt (Kommentar `// ===== … =====`) | Aufgabe |
 | --- | --- | --- |
@@ -118,6 +118,9 @@ Reihenfolge beim Laden: `grundlagen`, `spielstand`, `ton`, `flug`, `aktualisiere
 | `js/figuren.js` | Figuren | Aussehen der 10 Gegner und 7 Bosse, nur über `FIG` erreichbar |
 | `js/zeichnen.js` | Zeichnen | Zeichnen von Feld, Gegnern, Geschossen, Ziellinie |
 | `js/zeichnen.js` | Anzeige im Flug | Anzeigen im Flug |
+| `js/kreide-regeln.js` | – | Kreidedimension: Räume und Regeln ohne Browser, nur über `KR` erreichbar. Bots nutzen dieselbe Datei |
+| `js/kreide-bild.js` | – | Kreidedimension: Zeichnung mit vorgezeichneten Teilen, nur über `KB` erreichbar |
+| `js/kreide.js` | – | Kreidedimension: Ablauf (`K`), Eingabe, Texte, Belohnung, Kreidetafel, Begleiter |
 | `js/ablauf.js` | Ablauf | Start, Ende, Pause, Abrechnung |
 | `js/ablauf.js` | Eingabe | Pointer-Steuerung |
 | `js/hangar.js` | Hangar | Tabs, Käufe, Optionen |
@@ -159,6 +162,10 @@ Reihenfolge beim Laden: `grundlagen`, `spielstand`, `ton`, `flug`, `aktualisiere
 6. Jede 5. Welle bringt einen Boss, jede 10. einen Sektorboss mit 3 Phasen.
 7. Wenn die Hülle leer ist, zeigt `showOver()` das Ergebnis.
 8. `bankRun()` bucht Credits, Statistik, Missionen und EP. Es löscht den Zwischenstand. Danach speichert `persist()`.
+
+### Kreidedimension
+
+`update()` ruft in einer Kampfpause `kreideOeffnen()` auf, sobald keine Belohnungsmeldung mehr wartet. Dann gilt `state = 'kreide'` und `krFrame()` übernimmt das Bild. Der Flug `G` steht still. `KR.schritt()` rechnet in Teilschritten von höchstens 1/120 s. `save.kreide.lauf` hält fest, wo die Person steht: Frage, Raum oder offene Belohnung. „Weiterfliegen“ führt dorthin zurück, der laufende Raum beginnt neu. „Abrechnen“ zahlt eine offene Belohnung aus.
 
 ### Flug fortsetzen
 
@@ -213,7 +220,7 @@ So veröffentlichst du eine neue Version:
 
 | Schlüssel | Inhalt |
 | --- | --- |
-| `querschlaeger.v1` | Spielstand: Credits, Upgrades, Ausrüstung, Statistik, Optionen |
+| `querschlaeger.v1` | Spielstand: Credits, Upgrades, Ausrüstung, Statistik, Optionen, Kreidedimension (`kreide`: Raum, Abschluss, Wertung und Bestzeit je Bild, laufender Besuch) |
 | `truegames.diag.v1` | Diagnosepuffer des Kernmoduls, nur solange die Diagnose läuft, höchstens 400 KB |
 | `truegames.progress` | Fortschrittsdatei für die TrueGames-App |
 
@@ -308,6 +315,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | 24.12.2026 | Höchstens 1 Modul-Kapsel je Sektor, Hülle der Gegner wächst mit 0,006·k² statt 0,0032·k² | Mehr Abschüsse brachten mehr Module, Flug 2 war kaum zu verlieren (Simulation) | Nur mehr Hülle; 0,009·k² (trifft Rekorde ab Welle 45 zu stark) |
 | 23.12.2026 | Zwischenstand je Welle, Fortsetzen am Wellenanfang | Kein Verlust beim Schließen; kleiner Datensatz, keine doppelten Credits | Ganzes Spielfeld speichern; nur abrechnen |
 | 23.12.2026 | `game.js` in 10 klassische Skripte unter `js/` aufgeteilt | Kleinere Dateien, kein Build, Code bleibt unverändert | ES-Module (geteilte Variablen wie `save` und `G` lassen sich über Importe nicht neu zuweisen) |
+| 25.12.2026 | Kreidedimension als eigener Spielzustand mit getrennten Regeln | Der Flug bleibt unberührt, Bots prüfen jeden Raum ohne Browser | Räume im normalen Kampf-Code (viele Sonderfälle) |
 | 22.12.2026 | Deploy über Cloudflare Workers Builds: jeder Push auf `main` führt `npx wrangler deploy` aus | Wie die anderen TrueGames-Spiele; `wrangler deploy` mit Static Assets scheitert in Cloud-Sessions am Proxy | Deploy aus der Session mit eingebetteten Dateien (Notlösung vom 22.12.2026, entfernt) |
 | 22.12.2026 | Versand an `truegames-diag` über den eigenen Worker, Route ohne Kernimport nachgebaut (wie `handleDiag`) | Entscheidung des Inhabers; das Spiel hat keinen Bundler | `handleDiag` aus dem Kern mit Build |
 
@@ -317,7 +325,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | --- | --- |
 | Ein Flug mit 49 Geschossen läuft auf einem HMD Skyline mit mindestens 30 Bildern pro Sekunde. | Diagnoseprotokoll vom 21.12.2026: Schnitt 60, Minimum 30. |
 | Die englische Version zeigt keinen deutschen Text. | Playwright-Test durchsucht alle Tabs und das Ergebnis nach deutschen Wörtern. |
-| Einführung, Ereignisse, Geschütze, Gegner, Ausrüstung, Bosse und Diagnose laufen ohne JavaScript-Fehler. | `node tests/alle.js`, 16 Playwright-Tests mit Pixel-7-Emulation (`tests/README.md`). |
+| Einführung, Ereignisse, Geschütze, Gegner, Ausrüstung, Bosse und Diagnose laufen ohne JavaScript-Fehler. | `node tests/alle.js`, 25 Testdateien, meist Playwright mit Pixel-7-Emulation (`tests/README.md`). |
 | Ohne Netz startet das Spiel nach dem ersten Besuch. | Service Worker cacht `FILES`. |
 | Das Spiel stellt keine Anfrage an fremde Hosts. | Playwright-Test zählt externe Anfragen: 0. |
 
@@ -344,6 +352,7 @@ Wenn die Adresse `?debug` enthält, stellt das Spiel `window.__dbg` bereit. Test
 | Ausbaustufe | Aussehen des Schiffs in 4 Stufen (0 bis 3), abhängig von der Summe aller Upgrade-Stufen. |
 | Defensivplatz | Platz für einen Gegenstand der Verteidigung: Schildgenerator oder Panzerung. |
 | Diagnose | Freiwilliges Erfassen technischer Einträge und der Werte von Flügen. Schalter unter Optionen. |
+| Kreidedimension | Story-Mission im Kreidestil mit eigenen Regeln, siehe `spiel.md`. |
 | Kulisse | Hintergrundbild eines Sektors aus einer fernen und einer nahen Ebene. Es hat keine Wirkung auf das Spiel. |
 | Lauf-ID | Zufällige Kennung eines Diagnoselaufs aus 10 Zeichen. |
 | EP | Erfahrungspunkte. Sie heben den Rang. |

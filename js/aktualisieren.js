@@ -43,7 +43,8 @@ function update(dt) {
         d.vx = rnd(-40, 40); d.met = !metal; if (!metal) d.hp = 16 * hpMult(); g.deb.push(d);
       }
     }
-    if (g.krT > 0 && (g.krT -= dt) <= 0) { kreideOeffnen(); return; }
+    // Das Schwarze Loch wartet auf die Belohnungen der Pause, höchstens etwa 8 s
+    if (g.krT > 0) { g.between = Math.max(g.between, 1); g.krW = (g.krW || 0) + dt; if ((g.krW > 7 || !(g.msgT > 0) && !g.msgQ.some(m => m.pause)) && (g.krT -= dt) <= 0) { kreideOeffnen(); return; } }
     if (g.between > 0) { g.between -= dt; if (g.between <= 0) startWave(); }
     else if (g.queue.length) {
       g.spawnT -= dt;

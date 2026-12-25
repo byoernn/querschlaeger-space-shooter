@@ -4,7 +4,7 @@
 const KB = (() => {
   const TAFEL = '#22332f', W0 = '#eef0e8', BL = '#74c4f2', PK = '#ff9db0', YE = '#ffe07a', SW = '#f3cf6a', T2 = Math.PI * 2, FEST = '#7d5f1d';
   const SCHRIFT = '"QS Kreide","Chakra Petch",sans-serif';
-  let sd = 7, op = 1, m = { k: 1, ox: 0, oy: 0, key: '' }, spr = {}, hg = null, hgKey = '', netz = null, netzKey = '';
+  let sd = 7, op = 1, korn = 1, m = { k: 1, ox: 0, oy: 0, key: '' }, spr = {}, hg = null, hgKey = '', netz = null, netzKey = '';
   const zuf = () => (sd = (sd * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * zuf();
   const flaeche = (w, h) => { const o = document.createElement('canvas'); o.width = Math.max(1, Math.round(w)); o.height = Math.max(1, Math.round(h)); return o; };
   /** Kreidestrich: vier leicht versetzte Linien und lose Körner. */
@@ -12,7 +12,7 @@ const KB = (() => {
     c.lineCap = c.lineJoin = 'round'; const q = zu ? [...p, p[0]] : p;
     for (let n = 0; n < 4; n++) { c.beginPath(); q.forEach(([x, y], i) => { x += rr(-0.7, 0.7); y += rr(-0.7, 0.7); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.globalAlpha = op * (n ? 0.38 : 0.75); c.lineWidth = n ? w * rr(0.5, 1.1) : w * 0.7; c.strokeStyle = col; c.stroke(); }
     c.fillStyle = col;
-    for (let i = 1; i < q.length; i++) { const [a, b] = [q[i - 1], q[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let k = 0; k < L * 0.6; k++) { const t = zuf(); c.globalAlpha = op * rr(0.1, 0.45); c.fillRect(a[0] + (b[0] - a[0]) * t + rr(-w, w), a[1] + (b[1] - a[1]) * t + rr(-w, w), 1, 1); } }
+    for (let i = 1; i < q.length; i++) { const [a, b] = [q[i - 1], q[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let k = 0; k < L * 0.6; k++) { const t = zuf(); c.globalAlpha = op * rr(0.1, 0.45); c.fillRect(a[0] + (b[0] - a[0]) * t + rr(-w, w), a[1] + (b[1] - a[1]) * t + rr(-w, w), korn, korn); } }
     c.globalAlpha = 1;
   };
   const bog = (x, y, r, a = 0, b = T2, k = 1) => { const n = Math.max(12, r | 0); return Array.from({ length: n }, (_, i) => { const t = a + (b - a) * i / (n - 1); return [x + Math.cos(t) * r, y + Math.sin(t) * r * k]; }); };
@@ -60,14 +60,19 @@ const KB = (() => {
     const k = Math.min(VW / 400, (VH - SB) / 745); m = { k, ox: (VW - 400 * k) / 2, oy: Math.min(VH - SB - 745 * k, ST + 64), key };
     m.top = -m.oy / k; m.unten = (VH - m.oy) / k; spr = {}; hg = netz = null; return m;
   }
+  /** Gibt die großen Leinwände nach der Mission frei. */
+  const frei = () => { hg = netz = null; hgKey = netzKey = ''; for (const k in spr) if (!k.startsWith('stummel4')) delete spr[k]; };
   const setz = c => { const { k, ox, oy } = mass(); c.setTransform(DPR * k, 0, 0, DPR * k, DPR * ox, DPR * oy); };
   function bild(n, v, gross) {
     const key = n + '|' + v + (gross ? '|g' : ''); if (spr[key]) return spr[key];
     const [w, h, f] = FIG_K[n], q = Math.min(3, Math.max(1.5, m.k * DPR)) * (gross ? 3 : 1), o = flaeche(w * 2 * q, h * 2 * q), c = o.getContext('2d');
-    c.setTransform(q, 0, 0, q, w * q, h * q); sd = 11 + v * 997; op = 1; f(c); return spr[key] = o;
+    c.setTransform(q, 0, 0, q, w * q, h * q); sd = 11 + v * 997; op = 1; korn = gross ? 0.4 : 1; f(c); korn = 1; return spr[key] = o;
   }
   const male = (c, n, x, y, t = 0, dreh = 0, k = 1, a = 1) => { const [w, h] = FIG_K[n], b = bild(n, RM ? 0 : (t * 4 | 0) % 2, k > 2); c.save(); c.translate(x, y); if (dreh) c.rotate(dreh); c.scale(k, k); c.globalAlpha = a; c.drawImage(b, -w, -h, 2 * w, 2 * h); c.restore(); };
-  const text = (c, s, x, y, g = 18, col = W0, al = 'center', sketch = g > 26) => { c.font = `700 ${g}px ${sketch ? SCHRIFT : '"Chakra Petch",sans-serif'}`; c.textAlign = al; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); };
+  /** Text auf der Tafel: mindestens 14 Pixel groß, nie breiter als das Feld und nie über den Rand. rand: dunkle Kontur */
+  const text = (c, s, x, y, g = 18, col = W0, rand = 0) => {
+    const f = g > 26 ? SCHRIFT : '"Chakra Petch",sans-serif'; g = Math.max(g, 14 / m.k); c.font = `700 ${g}px ${f}`; let b = c.measureText(s).width; if (b > 364) { g *= 364 / b; b = 364; c.font = `700 ${g}px ${f}`; }
+    x = Math.min(382 - b / 2, Math.max(18 + b / 2, x)); c.textAlign = 'center'; c.textBaseline = 'middle'; if (rand) { c.lineJoin = 'round'; c.lineWidth = rand; c.strokeStyle = TAFEL; c.strokeText(s, x, y); } c.fillStyle = col; c.fillText(s, x, y); c.textBaseline = 'alphabetic'; };
 
   /** Tafel über den ganzen Bildschirm, mit Rand, Wischspuren und den Strichen des Raums. */
   function tafel(c, i) {
@@ -95,7 +100,7 @@ const KB = (() => {
   }
   /** Fertige Linien des Sternbilds: nur neu gezeichnet, wenn sich etwas ändert. Der jüngste Strich wächst sichtbar. */
   function linien(c, R) {
-    const n = R.s.length, an = R.s.map(s => s.an ? 1 : 0).join(''), voll = R.ende > 0.45, key = m.key + R.i + an + voll, P = R.s.map(s => [s.x, s.y]);
+    const n = R.s.length, an = R.s.map(s => s.an ? 1 : 0).join(''), voll = R.ende > 0.45, key = m.key + R.i + an + voll, P = R.s.map(s => [s.mx, s.y]);
     if (netzKey !== key || !netz) {
       netzKey = key; netz = netz || flaeche(cv.width, cv.height); const h = netz.getContext('2d'); h.setTransform(1, 0, 0, 1, 0, 0); h.clearRect(0, 0, netz.width, netz.height); setz(h); sd = 5; op = 1;
       if (voll) { h.translate(0, 0); hatch(h, P.slice(R.d.zu), YE, 9, -0.7, 'rgba(34,51,47,.55)', 620); }
@@ -107,13 +112,15 @@ const KB = (() => {
     for (let i = 1; i < n; i++) if (R.s[i].an && R.s[i - 1].an && R.s[i].p > 0) { wachs(P[i - 1], P[i], Math.min(1, (1 - R.s[i].p) * 1.6)); netzKey = ''; }
     if (R.ende && !voll) wachs(P[n - 1], P[R.d.zu], R.ende / 0.45);
   }
-  /** Ziellinie. Ab Raum 3 endet sie kurz nach dem ersten Abpraller. */
+  /** Rote Linie: Berührt der Schwamm sie, ist der Raum verloren. */
+  function grenze(c, y, t) { c.strokeStyle = PK; c.globalAlpha = 0.5 + Math.sin(t * 9) * 0.3; c.lineWidth = 3; c.setLineDash([10, 9]); c.beginPath(); c.moveTo(18, y); c.lineTo(382, y); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
+  /** Ziellinie. Ab Raum 4 endet sie kurz nach dem letzten nötigen Abpraller. */
   function ziellinie(c, R) {
-    const kurz = R.d.kurz && !R.hilfe, b = KR.schuss(R.aim); let rest = 1e9; const pts = [];
+    const kurz = R.d.kurz && !R.hilfe, jetzt = R.s[KR.dran(R)], ende = jetzt && jetzt.n > 1 ? 2 : 1, b = KR.schuss(R.aim); let rest = 1e9; const pts = [];
     c.strokeStyle = 'rgba(238,240,232,.62)'; c.lineWidth = 2.2; c.setLineDash([5, 8]); c.beginPath(); c.moveTo(b.x, b.y);
     for (let i = 0; i < 160 && rest > 0; i++) {
       const v = b.b; if (KR.prall(b, R.d.l, 0.012)) pts.push([b.x, b.y]); c.lineTo(b.x, b.y); rest -= KR.V * 0.012;
-      if (b.b > v) { if (b.b === 1) rest = kurz ? 60 : 1e9; if (b.b >= 2 && !kurz) rest = Math.min(rest, 160); }
+      if (b.b > v) { if (kurz && b.b === ende) rest = 60; if (b.b >= 2 && !kurz) rest = Math.min(rest, 160); }
       if (b.y < Math.max(R.top, R.d.sch ? R.sy : -999) || b.y > 700) break;
     }
     c.stroke(); c.setLineDash([]); c.strokeStyle = YE; for (const [x, y] of pts) { c.beginPath(); c.arc(x, y, 4, 0, T2); c.stroke(); }
@@ -121,27 +128,30 @@ const KB = (() => {
   /** Zeichnet einen Raum. o.ziel: Ziellinie, o.auf: Einblendung der Sterne 0 bis 1, o.stummel: Länge 0 bis 5, o.tuer: 0 bis 1 */
   function raum(c, R, o = {}) {
     const { t } = R, auf = o.auf ?? 1, n = R.s.length; tafel(c, R.i);
-    const frei = !KR.imKampf(R), dran = R.s.findIndex(s => !s.an);
+    const frei = !KR.imKampf(R), dran = KR.dran(R);
     if (frei) {
       linien(c, R); if (R.ende > 0.45 && R.d.auge) male(c, 'auge', R.d.auge[0], R.d.auge[1], t, Math.sin(t * 5) * 0.3, Math.min(1.25, (R.ende - 0.45) * 5));
       if (R.d.boss && R.ende > 0.45) male(c, 'knauf', 248, 310, t);
       R.s.forEach((s, i) => {
         const a = Math.min(1, Math.max(0, auf * n * 1.3 - i)); if (!a) return; const jetzt = i === dran && auf >= 1;
         male(c, s.an ? 'an' : s.n > 1 ? 'hohl2' : s.n ? 'hohl' : 'voll', s.x, s.y, t, 0, a * (s.an ? 1 : jetzt ? 1.14 + (RM ? 0 : Math.sin(t * 6) * 0.1) : 0.92) + s.p * 0.3, s.an || jetzt ? 1 : 0.62);
-        if (!s.an) { const l = s.x > 340 ? -1 : 1; text(c, i + 1, s.x + l * (s.n > 1 ? 31 : 26), s.y - 20, jetzt ? 24 : 18, s.p && jetzt ? PK : jetzt ? W0 : 'rgba(238,240,232,.75)'); }
+        if (!s.an && s.w) for (const q of [-1, 1]) { const x = s.x + q * (s.n ? 27 : 21); c.strokeStyle = jetzt ? YE : 'rgba(255,224,122,.6)'; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, s.y - 5); c.lineTo(x + q * 6, s.y); c.lineTo(x, s.y + 5); c.stroke(); }
+        if (KR.glimmt(R, R.s.indexOf(s)) && !R.ende) { const q = s.rest / s.gl; c.strokeStyle = q < 0.4 ? PK : BL; c.lineWidth = 3.5; c.lineCap = 'round'; c.beginPath(); c.arc(s.x, s.y, 23, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * q); c.stroke(); }
+        if (!s.an) { const l = s.x > 324 ? -1 : 1; text(c, i + 1, s.x + l * (s.n > 1 ? 31 : 26), s.y - 20, jetzt ? 24 : 18, s.p && jetzt ? PK : jetzt ? W0 : 'rgba(238,240,232,.75)'); }
       });
     }
-    for (const k of R.k) if (k.aus <= 0) male(c, 'kritzel', k.x, k.y, t, 0, 1.1); else if (!k.ganz) male(c, 'kritzel', k.x, k.y, t, 0, 0.8, 0.35); else if (k.aus < 1.2) male(c, 'kritzel', k.x, k.y, t, 0, 1.1 * (1.2 - k.aus), 0.5);
+    if (R.ende < 0.45) for (const k of R.k) if (k.aus <= 0) male(c, 'kritzel', k.x, k.y, t, 0, 1.1); else if (!k.ganz) male(c, 'kritzel', k.x, k.y, t, 0, 0.8, 0.35); else if (k.aus < 1.2) male(c, 'kritzel', k.x, k.y, t, 0, 1.1 * (1.2 - k.aus), 0.5);
     if (KR.imKampf(R)) {
       const B = R.boss, y = B.y; if (y > 230) { c.fillStyle = 'rgba(16,26,24,.55)'; c.fillRect(16, m.top, 368, y - m.top - 20); }
       male(c, B.offen < 0 ? 'schwammL' : B.offen > 0 ? 'schwammR' : 'schwamm', B.x, y, t, Math.sin(t * 2) * 0.05, KR.groesse(B) + B.p * 0.06);
+      if (y > 280) grenze(c, KR.BOSS_ENDE + 42 * KR.groesse(B), t);
       const bx = 200 - B.max * 11, by = Math.max(56, m.top + 70); for (let i = 0; i < B.max; i++) { c.fillStyle = i < B.hp ? SW : 'rgba(243,207,106,.2)'; c.fillRect(bx + i * 22, by, 18, 8); }
     }
     for (const q of R.tropf) male(c, 'tropfen', q.x, q.y, t, 0, 1.15);
     if (R.d.sch) {
       c.fillStyle = 'rgba(16,26,24,.72)'; c.fillRect(16, m.top, 368, R.sy - m.top - 30); const nah = R.sy > KR.ENDE * 0.6;
       for (let x = 68; x < 400; x += 132) male(c, 'schwamm', x, R.sy - 36 + (nah ? Math.sin(t * 14 + x) * 1.5 : 0), t + x, Math.sin(t + x) * 0.02, 0.86);
-      if (nah) { c.strokeStyle = PK; c.globalAlpha = 0.4 + Math.sin(t * 9) * 0.3; c.lineWidth = 3; c.setLineDash([10, 9]); c.beginPath(); c.moveTo(18, KR.ENDE + 40); c.lineTo(382, KR.ENDE + 40); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
+      if (nah) grenze(c, KR.ENDE + 2, t);
     }
     if (o.ziel && !R.ende && !R.weg && !R.nass) ziellinie(c, R);
     c.lineCap = 'round'; for (const b of R.b) { const q = 9 / KR.V; for (const [w, a] of [[7, 0.3], [3.8, 1]]) { c.globalAlpha = a; c.lineWidth = w; c.strokeStyle = b.b ? YE : W0; c.beginPath(); c.moveTo(b.x - b.vx * q, b.y - b.vy * q); c.lineTo(b.x + b.vx * q, b.y + b.vy * q); c.stroke(); } } c.globalAlpha = 1;
@@ -158,7 +168,7 @@ const KB = (() => {
   /** Kleines Vorschaubild eines Sternbilds für die Kreidetafel im Hangar. */
   function vorschau(cn, i, fertig, offen) {
     const c = cn.getContext('2d'), d = KR.RAEUME[i], w = cn.width, h = cn.height, k = w / 400; mass(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = TAFEL; c.fillRect(0, 0, w, h);
-    if (!offen) { text(c, '?', w / 2, h / 2, h * 0.5, 'rgba(238,240,232,.35)'); return; }
+    if (!offen) { c.font = `700 ${h * 0.5}px ${SCHRIFT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(238,240,232,.35)'; c.fillText('?', w / 2, h / 2); return; }
     c.setTransform(k, 0, 0, k, 0, h / 2 - 290 * k); sd = 9 + i; op = 1; const P = d.s.map(s => [s[0], s[1]]), col = fertig ? YE : 'rgba(238,240,232,.55)';
     if (fertig) hatch(c, P.slice(d.zu), YE, 14, -0.7, null, 620); for (let j = 1; j < P.length; j++) ch(c, [P[j - 1], P[j]], col, 6); ch(c, [P[P.length - 1], P[d.zu]], col, 6);
     for (const p of P) punkt(c, p[0], p[1], 13, fertig ? YE : W0); if (fertig && d.auge) { punkt(c, d.auge[0], d.auge[1], 20, W0); punkt(c, d.auge[0] + 4, d.auge[1] + 3, 9, TAFEL); }
@@ -168,5 +178,5 @@ const KB = (() => {
     c.save(); poly(c, pts); c.fillStyle = TAFEL; c.fill(); c.clip(); c.strokeStyle = a; c.lineWidth = 1; c.globalAlpha = 0.75; c.beginPath(); for (let q = -60; q < 60; q += 3.6) { c.moveTo(q - 30, 30); c.lineTo(q + 30, -34 + Math.sin(q) * 2); } c.stroke(); c.restore();
     c.lineJoin = 'round'; for (const [w, o, v] of [[2.2, 0.95, 0], [1.3, 0.5, 0.8], [1.1, 0.45, -0.7]]) { c.save(); c.translate(v, -v * 0.6); poly(c, pts); c.globalAlpha = o; c.lineWidth = w; c.strokeStyle = a; c.stroke(); c.restore(); }
   }
-  return { mass, setz, tafel, raum, loch, male, text, vorschau, rumpf, bild, YE, PK, W0, BL };
+  return { frei, mass, setz, tafel, raum, loch, male, text, vorschau, rumpf, bild, YE, PK, W0, BL };
 })();

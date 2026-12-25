@@ -20,6 +20,7 @@ module.exports = async ({ browser, url, out }) => {
   // Alter Stand ohne run: nach dem Speichern sind alle Felder unverändert
   await p.tap('#tabs [data-t=optionen]'); await p.tap('[data-opt=shake]'); await p.waitForTimeout(100);
   const s = await lies(); s.opt.shake = false; delete s.run;
+  assert.equal(s.opt.stummel, true, 'neue Option fehlt'); delete s.opt.stummel; // seit 0.27.0, alte Spielstände kennen sie nicht
   for (const k in ALT) if (k !== 'seen') assert.deepEqual(s[k], ALT[k], 'Feld verändert: ' + k);
   for (const k in ALT.seen) assert.equal(s.seen[k], ALT.seen[k], 'seen verändert: ' + k);
   // Beschädigte Stände: Spiel startet, alle Tabs öffnen sich, ein Flug beginnt

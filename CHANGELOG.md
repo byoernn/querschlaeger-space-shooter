@@ -6,8 +6,8 @@ Was sich für die Spielenden ändert. Die Version steht in `version.txt`.
 
 - Neu: die Kreidedimension. Nach Welle 11 verschluckt dich ein Schwarzes Loch. Zeichne mit gezielten Schüssen Sternbilder und finde mit Stummel nach Hause.
 - In der Kreidedimension zählt nur Zielen: ein Schuss je Loslassen, ohne Upgrades. Dein Flug wartet unverändert. Du kannst die Mission jederzeit überspringen.
-- Belohnung: Stummel als Begleiter und die Rumpfform „Kreide“, dazu Credits und ein Modul oder 40 % Hülle.
-- Neu im Hangar: die Kreidetafel mit 15 Bildern zum Üben, mit bis zu 3 Sternen je Bild.
+- Belohnung: Stummel als Begleiter und die Rumpfform „Kreide“, dazu Credits und ein Modul oder 40 % Hülle. Genaues Zielen bringt mehr Credits.
+- Neu im Hangar: die Kreidetafel mit 15 Bildern zum Üben, mit bis zu 3 Sternen, Bestzeit und Zielzeit je Bild.
 - Zwei neue Erfolge.
 
 ## 0.26.0 – 25.12.2026

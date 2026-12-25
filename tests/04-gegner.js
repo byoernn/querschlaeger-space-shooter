@@ -12,13 +12,14 @@ module.exports = async ({ browser, url, out }) => {
     __dbg.spawnE('drohne', 120, 60, 'gummi'); __dbg.spawnE('jaeger', 280, 40, 'schnell');
   });
   await p.waitForTimeout(3000);
-  await p.evaluate(() => {
+  const ziele = () => p.evaluate(() => {
     const G = __dbg.G();
     // sichere Ziele: Welle 53 hat viel Leben, ohne sie hängt ein Abschuss vom Zufall ab
     for (let i = 0; i < 4; i++) { __dbg.spawnE('drohne', 80 + i * 80, 260); const e = G.en[G.en.length - 1]; e.hp = e.mhp = 1; e.bub = 0; }
   });
+  await ziele();
   await p.mouse.move(180, H - 50); await p.mouse.down();
-  for (let i = 0; i < 40 || (i < 120 && !(await p.evaluate(() => __dbg.G().kills))); i++) { await p.mouse.move(120 + (i % 8) * 25, H - 50); await p.waitForTimeout(200); }
+  for (let i = 0; i < 40 || (i < 120 && !(await p.evaluate(() => __dbg.G().kills))); i++) { if (i && i % 20 === 0) await ziele(); /* die ersten können vorbeifliegen */ await p.mouse.move(120 + (i % 8) * 25, H - 50); await p.waitForTimeout(200); }
   await p.mouse.up();
   await p.screenshot({ path: out + '/04-kampf.png' });
   assert.ok(await p.evaluate(() => __dbg.G().kills) > 0, 'Keine Abschüsse');

@@ -160,7 +160,9 @@ h2 .hsub{font-size:13px;color:var(--mut);font-weight:600;margin-left:6px}
 #krHud{position:fixed;inset:0 0 auto;padding:calc(var(--st) + 10px) 14px 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;z-index:3;pointer-events:none;color:#eef0e8;font-weight:700}
 #krHud button{pointer-events:auto;min-height:44px;border-radius:12px;background:#16221fcc;font-weight:700;font-size:14px;line-height:1.15;padding:0 12px;justify-self:start;text-align:left}
 #krHud #krPauseBtn{grid-column:3;justify-self:end;width:44px;padding:0;display:grid;place-items:center}#krPauseBtn svg{width:18px;height:18px}
-#krTitel{grid-column:2;font-size:16px;text-align:center;text-shadow:0 0 6px #22332f,0 0 6px #22332f}
+#krTitel{grid-column:2;font-size:16px;text-align:center;background:#16221fcc;border-radius:12px;padding:6px 12px}#krTitel:empty{display:none}
+@media(max-width:380px){#krHud{gap:6px}#krHud button{font-size:13px;padding:0 9px}#krTitel{font-size:14px;padding:6px 8px}}
+@media(max-height:500px) and (orientation:landscape){#krTitel{grid-area:2/1;justify-self:start;margin-top:8px}}
 #krSay{position:fixed;left:50%;transform:translateX(-50%);z-index:4;width:min(calc(100vw - 48px),380px);background:#22332ff2;border:3px solid #eef0e8;border-radius:26px 22px 28px 20px;padding:18px 20px 12px;color:#eef0e8;text-align:center}
 #krSay b{display:block;font-size:20px;line-height:1.32}#krSay span{display:block;margin-top:10px;font-size:14px;font-weight:700;color:#ffe07a}
 #krSay::after{content:'';position:absolute;left:50%;bottom:-15px;width:24px;height:24px;background:#22332f;border:solid #eef0e8;border-width:0 3px 3px 0;transform:translateX(-50%) rotate(45deg)}

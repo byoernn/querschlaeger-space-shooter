@@ -6,7 +6,7 @@
 const SAVE_KEY = 'querschlaeger.v1';
 const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 const defSave = () => ({ credits: 0, best: 0, runs: 0, up: {}, sp: { nova: 1 }, equip: 'nova', gun: 'blaster', guns: ['blaster'], gun2: '', def: '', defs: [], parts: [], partsOn: [], pilot: 'rekrut', pilots: ['rekrut'], haz: {}, stars: 0, starsTot: 0, prest: 0, perk: {}, shape: 'pfeil', color: 'eis',
-  owned: { shape: ['pfeil'], color: ['eis'] }, stats: {}, mis: [], misDone: 0, xp: 0, rank: 1, ach: {}, achAt: {}, daily: { last: '', streak: 0 }, run: null, kreide: { gesehen: 0, raum: 0, fertig: 0, w: {}, lauf: null }, seen: {}, intel: {}, intelSeen: {}, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true, stummel: true, mus: 0.6, sfx: 0.8, shake: !RM } });
+  owned: { shape: ['pfeil'], color: ['eis'] }, stats: {}, mis: [], misDone: 0, xp: 0, rank: 1, ach: {}, achAt: {}, daily: { last: '', streak: 0 }, run: null, kreide: { gesehen: 0, raum: 0, fertig: 0, w: {}, z: {}, lauf: null }, seen: {}, intel: {}, intelSeen: {}, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true, stummel: true, mus: 0.6, sfx: 0.8, shake: !RM } });
 let save = defSave();
 function loadSave(fallback) {
   let d = null;
@@ -61,11 +61,11 @@ function snapRun(kind) {
 }
 // Kreidedimension: raum = nächster Raum der Geschichte, w = beste Wertung je Bild, lauf = Mission mitten im Flug
 function cleanKreide(k, run) {
-  k = isObj(k) ? k : {}; const R = KR.RAEUME, w = {}, l = isObj(k.lauf) && run && !run.over ? k.lauf : null;
-  for (const d of R) { const n = isObj(k.w) ? intOr(k.w[d.id], 0, 0, 3) : 0; if (n) w[d.id] = n; }
+  k = isObj(k) ? k : {}; const R = KR.RAEUME, w = {}, z = {}, l = isObj(k.lauf) && run && !run.over ? k.lauf : null;
+  for (const d of R) { const n = isObj(k.w) ? intOr(k.w[d.id], 0, 0, 3) : 0; if (n) w[d.id] = n; const q = isObj(k.z) ? numOr(k.z[d.id], 0, 0, 999) : 0; if (q) z[d.id] = q; }
   const liste = l && Array.isArray(l.liste) ? l.liste.filter(i => Number.isInteger(i) && i >= 0 && i < R.length) : [];
-  return { gesehen: k.gesehen ? 1 : 0, raum: intOr(k.raum, 0, 0, KR.STORY), fertig: k.fertig ? 1 : 0, w,
-    lauf: l && (l.art === 'story' || l.art === 'lohn' || (l.art === 'besuch' && liste.length)) ? { art: l.art, liste, fehl: intOr(l.fehl, 0, 0, 99) } : null };
+  return { gesehen: k.gesehen ? 1 : 0, raum: intOr(k.raum, 0, 0, KR.STORY), fertig: k.fertig ? 1 : 0, w, z,
+    lauf: l && (l.art === 'story' || l.art === 'lohn' || l.art === 'frage' || (l.art === 'besuch' && liste.length)) ? { art: l.art, liste, fehl: intOr(l.fehl, 0, 0, 99), sterne: intOr(l.sterne, 0, 0, 15), neu: l.neu ? 1 : 0, vor: intOr(l.vor, 0, 0, 9), daneben: intOr(l.daneben, 0, 0, 999), an: intOr(l.an, 0, 0, 9), treffer: intOr(l.treffer, 0, 0, 5) } : null };
 }
 function cleanRun(r) {
   if (!isObj(r) || intOr(r.wave, 0, 0, 1e6) < 1) return null;

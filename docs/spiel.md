@@ -84,6 +84,33 @@ Abschüsse lassen mit 5 % Chance eine Kapsel fallen. Das Modul Bergungsdrohne er
 | Sofort-Effekt | 25 % | Reparatur, Credit-Kiste oder Energiezelle |
 | Modul | 15 %, höchstens 1 je Sektor | Zufälliges Modul für den Flug |
 
+### Kreidedimension
+
+Eine Story-Mission im Kreidestil mit 5 Räumen. In einer Kampfpause ab Welle 11 verschluckt ein Schwarzes Loch das Schiff. Der Flug wartet unverändert. Stummel, ein Kreidestück, führt durch die Räume.
+
+- Jeder Raum ist ein Sternbild mit nummerierten Sternen. Der nächste freie Stern zählt.
+- Ein Schuss je Loslassen. Upgrades, Module und Spezialwaffe wirken nicht.
+- Voller Stern: jeder Treffer zählt. Hohler Stern: nur nach einem Abpraller. Doppelt umrandet: erst nach 2 Abprallern. Mit Pfeilen: Der Stern wandert.
+- Ab Raum 2 sinkt der Schwamm. Ein Fehlschuss senkt ihn stark, ein Treffer hebt ihn. Er wischt Sterne weg, die er erreicht. An der roten Linie ist der Raum verloren.
+- Verdeckt der Schwamm alle offenen Sterne, drückt ihn jeder Querschläger zurück.
+- Glimmender Stern: Ein Ring läuft ab. Ist der nächste Stern dann nicht gezeichnet, erlischt er. Er kommt in 4 der späten Bilder (Katze, Blitz, Kanne, Schnecke) vor.
+- Kritzel fangen Schüsse ab. Ein Querschläger radiert sie für 6 s weg.
+- Raum 5: Der Schwamm ist der Boss mit 6 Treffern. Er kommt stetig näher. Nur Querschläger schaden ihm. Nach 2 Treffern reißt eine Seite auf, dann zählt nur diese. Die Seite wechselt mit jedem Treffer. Die letzten 2 Treffer sind schneller. Seine Tropfen machen die Kanone kurz nass und bringen ihn näher. Danach zeichnet die Person die Tür. Tropfen wischen dabei Sterne weg, verlieren kann man hier nicht.
+- Nach einem verlorenen Raum bleibt die Hälfte stehen, die Fehlschüsse zählen weiter. Ab dem 3. Versuch hilft Stummel: Der Schwamm ist halb so schnell, die Ziellinie voll. Nach 3 Fehlversuchen kann Stummel den Raum fertig zeichnen.
+- „Überspringen“ beendet die Mission nach einer Rückfrage ohne Belohnung. Eine schon verdiente Belohnung bleibt. Die Story lässt sich im Hangar nachholen.
+
+| Wertung | Bedingung |
+| --- | --- |
+| 3 Sterne | höchstens 1 Fehlschuss |
+| 2 Sterne | höchstens 4 Fehlschüsse |
+| 1 Stern | mehr Fehlschüsse oder mit Hilfe |
+
+Bei 3 Sternen zählt auch die Zeit, wenn das Bild in einem Zug gelingt. Die Kreidetafel zeigt die Bestzeit. Wer die Zielzeit schafft, bekommt das Abzeichen ✦. Die Zielzeit beträgt 3 s je Stern, in Raum 5 zusätzlich 3 s je Boss-Treffer.
+
+Ab Welle 17 erscheint einmal je Flug ein Schwarzes Loch als Wahl: hineinfliegen oder weiterfliegen. Innen warten 2 Sternbilder. Ist die Story noch offen, geht stattdessen die Story weiter. Das Loch wartet auf die Meldungen der Kampfpause, höchstens etwa 8 s.
+
+Belohnung im Flug: 20 + 6 × Welle Credits, 10 Credits je Wertungsstern, dazu ein Modul oder 40 % Hülle. Der erste Abschluss bringt Stummel als Begleiter und den Rumpf „Kreide“. Beides ist nur Aussehen.
+
 ## 2. Bildschirme
 
 | Bildschirm | Inhalt |
@@ -114,8 +141,9 @@ Die Tabs erscheinen schrittweise. So sieht eine neue Person am Anfang wenig.
 | Schiff | Hülle, Schild, Regeneration, Triebwerk | Start |
 | Waffen | Schaden, Feuerrate, Mehrfachschuss, Abpraller, Durchschlag; Geschütze ab Rekord Welle 5 | Start |
 | Spezial | Spezialwaffen und Aufladung | 1. Flug |
-| Aussehen | Rumpfform und Lackierung | 2. Flug |
+| Aussehen | Rumpfform, Lackierung und Begleiter ein oder aus | 2. Flug |
 | Aufklärung | Aufklärungsdatei | 2. Flug |
+| Kreidetafel | Story nachholen, 15 Sternbilder üben, Wertungssterne. 5 Bilder gehören zur Story, 10 weitere kommen mit 0 bis 24 Wertungssternen dazu. Üben bringt keine Credits | Erster Besuch der Kreidedimension |
 | Ausrüstung | Pilot, Defensivplatz, Schiffsteile, zweites Geschütz | Rekord Welle 10 oder Sternensprung |
 | Kommando | Erschwernisse, Sternensprung, Sternenboni | Rekord Welle 30 oder Sternensprung |
 | Optionen | Sprache, Ton, Steuerung, Vibration, Diagnose, Statistik, Spielstand-Datei, Löschen | Start |
@@ -143,7 +171,7 @@ Ein Punkt am Tab zeigt Neues: abholbare Belohnungen, neue Geschütze, neue Aufkl
 
 - Höchstens eine große Meldung steht im Bild, oben unter der Anzeige.
 - Neue Welle, Boss-Phase und Ereignis erscheinen sofort.
-- Belohnungen warten auf die Kampfpause zwischen zwei Wellen: Modul aus einer Kapsel, Synergie, Bauplan, neuer Pilot, erfüllte Mission. Sie verlängern die Pause um 2 s je Meldung, höchstens um 4 s, im Schnellflug höchstens um 2 s.
+- Belohnungen warten auf die Kampfpause zwischen zwei Wellen: Modul aus einer Kapsel, Synergie, Bauplan, neuer Pilot, erfüllte Mission. Sie verlängern die Pause um 2 s je Meldung, höchstens um 4 s, im Schnellflug höchstens um 2 s. Vor einem Schwarzen Loch dauert die Pause länger.
 - Trickschuss, Kette, Boost und Sofort-Effekt stehen klein am Ort des Treffers.
 - Je mehr eigene Geschosse fliegen, desto blasser sind sie. Gegner und feindliche Schüsse liegen darüber.
 
@@ -240,7 +268,7 @@ Wenn zwei Eigenschaften zusammenkommen, meldet das Spiel eine Synergie: Streubom
 - 8 Rangtitel: Kadett, Pilot, Leutnant, Staffelführer, Kommandant, Kapitän, Admiral, Legende.
 - Jeder Rang bringt 75 Credits je Rangnummer.
 - Rang 3: Lackierung Aurora. Rang 5: +1 Neu würfeln. Rang 7: Rumpf Phantom. Rang 10: Lackierung Königlich. Rang 12: Start mit Zufallsmodul.
-- 15 Erfolge mit einmaliger Belohnung.
+- 17 Erfolge mit einmaliger Belohnung.
 
 ### Kommando
 
