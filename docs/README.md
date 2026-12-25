@@ -22,7 +22,7 @@ Stand: 25.12.2026 · Status: Entwurf
 - [x] Kleine feindliche Schüsse lassen sich mit Querschlägern abfangen (25.12.2026, Version 0.26.0).
 - [x] Bilder und Cover für den Katalog neu aufgenommen, Skript `tools/store-bilder.js` (25.12.2026).
 - [ ] Idee des Inhabers: Kreidedimension als kleine Story-Mission. Ein Schwarzes Loch verschluckt das Schiff, es landet in der Kreidedimension und muss nach Hause finden. Kommt nach den anderen offenen Punkten. Vor dem Bau bekommt der Inhaber einen Vorschlag mit Regeln und Bildern.
-- [ ] Balancing mit neuen Diagnoseprotokollen prüfen, vor allem Flug 2 bis 5. Der geübte Bot endet in Flug 3 im Median bei Welle 52 (vorher über 80).
+- [ ] Balancing mit neuen Diagnoseprotokollen prüfen, vor allem Flug 2 bis 5. Der geübte Bot endet in Flug 3 im Median bei Welle 55.
 - [x] Diagnose-Versand über den eigenen Worker an `truegames-diag`, deployt am 22.12.2026 (Kern 0.7.3).
 - [x] Worker `querschlaeger` über Workers Builds mit dem Repo verbunden (22.12.2026). Jeder Push auf `main` deployt.
 - [x] Playwright-Tests im Repo (`tests/`, Aufruf `node tests/alle.js`), seit 23.12.2026.

@@ -5,6 +5,7 @@ Was sich für die Spielenden ändert. Die Version steht in `version.txt`.
 ## 0.26.0 – 25.12.2026
 
 - Querschläger fangen kleine feindliche Schüsse ab: Schieß über die Wand, um dich zu verteidigen. Dazu gibt es eine neue Mission.
+- Als Gegengewicht halten Gegner ab Welle 26 etwas mehr aus.
 - Bossname, Credits und Kette überdecken sich nicht mehr. Bosse schweben unter ihrer Lebensleiste statt dahinter.
 - Auf langsamen Geräten senkt das Spiel die Grafik in kleineren Stufen, damit es flüssig bleibt.
 - Neue Bilder für den Katalog.

@@ -17,10 +17,15 @@ module.exports = async ({ browser, url, out }) => {
       for (const k in m) for (let i = 0; i < m[k]; i++) __dbg.addMod(k);
     }, mods);
     await p.waitForTimeout(300);
-    // Feste Ziele vor dem Schiff, dann über mehrere Winkel feuern
-    await p.evaluate(() => { const G = __dbg.G(); G.queue = []; G.en = []; G.between = 999; for (let i = 0; i < 5; i++) __dbg.spawnE('drohne', 80 + i * 60, 220); });
-    for (let i = 0; i < 16; i++) { await p.evaluate(i => { const G = __dbg.G(); G.firing = true; G.aimed = true; G.aim = -Math.PI / 2 + ((i % 8) - 3.5) * 0.12; }, i); await p.waitForTimeout(200); }
-    await p.evaluate(() => { __dbg.G().firing = false; });
+    // Feste Ziele 220 vor dem Schiff (der Streuer reicht nicht weit), dann über mehrere Winkel feuern. Feste Zeitschritte statt echter Uhr: unabhängig von der Rechenlast
+    await p.evaluate(() => {
+      const G = __dbg.G(), alt = state; state = 'pause'; G.queue = []; G.en = []; G.deb = []; G.caps = []; G.between = 999; G.cardsPending = 0;
+      const ziele = []; for (let i = 0; i < 5; i++) { __dbg.spawnE('drohne', 80 + i * 60, ship.y - 220); ziele.push([G.en[G.en.length - 1], 80 + i * 60]); }
+      G.firing = G.aimed = true;
+      for (let i = 0; i < 240; i++) { G.aim = -Math.PI / 2 + ((i / 15 | 0) % 8 - 3.5) * 0.12; for (const [e, x] of ziele) { e.x = x; e.y = ship.y - 220; } update(1 / 60); }
+      G.firing = false; state = alt;
+    });
+    await p.waitForTimeout(100);
     const r = await p.evaluate(() => { const G = __dbg.G(); return { kind: G.gun.id, kills: G.kills }; });
     assert.equal(r.kind, gun);
     assert.ok(r.kills > 0, gun + ': keine Abschüsse');

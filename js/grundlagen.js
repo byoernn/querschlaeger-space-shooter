@@ -234,7 +234,7 @@ const BAL = {
   capMods: 1,   // Modul-Kapseln je Sektor
   bossMod: 0,   // 1: Boss lässt zusätzlich eine Modul-Kapsel fallen
   hpK: 0.09, hpK2: 0.006, // Hülle der Gegner je Welle: 1 + hpK·k + hpK2·k²
-  hpL: 1.05,    // Zuschlag von Welle 26 bis 60: Hülle je Welle zusätzlich × hpL
+  hpL: 1.06,    // Zuschlag von Welle 26 bis 60: Hülle je Welle zusätzlich × hpL
 };
 // Benannte Synergien: erscheinen, wenn zwei Eigenschaften zusammenkommen
 const SYN = [

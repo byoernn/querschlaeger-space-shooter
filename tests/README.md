@@ -84,3 +84,11 @@ Hüllenzuschlag ab Welle 26 (`hpL`) vom 25.12.2026, geübter Bot, 4 Reihen, Abbr
 ## Neuer Test
 
 Datei `NN-name.js` anlegen. Sie exportiert eine Funktion `async ({ browser, url, out, server }) => { … }` und prüft mit `assert`. `helfer.js` hat `seite()` für eine Seite mit Spielstand und Fehlersammlung.
+
+Abfangen vom 25.12.2026, geübter Bot, Welle im Median, 12 Reihen, Abbruch bei Welle 81. `--set abw=0` schaltet das Abfangen aus.
+
+| Flug | Ohne Abfangen, hpL 1,05 | Abfangen, hpL 1,05 | Abfangen, hpL 1,06 (aktuell) |
+| --- | --- | --- | --- |
+| 1 | 10 | 10 | 10 |
+| 2 | 20 | 22 | 22 |
+| 3 | 52 | 61 | 55 |
