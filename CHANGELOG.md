@@ -2,6 +2,11 @@
 
 Was sich für die Spielenden ändert. Die Version steht in `version.txt`.
 
+## 0.24.0 – 25.12.2026
+
+- Gegner halten ab Welle 26 mehr aus. Späte Wellen bleiben auch mit starkem Ausbau spannend.
+- Dazu alles aus 0.23.0, das nie einzeln erschienen ist.
+
 ## 0.23.0 – 25.12.2026
 
 - Jeder Sektor hat eine eigene Kulisse mit Tiefe. Besiegte Bosse zerfallen in Splitter.

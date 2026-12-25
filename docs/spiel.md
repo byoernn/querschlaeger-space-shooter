@@ -169,7 +169,7 @@ Beim ersten Flug führt die Einführung durch 6 Schritte: Feuern, Zielen, Wächt
 
 - Ab Welle 11 tragen manche Gegner einen Blasenschild, der sich auflädt.
 - Ab Welle 15 erscheinen Elite-Gegner: schnell, gepanzert, Gummihülle, explosiv oder mit Schild.
-- Die Hülle der Gegner wächst je Welle um den Faktor `1 + 0,09·k + 0,006·k²` mit k = Welle − 1. Beispiele: Welle 10 ×2,3, Welle 20 ×4,9, Welle 30 ×8,7.
+- Die Hülle der Gegner wächst je Welle um den Faktor `1 + 0,09·k + 0,006·k²` mit k = Welle − 1. Von Welle 26 bis 60 kommt je Welle ein Zuschlag von 5 % dazu, der sich aufbaut. Beispiele: Welle 10 ×2,3, Welle 20 ×4,9, Welle 30 ×11, Welle 50 ×67.
 - Gegner schießen mit jeder Welle 2 % häufiger. Ab Welle 8 kommen je Welle weitere 1,5 % dazu.
 
 ### Bosse

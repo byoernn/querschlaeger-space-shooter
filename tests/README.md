@@ -69,6 +69,15 @@ Bonus-Budget vom 25.12.2026, Credits je Flug im Median (Flug 1 bis 3: 8 Reihen, 
 
 Die erreichten Wellen ändern sich dadurch kaum.
 
+Hüllenzuschlag ab Welle 26 (`hpL`) vom 25.12.2026, geübter Bot, 4 Reihen, Abbruch bei Welle 81. Flug 1 und 2 enden vor Welle 26, ihre Werte sind in allen Läufen gleich.
+
+| Zuschlag je Welle | Flug 3, Endwellen | Credits im Median |
+| --- | --- | --- |
+| 0 % (3 Reihen) | 56 81 81 | 239.310 |
+| 3 % | 54 55 70 70 | 184.060 |
+| 5 % (aktuell) | 40 50 52 52 | 89.112 |
+| 8 % | 34 40 40 46 | 50.669 |
+
 ## Neuer Test
 
 Datei `NN-name.js` anlegen. Sie exportiert eine Funktion `async ({ browser, url, out, server }) => { … }` und prüft mit `assert`. `helfer.js` hat `seite()` für eine Seite mit Spielstand und Fehlersammlung.

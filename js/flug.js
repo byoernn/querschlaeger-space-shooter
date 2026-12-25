@@ -125,7 +125,7 @@ function newRun(partsOn = save.partsOn) {
 }
 
 // ================= Gegner erzeugen =================
-function hpMult() { const k = G.wave - 1; return (1 + BAL.hpK * k + BAL.hpK2 * k * k) * (hazOn('panzer') ? 1.3 : 1); }
+function hpMult() { const k = G.wave - 1; return (1 + BAL.hpK * k + BAL.hpK2 * k * k) * Math.pow(BAL.hpL, clamp(G.wave - 25, 0, 35)) * (hazOn('panzer') ? 1.3 : 1); }
 function mkEnemy(type, x, y, plain) {
   const d = ET[type], n = G.wave, hm = hpMult();
   const shoot = (type === 'drohne' && n < 2) ? 0 : (d.shoot || 0);

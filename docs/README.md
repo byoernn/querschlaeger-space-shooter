@@ -18,7 +18,7 @@ Stand: 25.12.2026 · Status: Entwurf
 - [x] Bonus-Budget je Welle, Start aus dem Cache, Selbst-Update, CSP, `version.txt`, Changelog, Diagnose ohne Spielstandwerte (25.12.2026, Branch `claude/qualitaet`).
 - [ ] Action für automatische Releases (`release.yml`, Hausstandard). Sie würde beim nächsten Merge Tag und Release anlegen, darum erst nach Freigabe des Inhabers.
 - [ ] Idee des Inhabers: besondere Level in einer anderen Dimension mit eigenem Stil, zum Beispiel einer Kreidedimension. Regeln und Auslöser sind noch offen.
-- [ ] Balancing mit neuen Diagnoseprotokollen prüfen, vor allem Flug 2 bis 5. In der Simulation kommt der geübte Bot ab Flug 3 weiter bis über Welle 80. Das Bonus-Budget senkt die Credits, nicht die Welle. Zu entscheiden: Gegner ab Welle 30 stärker machen.
+- [ ] Balancing mit neuen Diagnoseprotokollen prüfen, vor allem Flug 2 bis 5. Der geübte Bot endet in Flug 3 im Median bei Welle 52 (vorher über 80).
 - [x] Diagnose-Versand über den eigenen Worker an `truegames-diag`, deployt am 22.12.2026 (Kern 0.7.3).
 - [x] Worker `querschlaeger` über Workers Builds mit dem Repo verbunden (22.12.2026). Jeder Push auf `main` deployt.
 - [x] Playwright-Tests im Repo (`tests/`, Aufruf `node tests/alle.js`), seit 23.12.2026.
