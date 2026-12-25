@@ -35,8 +35,8 @@ node tests/alle.js 09 diag    # nur Tests, deren Dateiname einen der Teile enth�
 | `15-kapseln.js` | Höchstens 1 Modul-Kapsel je Sektor, auch nach dem Fortsetzen |
 | `16-lesbarkeit.js` | Höchstens eine Meldung zur Zeit, Belohnung erst in der Kampfpause, Ziellinie gegen echte Geschossbahn an Metall, Fels, Schild und Spiegel |
 | `17-kulissen.js` | Kulisse je Sektor, Ausbaustufen des Schiffs, Rückfall der Schärfe, Felsfarbe im Eisring, Splitter und Zeitlupe beim Boss |
-| `18-regeln.js` | Ohne Browser: Bonus-Budget, Preise, Feldprüfung, Version, Dateiliste, CSP, Sprachschlüssel, Worker. Läuft auch allein mit `node tests/18-regeln.js` |
-| `19-betrieb.js` | Start bei hängendem Netz und offline, Update nur im Hangar, CSP, Ladehinweis, Diagnose-Band oben, keine Spielstandwerte |
+| `18-regeln.js` | Ohne Browser: Bonus-Budget, Preise, Feldprüfung, Version, Dateiliste, Fingerabdrücke, CSP, Sprachschlüssel, Worker. Läuft auch allein mit `node tests/18-regeln.js` |
+| `19-betrieb.js` | Start bei hängendem Netz und offline, Update nur mit passenden Dateien und nur im Hangar, CSP, Ladehinweis, Diagnose-Band oben, keine Spielstandwerte |
 | `20-figuren.js` | Alle 10 Gegner und 7 Bosse: Größe im Verhältnis zur Trefferfläche, richtiger Boss je Welle, Zeichenzeit. `MESSEN=1` zeigt die Werte |
 | `21-tipp-nach-wisch.js` | Pause direkt nach einem schnellen Wisch (echte Touch-Ereignisse), Zielen per Wisch |
 | `22-abwehr.js` | Querschläger fangen kleine Schüsse ab, direkte nicht. Grafikstufen auf langsamen Geräten. Anzeige beim Boss ohne Überschneidung |

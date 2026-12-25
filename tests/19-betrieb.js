@@ -5,14 +5,15 @@ const root = path.join(__dirname, '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 
 module.exports = async ({ browser, url, out }) => {
-  // Eigener Server: haengt = Anfragen bleiben offen, version = ersetzt den Cache-Namen
-  const st = { haengt: false, version: '', kopf: fs.readFileSync(root + '/_headers', 'utf8').match(/Content-Security-Policy: (.*)/)[1] };
+  // Eigener Server: haengt = Anfragen bleiben offen, version = ersetzt den Cache-Namen, alt = liefert diese Datei in anderer Fassung
+  const st = { haengt: false, version: '', alt: '', kopf: fs.readFileSync(root + '/_headers', 'utf8').match(/Content-Security-Policy: (.*)/)[1] };
   const srv = http.createServer((q, r) => {
     if (st.haengt) return;
     const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
     fs.readFile(f, (e, d) => {
       if (e) { r.writeHead(404); return r.end(); }
       if (st.version && f.endsWith('sw.js')) d = String(d).replace(/v\d+\.\d+\.\d+'/, st.version + "'");
+      if (st.alt && f.endsWith(st.alt)) d = d + '\n// alte Fassung';
       r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'content-security-policy': st.kopf }); r.end(d);
     });
   });
@@ -20,12 +21,19 @@ module.exports = async ({ browser, url, out }) => {
   const u = 'http://localhost:' + srv.address().port;
   const { p, ctx, errs } = await seite(browser, u);
   await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(() => !!navigator.serviceWorker.controller);
-  const bereit = () => p.waitForFunction(() => typeof state !== 'undefined' && state === 'menu' && save, null, { timeout: 5000 });
+  const bereit = () => p.waitForFunction(() => typeof state !== 'undefined' && state === 'menu' && save && typeof dayStr === 'function', null, { timeout: 5000 });
   // Hängendes Netz: Seite startet trotzdem in höchstens 5 s
   st.haengt = true; srv.closeAllConnections();
   await p.goto(u + '/', { waitUntil: 'commit' }); await bereit();
   st.haengt = false; srv.closeAllConnections();
   await ctx.setOffline(true); await p.reload({ waitUntil: 'commit' }); await bereit(); await ctx.setOffline(false);
+  // Halb verteilter Deploy: neue sw.js, aber eine Datei in alter Fassung. Die bisherige Version bleibt.
+  st.version = 'v98.0.0'; st.alt = 'start.js';
+  assert.equal(await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => new Promise(ok => {
+    r.addEventListener('updatefound', () => { const w = r.installing; w.addEventListener('statechange', () => { if (w.state !== 'installing') ok(w.state); }); });
+    r.update().catch(() => {});
+  }))), 'redundant');
+  assert.ok(!(await p.evaluate(() => caches.keys())).includes('querschlaeger-v98.0.0')); await p.reload(); await bereit(); st.alt = '';
   // Update im Flug: erst nach der Rückkehr in den Hangar neu laden
   await p.evaluate(() => { window.alt = 1; save.tut = 1; save.daily = { last: dayStr(new Date()), streak: 1 }; startRun(); });
   st.version = 'v99.0.0';

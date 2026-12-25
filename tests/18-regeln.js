@@ -35,6 +35,7 @@ module.exports = async () => {
   // Version überall gleich, Dateiliste vollständig
   const v = lies('version.txt').trim(), sw = lies('sw.js'), html = lies('index.html');
   require('child_process').execFileSync('node', ['tools/check-version.mjs'], { cwd: root });
+  require('child_process').execFileSync('node', ['tools/sw-hashes.mjs', '--check'], { cwd: root }); // veraltet: node tools/sw-hashes.mjs
   assert.ok(lies('js/spielstand.js').includes(`GAME_VERSION = '${v}'`), 'GAME_VERSION weicht von version.txt ab');
   const files = eval(sw.match(/FILES = (\[[^\]]*\])/)[1]);
   for (const f of files) assert.ok(f === './' || fs.existsSync(path.join(root, f)), 'Fehlt: ' + f);

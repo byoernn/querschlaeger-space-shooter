@@ -3,9 +3,61 @@
 const PREFIX = 'querschlaeger-';
 const CACHE = PREFIX + 'v0.27.0'; // gleich wie version.txt
 const FILES = ['./', 'index.html', 'js/sprache.js', 'js/laden.js', 'js/grundlagen.js', 'js/spielstand.js', 'js/ton.js', 'js/flug.js', 'js/aktualisieren.js', 'js/kulisse.js', 'js/figuren.js', 'js/zeichnen.js', 'js/ablauf.js', 'js/hangar.js', 'js/fortschritt.js', 'js/kreide-regeln.js', 'js/kreide-bild.js', 'js/kreide.js', 'js/start.js', 'tg-diag.js', 'lang/de.json', 'lang/en.json', 'manifest.json', 'manifest-en.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/chakra-petch-latin-500-normal.woff2', 'fonts/chakra-petch-latin-700-normal.woff2', 'fonts/qs-kreide-700.woff2'];
-self.addEventListener('install', e => {
-  // cache: 'reload' umgeht den Browser-Cache, damit keine alte Datei in den neuen Cache gelangt
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
+// Fingerabdrücke der Dateien, erzeugt mit node tools/sw-hashes.mjs
+const HASHES = {
+  "./": 'd3a330545979a43a',
+  "index.html": 'd3a330545979a43a',
+  "js/sprache.js": '307f85fa220faba6',
+  "js/laden.js": '5e993acde0ce614e',
+  "js/grundlagen.js": 'ce0ab990961de8b9',
+  "js/spielstand.js": 'ad90fff2ae3c3426',
+  "js/ton.js": '3c4ac1fd9d8d7ae1',
+  "js/flug.js": '76787b193220d711',
+  "js/aktualisieren.js": 'c018b1ef0559f1de',
+  "js/kulisse.js": 'd07dae6a3a1a690e',
+  "js/figuren.js": '1ccfac5869997972',
+  "js/zeichnen.js": '5dec3370cb9f1edb',
+  "js/ablauf.js": '92ebd4ea61b46dde',
+  "js/hangar.js": '786beb812a541542',
+  "js/fortschritt.js": '2841062982f88e8b',
+  "js/kreide-regeln.js": '6bbf9f19a0f78531',
+  "js/kreide-bild.js": '1b136de843d7bda3',
+  "js/kreide.js": '2e6f66cb8585990e',
+  "js/start.js": '08533b542ee14e4b',
+  "tg-diag.js": 'bc9628ad0d6a2b19',
+  "lang/de.json": '5b3606f114926dba',
+  "lang/en.json": 'd488fc67d0e4540f',
+  "manifest.json": 'aacb42b812a82fb8',
+  "manifest-en.json": '4a0986ca1a703593',
+  "icons/icon.svg": '438f84eb1dad0beb',
+  "icons/icon-192.png": '82ac90ba8db39ac2',
+  "icons/icon-512.png": '46228d8d1fac8c43',
+  "fonts/chakra-petch-latin-500-normal.woff2": '36ad966cb653de70',
+  "fonts/chakra-petch-latin-700-normal.woff2": 'ce5095dc1cb200aa',
+  "fonts/qs-kreide-700.woff2": '7d997b07d563f42f'
+};
+
+// Kurz nach einem Deploy liefert Cloudflare einzelne Dateien noch in der alten Fassung. Darum zählt nur eine Datei mit
+// passendem Fingerabdruck. Passt sie nach drei Versuchen nicht, scheitert die Installation, und die bisherige Version bleibt.
+// Der Browser versucht es beim nächsten Prüfen auf Updates neu.
+async function load(file, tries = 3) {
+  // cache: 'reload' umgeht den Browser-Cache
+  const res = await fetch(new Request(file, { cache: 'reload' }));
+  if (res.ok) {
+    const sum = await crypto.subtle.digest('SHA-256', await res.clone().arrayBuffer());
+    const hex = [...new Uint8Array(sum)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    if (HASHES[file] && hex.startsWith(HASHES[file])) return res;
+  }
+  if (tries <= 1) throw new Error('Falsche Fassung: ' + file);
+  await new Promise((r) => setTimeout(r, 1500));
+  return load(file, tries - 1);
+}
+
+// Erst alle Dateien prüfen, dann speichern
+self.addEventListener('install', (e) => {
+  e.waitUntil(Promise.all(FILES.map(async (f) => [f, await load(f)]))
+    .then((list) => caches.open(CACHE).then((c) => Promise.all(list.map(([f, res]) => c.put(f, res)))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
