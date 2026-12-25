@@ -126,15 +126,15 @@ function renderHangar() {
     <b>${got || i === 0 ? sd.n : msg('unbekannt')}</b><span>${msg('welle_2')} ${from}–${to}</span><div class="sbar"><i style="width:${pr * 100}%"></i></div>${cur ? '<em>' + msg('dein_rekord') + '</em>' : ''}</div>`;
   }).join('');
   const TAB_REQ = { spezial: 1, aussehen: 2, datei: 2 };
-  const tabOk = t => (save.runs | 0) >= (TAB_REQ[t] || 0) && (t !== 'ausruestung' || (save.best | 0) >= 10 || save.prest > 0) && (t !== 'kommando' || (save.best | 0) >= 30 || save.prest > 0);
+  const tabOk = t => (save.runs | 0) >= (TAB_REQ[t] || 0) && (t !== 'ausruestung' || (save.best | 0) >= 10 || save.prest > 0) && (t !== 'kommando' || (save.best | 0) >= 30 || save.prest > 0) && (t !== 'tafel' || !!save.kreide.gesehen);
   if (!tabOk(tab)) tab = 'missionen';
-  if ((tab === 'ausruestung' || tab === 'kommando') && !save.seen['tab_' + tab]) { save.seen['tab_' + tab] = 1; persist(); }
+  if ((tab === 'ausruestung' || tab === 'kommando' || tab === 'tafel') && !save.seen['tab_' + tab]) { save.seen['tab_' + tab] = 1; persist(); }
   if (TAB_REQ[tab] && !save.seen['tab_' + tab]) { save.seen['tab_' + tab] = 1; persist(); }
   for (const b of $('tabs').children) {
     const t = b.dataset.t, req = TAB_REQ[t] || 0;
     b.hidden = !tabOk(t);
     b.setAttribute('aria-selected', t === tab);
-    if (req || t === 'ausruestung' || t === 'kommando') b.classList.toggle('dot', !save.seen['tab_' + t] || (t === 'ausruestung' && eqNew() && tab !== t));
+    if (req || t === 'ausruestung' || t === 'kommando' || t === 'tafel') b.classList.toggle('dot', !save.seen['tab_' + t] || (t === 'ausruestung' && eqNew() && tab !== t));
   }
   const L = $('list');
   const claimable = save.mis.some(m => m.done) || ACH.some(a => !save.ach[a.id] && achVal(a) >= a.n);
@@ -143,6 +143,7 @@ function renderHangar() {
   $('tabs').querySelector('[data-t=waffen]').classList.toggle('dot', gunNew() && tab !== 'waffen');
   $('tabs').querySelector('[data-t=datei]').classList.toggle('dot', intelNew && tab !== 'datei');
   if (tab === 'missionen') L.innerHTML = misTab();
+  else if (tab === 'tafel') { L.innerHTML = tafelTab(); L.querySelectorAll('[data-bild]').forEach(cn => { const i = +cn.dataset.bild; KB.vorschau(cn, i, !!save.kreide.w[KR.RAEUME[i].id], krOffen(i)); }); }
   else if (tab === 'datei') {
     L.innerHTML = intelTab();
     L.querySelectorAll('canvas[data-en]').forEach(cn => {
@@ -165,9 +166,9 @@ function renderHangar() {
   else if (tab === 'spezial') L.innerHTML = '<p class="tip" style="margin-top:6px">' + msg('eine_spezialwaffe_ist_ausgeruestet_sie_l') + '</p>' + UPS.filter(u => u.tab === 'spezial').map(upRow).join('') + SPECIALS.map(spRow).join('');
   else if (tab === 'aussehen') {
     const ACT = msg('aktiv'), OWN = msg('besitz'), FROMR = msg('ab_rang');
-    L.innerHTML = '<h2>' + msg('rumpfform') + '</h2><div class="grid">' + SHAPES.map(s => {
+    L.innerHTML = (save.kreide.fertig ? `<div class="opt"><div><b>${msg('kr_begleiter')}</b><p>${msg('kr_begleiter_d')}</p></div><button class="tog" data-opt="stummel" aria-pressed="${save.opt.stummel}">${save.opt.stummel ? ON : OFF}</button></div>` : '') + '<h2>' + msg('rumpfform') + '</h2><div class="grid">' + SHAPES.map(s => {
       const own = save.owned.shape.includes(s.id);
-      return `<button class="tile" data-shape="${s.id}" aria-pressed="${save.shape === s.id}"><canvas width="180" height="150"></canvas>${s.name}<small class="${own ? 'own' : ''}">${own ? (save.shape === s.id ? ACT : OWN) : s.rank ? FROMR + s.rank : gem + fmtN(s.cost)}</small></button>`;
+      return `<button class="tile" data-shape="${s.id}" aria-pressed="${save.shape === s.id}"><canvas width="180" height="150"></canvas>${s.name}<small class="${own ? 'own' : ''}">${own ? (save.shape === s.id ? ACT : OWN) : s.kreide ? msg('kr_aus_mission') : s.rank ? FROMR + s.rank : gem + fmtN(s.cost)}</small></button>`;
     }).join('') + '</div><h2>' + msg('lackierung') + '</h2><div class="grid">' + COLORS.map(k => {
       const own = save.owned.color.includes(k.id);
       return `<button class="tile" data-color="${k.id}" aria-pressed="${save.color === k.id}"><div class="sw" style="background:linear-gradient(135deg,${k.a},${k.b})"></div>${k.name}<small class="${own ? 'own' : ''}">${own ? (save.color === k.id ? ACT : OWN) : k.rank ? FROMR + k.rank : gem + fmtN(k.cost)}</small></button>`;
@@ -325,13 +326,14 @@ $('list').addEventListener('click', e => {
   else if (d.shape) {
     const s = SHAPES.find(x => x.id === d.shape);
     if (save.owned.shape.includes(s.id)) save.shape = s.id;
-    else if (!s.rank && save.credits >= s.cost) { save.credits -= s.cost; save.owned.shape.push(s.id); save.shape = s.id; sfx('buy'); }
+    else if (!s.rank && !s.kreide && save.credits >= s.cost) { save.credits -= s.cost; save.owned.shape.push(s.id); save.shape = s.id; sfx('buy'); }
   } else if (d.color) {
     const k = COLORS.find(x => x.id === d.color);
     if (save.owned.color.includes(k.id)) save.color = k.id;
     else if (!k.rank && save.credits >= k.cost) { save.credits -= k.cost; save.owned.color.push(k.id); save.color = k.id; sfx('buy'); }
   } else if (d.opt) {
     if (d.opt === 'sound') { save.opt.sound = !save.opt.sound; applyVol(); }
+    else if (d.opt === 'stummel') save.opt.stummel = !save.opt.stummel;
     else if (d.opt === 'shake') save.opt.shake = !save.opt.shake;
     else if (d.opt === 'tut') save.tut = 0;
     else if (d.opt === 'side') save.opt.side = save.opt.side === 'left' ? 'right' : 'left';
@@ -366,4 +368,5 @@ function drawPreview(t) {
   pctx.strokeStyle = co.a + '30'; pctx.lineWidth = d;
   for (let i = 1; i <= 3; i++) { pctx.beginPath(); pctx.ellipse(cx, cy + 28 * sc, i * 14 * sc, i * 3.5 * sc, 0, 0, TAU); pctx.stroke(); }
   drawShip(pctx, cx, cy + Math.sin(t * 1.5) * 2 * sc, sc, save.shape, save.color, -PI / 2 + Math.sin(t * 0.9) * 0.9, t, shipTier());
+  begleiter(pctx, t, cx + 34 * sc, cy + 14 * sc, sc * 0.8);
 }

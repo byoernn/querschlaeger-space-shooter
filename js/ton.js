@@ -60,12 +60,16 @@ function musicStart() {
 function musTick() {
   if (!AC || AC.state !== 'running' || !save.opt.sound || save.opt.mus <= 0) { if (AC) MU.t = AC.currentTime + 0.05; return; }
   if (MU.t < AC.currentTime - 0.3) MU.t = AC.currentTime + 0.05;
+  if (state === 'kreide') { krMusik(); return; }
   const playing = (state === 'play' || state === 'cards') && G && !G.dead;
   const si = playing || state === 'pause' ? (G ? G.sec : 0) : secOf(save.best);
   const m = MUSIC[si % MUSIC.length], lvl = state === 'play' && G && !G.dead ? (G.boss ? 2 : 1) : 0;
   const sd = 60 / m.bpm / 4 / (lvl && G.fast ? 1.15 : 1);
   while (MU.t < AC.currentTime + 0.15) { playStep(m, MU.step, lvl, MU.t, sd); MU.t += sd; MU.step++; }
 }
+// Kreidedimension: ruhige Spieluhr, im Schlusskampf mit Schlagzeug
+const KR_MUS = { root: 48, sc: 'lydian', bpm: 84, prog: [0, 4, 1, 3], arp: [0, 4, 9, 7, 11, 7, 4, 2], lead: 'triangle' };
+function krMusik() { const lvl = K && K.ph === 'spiel' && KR.imKampf(K.R) ? 1 : 0, sd = 60 / (lvl ? 104 : KR_MUS.bpm) / 4; while (MU.t < AC.currentTime + 0.15) { playStep(KR_MUS, MU.step, lvl, MU.t, sd); MU.t += sd; MU.step++; } }
 function playStep(m, step, lvl, t, sd) {
   const sc = SCALE[m.sc], s = step % 16, ch = m.prog[Math.floor(step / 16) % m.prog.length];
   if (s === 0) for (const d of [0, 2, 4]) note(musBus, midiF(deg(m.root + 12, sc, ch + d)), t, sd * 16, 'triangle', 0.022, sd * 4, 1200);
@@ -98,6 +102,13 @@ function tone(f1, f2, dur, type, vol) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + dur + 0.02);
 }
+/** Kurzes Kratzen: Rauschen in einem schmalen Band. */
+function kratz(dur, vol, freq) {
+  if (!noiseBuf) noise(0.001, 0.0001, 100);
+  const t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(freq, t); f.frequency.linearRampToValueAtTime(freq * 1.4, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(f); f.connect(g); g.connect(sfxBus); s.start(t, Math.random() * 0.5); s.stop(t + dur);
+}
 function noise(dur, vol, freq) {
   if (!noiseBuf) { noiseBuf = AC.createBuffer(1, AC.sampleRate * 1.2, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
@@ -106,7 +117,7 @@ function noise(dur, vol, freq) {
   s.connect(f); f.connect(g); g.connect(sfxBus); s.start(t); s.stop(t + dur);
 }
 const lastS = {}, GAP = { trick: 120, shoot: 75, hit: 45, boing: 60, block: 60, boom: 45 };
-function sfx(n) {
+function sfx(n, i) {
   if (!AC || !save.opt.sound || AC.state !== 'running') return;
   const now = performance.now(); if (lastS[n] && now - lastS[n] < (GAP[n] || 0)) return; lastS[n] = now;
   try {
@@ -123,6 +134,18 @@ function sfx(n) {
       case 'wave': tone(440, 880, 0.25, 'triangle', 0.1); break;
       case 'charged': tone(990, 1980, 0.2, 'sine', 0.1); break;
       case 'trick': { const t = AC.currentTime; [784, 988, 1175, 1568].forEach((f, i) => note(sfxBus, f, t + i * 0.055, 0.14, 'square', 0.04)); break; }
+      // Kreide: Kratzen, Tupfen, Quietschen, Wischen. 'stern' spielt je Stern den nächsten Ton einer Melodie.
+      case 'kritz': kratz(0.09, 0.3, 3200); tone(700, 1300, 0.05, 'triangle', 0.03); break;
+      case 'tock': tone(760, 380, 0.035, 'triangle', 0.16); kratz(0.03, 0.12, 2400); break;
+      case 'quietsch': tone(1900, 2700, 0.09, 'sine', 0.035); kratz(0.08, 0.1, 4200); break;
+      case 'radier': kratz(0.22, 0.35, 1500); tone(500, 900, 0.12, 'triangle', 0.07); break;
+      case 'wisch1': noise(0.22, 0.16, 900); break;
+      case 'wisch': noise(0.9, 0.4, 1300); tone(420, 90, 0.7, 'triangle', 0.12); break;
+      case 'platsch': noise(0.25, 0.3, 2200); tone(900, 200, 0.16, 'sine', 0.1); break;
+      case 'plapper': { const t = AC.currentTime; [0, 1, 2, 3].forEach(k => note(sfxBus, 520 + Math.random() * 380, t + k * 0.075, 0.06, 'triangle', 0.07)); break; }
+      case 'stern': { const t = AC.currentTime, f = midiF(72 + [0, 4, 7, 9, 12, 14, 16, 19][(i | 0) % 8]); note(sfxBus, f, t, 0.5, 'triangle', 0.14); note(sfxBus, f * 2, t, 0.35, 'sine', 0.05); kratz(0.12, 0.2, 3600); break; }
+      case 'bild': { const t = AC.currentTime; [72, 76, 79, 84, 88, 91].forEach((q, k) => { note(sfxBus, midiF(q), t + 0.25 + k * 0.08, 0.7, 'triangle', 0.09); }); break; }
+      case 'loch': tone(320, 38, 2.4, 'sawtooth', 0.12); noise(2.4, 0.2, 700); break;
       case 'pickup': tone(520, 1560, 0.15, 'triangle', 0.12); setTimeout(() => AC && tone(1040, 2080, 0.12, 'sine', 0.08), 70); break;
     }
   } catch (e) {}

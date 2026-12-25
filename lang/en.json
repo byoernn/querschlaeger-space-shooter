@@ -215,7 +215,78 @@
   "wirklich": "Sure?",
   "ziehe_zur_seite_die_linie_zeigt_die_flug": "Drag sideways. The line shows the flight path – including bounces off the wall.",
   "zielmodus": "Aiming",
-  "zweites_geschuetz": "Second gun"
+  "zweites_geschuetz": "Second gun",
+  "kr_name": "Chalk Dimension",
+  "kr_raum": "Room {n} of {m}",
+  "kr_ueberspringen": "Skip",
+  "kr_wirklich": "Really skip?",
+  "kr_weiter": "Continue",
+  "kr_verlassen": "Leave mission",
+  "kr_pause": "Paused",
+  "kr_pause_d": "Your flight waits unchanged.",
+  "kr_pause_h": "Finished pictures stay saved.",
+  "kr_ziehen_sling": "Drag, aim, let go!",
+  "kr_ziehen_direkt": "Finger on target, let go!",
+  "kr_abbruch": "Back to the ship: no shot",
+  "kr_wand": "Off the wall first!",
+  "kr_wand2": "Bounce twice!",
+  "kr_seite": "Hit the torn side!",
+  "kr_saugt": "Gulp! Use the wall.",
+  "kr_nass": "Wet chalk won’t write!",
+  "kr_tuer": "Now the door!",
+  "kr_weg": "Wiped away!",
+  "kr_nochmal_halb": "Half of it stays.",
+  "kr_hilfe": "Stubby helps: longer line, slower sponge.",
+  "kr_fehl_t": "Let me try!",
+  "kr_fehl_d": "Stubby can finish the picture for you.",
+  "kr_nochmal": "Try again",
+  "kr_stummel_malt": "Let Stubby draw",
+  "kr_fertig": "Done!",
+  "kr_heim": "Home!",
+  "kr_heim_d": "Your flight goes on. And you are no longer alone.",
+  "kr_heim_neu": "New: Stubby flies with you, plus the “Chalk” hull (hangar, Looks).",
+  "kr_lohn_t": "Your souvenir",
+  "kr_lohn_d": "+{n} credits. Also choose:",
+  "kr_lohn_mod": "A module",
+  "kr_lohn_hull": "Repair 40% hull",
+  "kr_loch_t": "A black hole",
+  "kr_loch_d": "The chalkboard calls: two constellations, about a minute. Reward: credits and a module or 40% hull.",
+  "kr_loch_s": "Stubby is still waiting on the board. Will you finish the story?",
+  "kr_hinein": "Fly in",
+  "kr_vorbei": "Fly on",
+  "kr_tab": "Chalkboard",
+  "kr_tab_d": "Aiming practice with constellations. One shot per release; fewer misses earn more stars.",
+  "kr_story": "The story",
+  "kr_story_offen": "Stubby is waiting in room {n} of 5. At the end you get a companion and a hull.",
+  "kr_story_fertig": "You found your way home. Start over?",
+  "kr_spielen": "Play",
+  "kr_ab": "from {n} ★",
+  "kr_offen": "New",
+  "kr_naechstes": "Next picture",
+  "kr_zur_tafel": "To the chalkboard",
+  "kr_fehlschuesse": "{n} misses",
+  "kr_fehlschuss": "1 miss",
+  "kr_sterne_info": "3 ★ up to 1 miss, 2 ★ up to 4",
+  "kr_begleiter": "Companion",
+  "kr_begleiter_d": "Stubby flies next to your ship.",
+  "kr_aus_mission": "From the Chalk Dimension",
+  "kr_tippen": "Tap to continue",
+  "kr_s1_1": "Oh! You’re new here. I’m Stubby.",
+  "kr_s1_2": "The hole drew you onto the board. Don’t worry, it only tickles.",
+  "kr_s1_3": "Connect the stars in order. Then the picture comes alive and shows us the way home.",
+  "kr_s2_1": "The kite says: follow the fish! Psst, the sponge hangs up there. Every miss lures it closer.",
+  "kr_s2_2": "Stars with a ring only count if your shot bounces off the wall first.",
+  "kr_s3_1": "To the boat! I’ll draw you slanted lines. Shots bounce off those too.",
+  "kr_s3_2": "Two rings mean: bounce twice. Phew, I’m getting shorter. Never mind, that’s what chalk is for.",
+  "kr_s4_1": "The fox knows the exit. But the scribbles live here!",
+  "kr_s4_2": "Scribbles catch shots. Hit them off the wall and they’re gone for a while.",
+  "kr_s5_1": "The door home doesn’t exist yet. I have to draw it first. And he doesn’t want that.",
+  "kr_s5_2": "He soaks up direct shots. Use the wall, and later hit the side with the tear!",
+  "kr_e1": "The door is up. There’s not much left of me.",
+  "kr_e2": "May I come with you?",
+  "kr_ja": "Come along!",
+  "kr_besuch": "There you are again! I sketched new pictures.",
+  "kr_willkommen": "On we go! Where were we?"
  },
  "UPS": {
   "hull": {
@@ -495,6 +566,9 @@
   },
   "stachel": {
    "name": "Stinger"
+  },
+  "kreide": {
+   "name": "Chalk"
   }
  },
  "COLORS": {
@@ -872,6 +946,12 @@
   },
   "fr20": {
    "t": "Loot 20 treasure freighters"
+  },
+  "kr1": {
+   "t": "Find your way home from the Chalk Dimension"
+  },
+  "kr30": {
+   "t": "Collect 30 stars on the chalkboard"
   }
  },
  "RANK_NAMES": [
@@ -932,6 +1012,54 @@
   "#daily p": "Come back every day – the reward grows until day 7.",
   "#dailyBtn": "Claim",
   ".bars@aria-label": "Hull and shield",
-  "#spBtn@aria-label": "Fire special weapon"
+  "#spBtn@aria-label": "Fire special weapon",
+  "[data-t=tafel]": "Chalkboard"
+ },
+ "KREIDE": {
+  "drachen": {
+   "n": "The Kite"
+  },
+  "fisch": {
+   "n": "The Fish"
+  },
+  "boot": {
+   "n": "The Boat"
+  },
+  "fuchs": {
+   "n": "The Fox"
+  },
+  "tuer": {
+   "n": "The Door"
+  },
+  "wal": {
+   "n": "The Whale"
+  },
+  "haus": {
+   "n": "The House"
+  },
+  "pilz": {
+   "n": "The Mushroom"
+  },
+  "schluessel": {
+   "n": "The Key"
+  },
+  "vogel": {
+   "n": "The Bird"
+  },
+  "katze": {
+   "n": "The Cat"
+  },
+  "blitz": {
+   "n": "The Lightning"
+  },
+  "kanne": {
+   "n": "The Teapot"
+  },
+  "schnecke": {
+   "n": "The Snail"
+  },
+  "rakete": {
+   "n": "The Rocket"
+  }
  }
 }

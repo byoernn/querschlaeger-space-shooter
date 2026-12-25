@@ -6,7 +6,7 @@
 const SAVE_KEY = 'querschlaeger.v1';
 const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 const defSave = () => ({ credits: 0, best: 0, runs: 0, up: {}, sp: { nova: 1 }, equip: 'nova', gun: 'blaster', guns: ['blaster'], gun2: '', def: '', defs: [], parts: [], partsOn: [], pilot: 'rekrut', pilots: ['rekrut'], haz: {}, stars: 0, starsTot: 0, prest: 0, perk: {}, shape: 'pfeil', color: 'eis',
-  owned: { shape: ['pfeil'], color: ['eis'] }, stats: {}, mis: [], misDone: 0, xp: 0, rank: 1, ach: {}, achAt: {}, daily: { last: '', streak: 0 }, run: null, seen: {}, intel: {}, intelSeen: {}, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true, mus: 0.6, sfx: 0.8, shake: !RM } });
+  owned: { shape: ['pfeil'], color: ['eis'] }, stats: {}, mis: [], misDone: 0, xp: 0, rank: 1, ach: {}, achAt: {}, daily: { last: '', streak: 0 }, run: null, kreide: { gesehen: 0, raum: 0, fertig: 0, w: {}, lauf: null }, seen: {}, intel: {}, intelSeen: {}, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true, stummel: true, mus: 0.6, sfx: 0.8, shake: !RM } });
 let save = defSave();
 function loadSave(fallback) {
   let d = null;
@@ -46,6 +46,7 @@ function cleanSave(d) {
   for (const k in def.opt) if (typeof opt[k] === typeof def.opt[k]) s.opt[k] = typeof opt[k] === 'number' ? numOr(opt[k], def.opt[k], 0, 1) : opt[k];
   if (opt.lang === 'de' || opt.lang === 'en') s.opt.lang = opt.lang;
   s.run = cleanRun(d.run);
+  s.kreide = cleanKreide(d.kreide, s.run);
   return s;
 }
 // ================= Zwischenstand =================
@@ -54,13 +55,21 @@ function cleanSave(d) {
 function snapRun(kind) {
   const g = G; if (!g || g.tut || g.banked) return;
   save.run = { wave: g.wave, open: kind !== 'end', cards: kind === 'end' && g.cardsPending > 0, over: kind === 'over',
-    credits: g.credits, kills: g.kills, comboMax: g.comboMax, hull: Math.max(0, g.hull), shield: g.shield, gen: g.gen, dr: g.dr, sp: g.sp, rerolls: g.rerolls, crateSec: g.crateSec, capSec: g.capSec, capN: g.capN,
+    credits: g.credits, kills: g.kills, comboMax: g.comboMax, hull: Math.max(0, g.hull), shield: g.shield, gen: g.gen, dr: g.dr, sp: g.sp, rerolls: g.rerolls, crateSec: g.crateSec, capSec: g.capSec, capN: g.capN, kr: g.kr ? 1 : 0,
     mods: Object.assign({}, g.mods), rs: Object.assign({}, g.rs), parts: g.partsOn.slice() };
   persist();
 }
+// Kreidedimension: raum = nächster Raum der Geschichte, w = beste Wertung je Bild, lauf = Mission mitten im Flug
+function cleanKreide(k, run) {
+  k = isObj(k) ? k : {}; const R = KR.RAEUME, w = {}, l = isObj(k.lauf) && run && !run.over ? k.lauf : null;
+  for (const d of R) { const n = isObj(k.w) ? intOr(k.w[d.id], 0, 0, 3) : 0; if (n) w[d.id] = n; }
+  const liste = l && Array.isArray(l.liste) ? l.liste.filter(i => Number.isInteger(i) && i >= 0 && i < R.length) : [];
+  return { gesehen: k.gesehen ? 1 : 0, raum: intOr(k.raum, 0, 0, KR.STORY), fertig: k.fertig ? 1 : 0, w,
+    lauf: l && (l.art === 'story' || l.art === 'lohn' || (l.art === 'besuch' && liste.length)) ? { art: l.art, liste, fehl: intOr(l.fehl, 0, 0, 99) } : null };
+}
 function cleanRun(r) {
   if (!isObj(r) || intOr(r.wave, 0, 0, 1e6) < 1) return null;
-  const o = { wave: intOr(r.wave, 1, 1, 1e6), open: !!r.open, cards: !!r.cards, over: !!r.over, crateSec: intOr(r.crateSec, -1, -1, 1e6), capSec: intOr(r.capSec, -1, -1, 1e6), capN: intOr(r.capN, 0, 0, 99), dr: numOr(r.dr, 0, 0, 1), sp: numOr(r.sp, 0, 0, 100), rerolls: intOr(r.rerolls, 0, 0, 9), mods: {}, rs: {}, parts: [] };
+  const o = { wave: intOr(r.wave, 1, 1, 1e6), open: !!r.open, cards: !!r.cards, over: !!r.over, crateSec: intOr(r.crateSec, -1, -1, 1e6), capSec: intOr(r.capSec, -1, -1, 1e6), capN: intOr(r.capN, 0, 0, 99), kr: r.kr ? 1 : 0, dr: numOr(r.dr, 0, 0, 1), sp: numOr(r.sp, 0, 0, 100), rerolls: intOr(r.rerolls, 0, 0, 9), mods: {}, rs: {}, parts: [] };
   for (const k of ['credits', 'kills', 'comboMax', 'hull', 'shield', 'gen']) o[k] = numOr(r[k], 0, 0, 1e12);
   if (isObj(r.mods)) for (const k in r.mods) if (Object.hasOwn(MODS, k)) { const n = intOr(r.mods[k], 0, 0, MODS[k].max); if (n) o.mods[k] = n; }
   if (isObj(r.rs)) for (const k in r.rs) o.rs[k] = intOr(r.rs[k], 0, 0, 1e9);
@@ -76,7 +85,7 @@ function restoreRun(r) {
   g.shMax = g.st.shield * (1 + 0.25 * (g.mods.shield | 0));
   g.hull = r.over ? 0 : clamp(r.hull, 1, g.st.hull); g.shield = Math.min(r.shield, g.shMax); g.gen = Math.min(r.gen, g.genMax); g.dr = Math.min(r.dr, g.dr);
   for (const k of ['credits', 'kills', 'comboMax', 'sp', 'rerolls', 'crateSec', 'capSec', 'capN']) g[k] = r[k];
-  g.rs = Object.assign({}, r.rs); g.tut = 0;
+  g.rs = Object.assign({}, r.rs); g.tut = 0; g.kr = r.kr ? 1 : 0;
   if (r.cards) { g.cardsPending = 0.6; g.between = 1.6; }
   for (const m of save.mis) if (!m.done && misLive(m) >= m.n) g.misNote[m.id] = 1;
 }
@@ -86,7 +95,7 @@ function restoreRun(r) {
 // Modul selbst; das Spiel ergänzt seine Balancing-Daten (Wellen, Credits nach Quelle, Schaden, Auswahl, Käufe).
 // Solange sie läuft, sendet das Spiel sie alle 10 s an den Diagnosedienst von TrueGames, aber nur auf der eigenen
 // Cloudflare-Origin (Route /api/v1/diag in cloudflare/index-route.js). Sonst: Datei oder TrueGames-App.
-const GAME_ID = 'querschlaeger', GAME_VERSION = '0.26.0', DIAG_VER = 'p15';
+const GAME_ID = 'querschlaeger', GAME_VERSION = '0.27.0', DIAG_VER = 'p15';
 const DIAG_SEND = /\.workers\.dev$/.test(location.hostname);
 const TGD = window.TGDiag ? window.TGDiag.createDiag({ service: GAME_ID, version: GAME_VERSION, endpoint: DIAG_SEND ? '/api/v1/diag' : null }) : null;
 try { localStorage.removeItem('querschlaeger.diag'); } catch (e) {} // altes lokales Protokoll (bis p12)

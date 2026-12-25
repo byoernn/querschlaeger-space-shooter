@@ -37,6 +37,7 @@ function drawShip(c, x, y, sc, shId, coId, aim, t, tier) {
   if (tier) drawTier(c, tier, co, Math.max(...sh.pts.map(p => p[0])), sh.ey);
   const gr = c.createLinearGradient(0, -30, 0, 22);
   gr.addColorStop(0, co.a); gr.addColorStop(1, co.b);
+  if (sh.kreide) { KB.rumpf(c, sh.pts, co.a); c.restore(); return; }
   poly(c, sh.pts); c.fillStyle = gr; c.fill();
   c.lineWidth = 1.4; c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineJoin = 'round'; c.stroke();
   if (tier >= 3) { c.globalCompositeOperation = 'lighter'; c.lineWidth = 5; c.strokeStyle = co.a + '55'; c.stroke(); c.globalCompositeOperation = 'source-over'; }
@@ -349,6 +350,7 @@ function render(dt) {
 
   // Schiff
   if (!g.dead) {
+    begleiter(c, g.t);
     drawShip(c, ship.x, ship.y, 1, save.shape, save.color, g.aim, g.t, g.tier);
     // Schildschimmer
     if (g.shield > 0) {

@@ -105,11 +105,11 @@ function checkRun() {
   show('cont', true);
   return true;
 }
-$('contGo').addEventListener('click', () => { if (!save.run) return; show('cont', false); startRun(save.run); });
+$('contGo').addEventListener('click', () => { if (!save.run) return; show('cont', false); startRun(save.run); kreideFortsetzen(); });
 $('contEnd').addEventListener('click', () => {
   if (!save.run) return;
   initAudio(); show('cont', false);
-  restoreRun(save.run); G.wave = save.run.wave; bankRun();
+  save.kreide.lauf = null; restoreRun(save.run); G.wave = save.run.wave; bankRun();
   const pay = '+' + fmtN(G.credits) + ' Credits', xp = '+' + fmtN(G.xpGain) + msg('ep');
   toHangar(); toast(pay, msg('flug_abgerechnet') + ' · ' + xp, '#ffd23f', [pay]);
 });
@@ -124,7 +124,7 @@ $('resume').addEventListener('click', () => { initAudio(); state = 'play'; show(
 $('quit').addEventListener('click', () => { bankRun(); toHangar(); });
 spBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); activateSpecial(); });
 spBtn.addEventListener('click', e => { if (e.detail === 0) activateSpecial(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); if (AC) AC.suspend().catch(() => {}); } else if (AC) AC.resume().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); krPause(); if (AC) AC.suspend().catch(() => {}); } else if (AC) AC.resume().catch(() => {}); });
 addEventListener('keydown', e => {
   if (e.code === 'Space' && state === 'play') { e.preventDefault(); activateSpecial(); }
   if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'play') pauseGame();

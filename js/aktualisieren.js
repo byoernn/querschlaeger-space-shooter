@@ -43,6 +43,7 @@ function update(dt) {
         d.vx = rnd(-40, 40); d.met = !metal; if (!metal) d.hp = 16 * hpMult(); g.deb.push(d);
       }
     }
+    if (g.krT > 0 && (g.krT -= dt) <= 0) { kreideOeffnen(); return; }
     if (g.between > 0) { g.between -= dt; if (g.between <= 0) startWave(); }
     else if (g.queue.length) {
       g.spawnT -= dt;
@@ -56,6 +57,7 @@ function update(dt) {
       g.between = (g.fast ? 0.9 : 2.4) + REWARD_T * Math.min(g.msgQ.filter(m => m.pause).length, g.fast ? 1 : 2);
       if (g.wave % 5 === 0 || g.wave === 2) { g.cardsPending = 1.1; g.between = Math.max(g.between, 1.6); }
       snapRun('end');
+      if (kreideFaellig()) { g.krT = 1.3; g.between = Math.max(g.between, 1.8); }
     }
     g.debrisT -= dt;
     if (g.debrisT <= 0) {

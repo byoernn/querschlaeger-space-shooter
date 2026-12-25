@@ -36,6 +36,8 @@ const ACH = [
   { id: 'c50', k: 'comboMax', n: 50, cr: 400 },
   { id: 'tr100', k: 'trick', n: 100, cr: 300 },
   { id: 'fr20', k: 'frachter', n: 20, cr: 350 },
+  { id: 'kr1', k: 'kreide', n: 1, cr: 200 },
+  { id: 'kr30', k: 'kreideSterne', n: 30, cr: 500 },
 ];
 const RANK_NAMES = ['', '', '', '', '', '', '', ''];
 const rankTitle = r => RANK_NAMES[Math.min(RANK_NAMES.length - 1, Math.floor((r - 1) / 3))];

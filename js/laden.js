@@ -6,7 +6,7 @@
   document.getElementById('ladeneu').addEventListener('click', function () { location.reload(); });
   Promise.all(['de', 'en'].map(function (l) { return fetch('lang/' + l + '.json').then(function (r) { if (!r.ok) throw new Error('lang ' + r.status); return r.json(); }); })).then(function (c) {
     window.QS_LANG = { de: c[0], en: c[1] };
-    var files = ['grundlagen', 'spielstand', 'ton', 'flug', 'aktualisieren', 'kulisse', 'figuren', 'zeichnen', 'ablauf', 'hangar', 'fortschritt', 'start'], n = files.length;
+    var files = ['grundlagen', 'kreide-regeln', 'spielstand', 'ton', 'flug', 'aktualisieren', 'kulisse', 'figuren', 'zeichnen', 'ablauf', 'hangar', 'fortschritt', 'kreide-bild', 'kreide', 'start'], n = files.length;
     files.forEach(function (f) {
       var s = document.createElement('script'); s.src = 'js/' + f + '.js'; s.async = false; s.onerror = show;
       s.onload = function () { if (!--n) { clearTimeout(t); fail.hidden = true; } };

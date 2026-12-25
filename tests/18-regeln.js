@@ -10,7 +10,7 @@ function spiel() {
     document: leer, navigator: { language: 'de' }, location: { hostname: 'localhost', search: '', protocol: 'http:' }, getComputedStyle: () => ({}), innerWidth: 390, innerHeight: 844, devicePixelRatio: 1,
     localStorage: { getItem: k => ablage[k] ?? null, setItem: (k, v) => { ablage[k] = v; }, removeItem: k => { delete ablage[k]; } }, addEventListener() {}, matchMedia: () => ({ matches: false }), Image: leer, Path2D: leer });
   c.window = c; c.QS_LANG = { de: JSON.parse(lies('lang/de.json')), en: JSON.parse(lies('lang/en.json')) };
-  vm.runInContext(['grundlagen', 'spielstand', 'ton', 'flug'].map(f => lies(`js/${f}.js`)).join('\n;'), c);
+  vm.runInContext(['grundlagen', 'kreide-regeln', 'spielstand', 'ton', 'flug'].map(f => lies(`js/${f}.js`)).join('\n;'), c);
   return code => vm.runInContext(code, c);
 }
 
