@@ -19,6 +19,7 @@ function sharpCheck(raw) {
 function frame(now) {
   const last0 = last, dt = Math.min(0.033, (now - last) / 1000); last = now;
   try {
+    zurueckPruefen();
     if (state !== bandSt) { bandSt = state; diagBand(); }
     if (state === 'play' && G) { sharpCheck((now - last0) / 1000); const sl = G.slow > 0 ? 0.35 : 1; G.slow = Math.max(0, G.slow - dt); update(dt * sl); hud(); if (G.dg) diagFrame(dt, (now - last0) / 1000); }
     if (state === 'kreide') { sharpCheck((now - last0) / 1000); krFrame(dt); } else { if (cv.style.transform) cv.style.transform = ''; render(state === 'pause' || state === 'cards' ? 0 : dt); }

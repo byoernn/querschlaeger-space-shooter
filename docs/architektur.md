@@ -85,6 +85,7 @@ Nicht Teil des Systems: Konten, Cloud-Speicher, Online-Partien, Bestenlisten.
 | `lang/de.json`, `lang/en.json` | Sprachkataloge: alle Spieltexte, Tabellentexte und (nur Englisch) HTML-Texte |
 | `cloudflare/index-route.js`, `wrangler.toml` | Worker: liefert `index.html` für `/`, leitet `POST /api/v1/diag` an `truegames-diag` weiter |
 | `tg-diag.js` | Kopie von `createDiag()`, `saveFile()` und `openFile()` aus truegames-core 0.8.1, ohne Build zu einem Skript zusammengefügt. Nicht von Hand ändern. |
+| `tg-navigation.js`, `js/zurueck.js` | Kopie von `createNavigation()` aus truegames-core 0.13.0 und ihr Einsatz: Die Zurück-Taste pausiert den Flug (Kern, Kapitel 8.12) |
 | `sw.js` | Service Worker mit Dateiliste, Fingerabdrücken und Cache-Name |
 | `tools/sw-hashes.mjs` | schreibt und prüft die Fingerabdrücke in `sw.js`, vergleicht mit `--live` die Live-Adresse |
 | `manifest.json`, `manifest-en.json` | PWA-Manifest auf Deutsch und Englisch |

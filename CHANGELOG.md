@@ -2,6 +2,11 @@
 
 Was sich für die Spielenden ändert. Die Version steht in `version.txt`.
 
+## 0.28.0 – 26.12.2026
+
+- Zurück-Taste des Handys: Im Flug und in der Kreidedimension pausiert sie das Spiel, vom Ergebnis führt sie in den Hangar. Erst im Hangar oder in der Pause verlässt sie das Spiel. Ein offener Flug bleibt gespeichert.
+- Sicherer aktualisieren: Das Spiel übernimmt eine neue Version nur, wenn alle Dateien zusammenpassen.
+
 ## 0.27.0 – 25.12.2026
 
 - Neu: die Kreidedimension. Nach Welle 11 verschluckt dich ein Schwarzes Loch. Zeichne mit gezielten Schüssen Sternbilder und finde mit Stummel nach Hause.

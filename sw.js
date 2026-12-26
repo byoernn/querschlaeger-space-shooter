@@ -1,16 +1,16 @@
 // Eigene Dateien zuerst aus dem Cache: Das Spiel startet auch bei hängendem Netz sofort.
 // Neue Versionen lädt der Browser im Hintergrund. js/fortschritt.js lädt die Seite danach im Hangar neu.
 const PREFIX = 'querschlaeger-';
-const CACHE = PREFIX + 'v0.27.0'; // gleich wie version.txt
-const FILES = ['./', 'index.html', 'js/sprache.js', 'js/laden.js', 'js/grundlagen.js', 'js/spielstand.js', 'js/ton.js', 'js/flug.js', 'js/aktualisieren.js', 'js/kulisse.js', 'js/figuren.js', 'js/zeichnen.js', 'js/ablauf.js', 'js/hangar.js', 'js/fortschritt.js', 'js/kreide-regeln.js', 'js/kreide-bild.js', 'js/kreide.js', 'js/start.js', 'tg-diag.js', 'lang/de.json', 'lang/en.json', 'manifest.json', 'manifest-en.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/chakra-petch-latin-500-normal.woff2', 'fonts/chakra-petch-latin-700-normal.woff2', 'fonts/qs-kreide-700.woff2'];
+const CACHE = PREFIX + 'v0.28.0'; // gleich wie version.txt
+const FILES = ['./', 'index.html', 'js/sprache.js', 'js/laden.js', 'js/grundlagen.js', 'js/spielstand.js', 'js/ton.js', 'js/flug.js', 'js/aktualisieren.js', 'js/kulisse.js', 'js/figuren.js', 'js/zeichnen.js', 'js/ablauf.js', 'js/hangar.js', 'js/fortschritt.js', 'js/kreide-regeln.js', 'js/kreide-bild.js', 'js/kreide.js', 'js/zurueck.js', 'js/start.js', 'tg-diag.js', 'tg-navigation.js', 'lang/de.json', 'lang/en.json', 'manifest.json', 'manifest-en.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/chakra-petch-latin-500-normal.woff2', 'fonts/chakra-petch-latin-700-normal.woff2', 'fonts/qs-kreide-700.woff2'];
 // Fingerabdrücke der Dateien, erzeugt mit node tools/sw-hashes.mjs
 const HASHES = {
-  "./": 'd3a330545979a43a',
-  "index.html": 'd3a330545979a43a',
+  "./": '0ab1d7697a0d701d',
+  "index.html": '0ab1d7697a0d701d',
   "js/sprache.js": '307f85fa220faba6',
-  "js/laden.js": '5e993acde0ce614e',
+  "js/laden.js": '53f5fd442abbe56f',
   "js/grundlagen.js": 'ce0ab990961de8b9',
-  "js/spielstand.js": 'ad90fff2ae3c3426',
+  "js/spielstand.js": '80263bda4a1bdaec',
   "js/ton.js": '3c4ac1fd9d8d7ae1',
   "js/flug.js": '76787b193220d711',
   "js/aktualisieren.js": 'c018b1ef0559f1de',
@@ -23,8 +23,10 @@ const HASHES = {
   "js/kreide-regeln.js": '6bbf9f19a0f78531',
   "js/kreide-bild.js": '1b136de843d7bda3',
   "js/kreide.js": '2e6f66cb8585990e',
-  "js/start.js": '08533b542ee14e4b',
+  "js/zurueck.js": 'f06fec595b07cb01',
+  "js/start.js": '68b1d5ff6ac4e8ea',
   "tg-diag.js": 'bc9628ad0d6a2b19',
+  "tg-navigation.js": '9db395ee0332f3cc',
   "lang/de.json": '5b3606f114926dba',
   "lang/en.json": 'd488fc67d0e4540f',
   "manifest.json": 'aacb42b812a82fb8',
