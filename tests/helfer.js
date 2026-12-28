@@ -39,6 +39,18 @@ async function seite(browser, url, { locale = 'de-DE', save, query = '?debug', d
   return { p, ctx, errs };
 }
 
+/**
+ * Lädt mitten im Spiel neu. Wartet vorher, bis js/zurueck.js den Verlauf aufgeräumt hat:
+ * Ein history.go() des Spiels bricht ein gleichzeitiges Neuladen ab (net::ERR_ABORTED).
+ */
+async function neuLaden(p) {
+  await p.waitForFunction(() => {
+    const ebene = state === 'play' && G && !G.dead || state === 'kreide' && document.getElementById('krCard').hidden || state === 'over';
+    return history.state.nav.length === (ebene ? 2 : 1);
+  }, null, { timeout: 5000 });
+  await p.reload(); await p.waitForTimeout(400);
+}
+
 const warte = (ms) => new Promise(r => setTimeout(r, ms));
 
-module.exports = { startServer, seite, heute, warte };
+module.exports = { startServer, seite, heute, neuLaden, warte };

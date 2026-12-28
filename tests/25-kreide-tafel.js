@@ -1,6 +1,6 @@
 // Kreidedimension, später: Wahl im Flug, Belohnung, Kreidetafel im Hangar, Zeichenzeit, Feldprüfung, kleine Bildschirme, Zielmodus „Direkt“.
 const assert = require('assert/strict');
-const { seite, heute } = require('./helfer');
+const { seite, heute, neuLaden } = require('./helfer');
 const SAVE = { tut: 1, best: 20, runs: 6, credits: 100, daily: { last: heute(), streak: 1 } }, V = { viewport: { width: 390, height: 844 } };
 const kreide = k => ({ ...SAVE, kreide: { gesehen: 1, raum: 0, fertig: 0, w: {}, lauf: null, ...k } });
 
@@ -8,11 +8,11 @@ module.exports = async ({ browser, url, out }) => {
   // Spätere Begegnung: fragt, zwei Bilder, Belohnung Hülle
   const q = await seite(browser, url, { save: { ...kreide({ raum: 5, fertig: 1, w: { drachen: 3 } }), shape: 'kreide', owned: { shape: ['pfeil', 'kreide'], color: ['eis'] } }, ...V }), z = f => q.p.waitForFunction(new Function('return (' + f + ')'), null, { timeout: 12000 });
   await q.p.tap('#start'); await q.p.evaluate(() => { __dbg.setWave(17); }); await z('G.wave === 17'); await q.p.evaluate(() => { G.queue = []; G.en = []; G.hull = 30; G.credits = 0; }); await z("state === 'kreide' && !document.getElementById('krCard').hidden");
-  await q.p.reload(); await q.p.waitForTimeout(400); await q.p.tap('#contGo'); await z("state === 'kreide' && !document.getElementById('krCard').hidden"); // Frage übersteht das Neuladen
+  await neuLaden(q.p); await q.p.tap('#contGo'); await z("state === 'kreide' && !document.getElementById('krCard').hidden"); // Frage übersteht das Neuladen
   await q.p.waitForTimeout(500); await q.p.screenshot({ path: out + '/24-frage.png' }); await q.p.locator('#krCardB .main').tap(); await z("K.ph === 'text'"); await q.p.waitForTimeout(300); await q.p.tap('#krSay');
   for (const n of [0, 1]) { await q.p.waitForFunction(n => K.pos === n && K.ph === 'spiel', n, { timeout: 9000 }); await q.p.evaluate(() => { K.R.s.forEach(s => { s.an = true; }); K.R.ende = 0.01; KR_MELD.fertig(); }); }
   await z("K && K.ph === 'heim' && !document.getElementById('krCard').hidden");
-  await q.p.reload(); await q.p.waitForTimeout(400); await q.p.tap('#contGo'); await z("state === 'kreide' && !document.getElementById('krCard').hidden"); // Belohnung geht beim Neuladen nicht verloren
+  await neuLaden(q.p); await q.p.tap('#contGo'); await z("state === 'kreide' && !document.getElementById('krCard').hidden"); // Belohnung geht beim Neuladen nicht verloren
   await q.p.waitForTimeout(450); await q.p.locator('#krCardB .ghost').tap(); await z("state === 'play'"); const g = await q.p.evaluate(() => [G.hull, G.credits, G.st.hull, save.run.credits, save.kreide.lauf]);
   assert.equal(g[0], 30 + g[2] * 0.4); assert.ok(g[1] >= 182 && g[3] === g[1], 'Credits: ' + g); assert.equal(g[4], null); await q.p.waitForTimeout(600); await q.p.screenshot({ path: out + '/24-begleiter.png' });
   // Kreidetafel: Übung starten, Tab und Sperren; Zeichenzeit je Raum

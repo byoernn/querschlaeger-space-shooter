@@ -265,7 +265,12 @@ $('installBtn').addEventListener('click', async () => {
 });
 // Neue Version: übernimmt sofort und lädt die Seite einmal neu, aber nur im Hangar, nie im Flug oder über einem Fenster
 let swNeu = false;
-function swReload() { if (swNeu && state === 'menu' && !$('hangar').hidden && $('daily').hidden && $('cont').hidden) { swNeu = false; location.reload(); } }
+// Kommt der Hangar gerade erst (vom Ergebnis), räumt js/zurueck.js noch den Verlauf auf. Das bräche ein Neuladen ab, darum erst danach.
+function swReload() {
+  if (!swNeu || state !== 'menu' || $('hangar').hidden || !$('daily').hidden || !$('cont').hidden) return;
+  if (history.state && history.state.nav && history.state.nav.length > 1) { addEventListener('popstate', swReload, { once: true }); return; }
+  swNeu = false; location.reload();
+}
 try {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     let known = !!navigator.serviceWorker.controller; // beim ersten Besuch gibt es keine alte Version

@@ -1,6 +1,6 @@
 // Kreidedimension, erster Besuch: Einstieg im Flug, Touch, Abbruch, Fehlversuche, Pause, Neuladen, Überspringen.
 const assert = require('assert/strict');
-const { seite, heute } = require('./helfer');
+const { seite, heute, neuLaden } = require('./helfer');
 const SAVE = { tut: 1, best: 20, runs: 6, credits: 100, daily: { last: heute(), streak: 1 } }, V = { viewport: { width: 390, height: 844 } };
 
 module.exports = async ({ browser, url, out }) => {
@@ -28,7 +28,7 @@ module.exports = async ({ browser, url, out }) => {
   assert.equal(await p.evaluate(() => K.R.schuesse), 5); await zu('K.R.ende > 1.2'); await p.screenshot({ path: out + '/24-drachen.png' });
   assert.deepEqual(await p.evaluate(() => [save.kreide.raum, save.kreide.w.drachen]), [1, 3]); await zu("K.ph === 'text'");
   // Neuladen: Mission geht in Raum 2 weiter
-  await p.reload(); await p.waitForTimeout(400); await p.tap('#contGo'); await zu("state === 'kreide' && K.ph === 'text'"); assert.equal(await p.evaluate(() => K.pos), 1); assert.ok(await p.isVisible('#krPauseBtn'), 'Pause fehlt nach dem Loch'); await texte(); await p.waitForTimeout(700);
+  await neuLaden(p); await p.tap('#contGo'); await zu("state === 'kreide' && K.ph === 'text'"); assert.equal(await p.evaluate(() => K.pos), 1); assert.ok(await p.isVisible('#krPauseBtn'), 'Pause fehlt nach dem Loch'); await texte(); await p.waitForTimeout(700);
   // Pause bei verdecktem Fenster, nichts läuft weiter
   await p.tap('#krPauseBtn'); const t0 = await p.evaluate(() => K.R.sy); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => K.R.sy), t0, 'Pause hält den Schwamm nicht an'); await p.locator('#krCardB .main').tap();
   // Drei Fehlversuche: Hälfte bleibt, dann Hilfe, dann malt Stummel fertig, ohne Wertung
@@ -42,7 +42,7 @@ module.exports = async ({ browser, url, out }) => {
   assert.equal(await p.evaluate(() => { G.wave = 17; return kreideFaellig(); }), false); assert.equal(await p.evaluate(() => save.kreide.lauf), null);
   // Zwischenstand: Wertungssterne, Fehlschüsse und stehen gebliebene Hälfte überstehen auch zweimaliges Neuladen
   await p.evaluate(() => { save.kreide.raum = 2; kreideStart('story', 'flug', null, { sterne: 6, daneben: 5, an: 3, fehl: 1 }); });
-  for (let i = 0; i < 2; i++) { await p.reload(); await p.waitForTimeout(400); await p.tap('#contGo'); await zu("K && K.R"); }
+  for (let i = 0; i < 2; i++) { await neuLaden(p); await p.tap('#contGo'); await zu("K && K.R"); }
   assert.deepEqual(await p.evaluate(() => [K.sterne, K.R.daneben, K.R.s.filter(s => s.an).length, K.fehl]), [6, 5, 3, 1]); await texteWarten(); await zu("K.ph === 'spiel' && K.t > 0.6");
   // Finger liegt schon beim Neustart auf: Zielen geht ohne neues Aufsetzen
   { const m = await p.evaluate(() => KB.mass()), x = m.ox + 200 * m.k, y = m.oy + 700 * m.k; await p.evaluate(() => { K.R.sy = 401; }); await zu("K.ph === 'weg'"); await touch('touchStart', x, y); await zu("K.ph === 'spiel'"); await p.waitForTimeout(500); await touch('touchMove', x + 20, y); await p.waitForTimeout(100); assert.equal(await p.evaluate(() => K.zielt), 1, 'toter Finger'); await touch('touchCancel'); }
@@ -50,7 +50,7 @@ module.exports = async ({ browser, url, out }) => {
   await p.evaluate(() => { save.kreide.raum = 4; kreideStart('story', 'flug'); K.t = 2.9; }); await texteWarten(); await zu("K.ph === 'spiel'"); await p.evaluate(() => { K.R.boss.hp = 0; K.R.s.forEach(s => { s.an = true; }); K.R.ende = 0.01; KR_MELD.fertig(); });
   assert.deepEqual(await p.evaluate(() => [save.kreide.fertig, save.kreide.raum, save.kreide.lauf.art, save.owned.shape.includes('kreide')]), [1, 5, 'lohn', true]);
   await zu("K.ph === 'text'"); await p.tap('#krSkip'); /* ein Tipp genügt, die Belohnung ist sicher */ await zu("!document.getElementById('krCard').hidden"); await p.waitForTimeout(500); await p.screenshot({ path: out + '/24-heim.png' });
-  const c0 = await p.evaluate(() => [save.credits, save.run.credits, krPreis(save.run.wave, save.kreide.lauf.sterne)]); await p.reload(); await p.waitForTimeout(400); await p.tap('#contEnd'); await p.waitForTimeout(200);
+  const c0 = await p.evaluate(() => [save.credits, save.run.credits, krPreis(save.run.wave, save.kreide.lauf.sterne)]); await neuLaden(p); await p.tap('#contEnd'); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => save.credits), c0[0] + c0[1] + c0[2]); assert.equal(await p.evaluate(() => save.kreide.lauf), null);
   assert.deepEqual(errs, []); await ctx.close();
 };

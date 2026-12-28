@@ -1,10 +1,9 @@
 // Zwischenstand: Neuladen im Flug verliert nichts. Fortsetzen, Abrechnen, offene Modulwahl, zerstörtes Schiff.
 const assert = require('assert/strict');
-const { seite, heute } = require('./helfer');
+const { seite, heute, neuLaden: neu } = require('./helfer');
 
 const SAVE = { tut: 1, credits: 50, best: 3, runs: 2, xp: 0, daily: { last: heute(), streak: 1 } };
 const stand = p => p.evaluate(() => JSON.parse(localStorage.getItem('querschlaeger.v1')));
-const neu = async p => { await p.reload(); await p.waitForTimeout(400); };
 const offen = (p, id) => p.evaluate(i => !document.getElementById(i).hidden, id);
 // Welle n starten; setWave setzt nur den Zähler
 const welle = async (p, n) => { await p.evaluate(n => { __dbg.setWave(n); }, n); await p.waitForFunction(n => __dbg.G().wave === n && __dbg.G().queue.length, n); };

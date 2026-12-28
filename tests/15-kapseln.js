@@ -1,6 +1,6 @@
 // Modul-Kapseln: höchstens 1 je Sektor, auch nach Neuladen und Fortsetzen; im nächsten Sektor wieder eine.
 const assert = require('assert/strict');
-const { seite, heute } = require('./helfer');
+const { seite, heute, neuLaden } = require('./helfer');
 
 module.exports = async ({ browser, url }) => {
   const { p, ctx, errs } = await seite(browser, url, { save: { tut: 1, best: 3, runs: 2, credits: 0, daily: { last: heute(), streak: 1 } } });
@@ -9,7 +9,7 @@ module.exports = async ({ browser, url }) => {
   const welle = async n => { await p.evaluate(n => __dbg.setWave(n), n); await p.waitForFunction(n => G.wave === n && G.queue.length, n); };
   await p.tap('#start'); await welle(4);
   assert.equal(await module_(), 1); assert.equal(await module_(), 0);
-  await welle(5); await p.reload(); await p.waitForTimeout(400); await p.tap('#contGo'); await p.waitForFunction(() => G.wave === 5);
+  await welle(5); await neuLaden(p); await p.tap('#contGo'); await p.waitForFunction(() => G.wave === 5);
   assert.equal(await module_(), 0, 'Deckel nach dem Fortsetzen verloren');
   await welle(11); assert.equal(await module_(), 1);
   assert.deepEqual(errs, []); await ctx.close();

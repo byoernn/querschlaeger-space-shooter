@@ -2,6 +2,10 @@
 
 Was sich für die Spielenden ändert. Die Version steht in `version.txt`.
 
+## 0.28.2 – 28.12.2026
+
+- Behoben: Nach einem Update lud das Spiel bei der Rückkehr vom Ergebnis in den Hangar oft nicht neu. Die neue Version kam dann erst beim nächsten Start.
+
 ## 0.28.1 – 28.12.2026
 
 - Kopien aus truegames-core auf 0.14.0 angehoben. Am Spiel ändert sich nichts.
