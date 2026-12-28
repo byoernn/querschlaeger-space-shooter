@@ -1,4 +1,4 @@
-// Kopie von createNavigation() aus byoernn/truegames-core 0.13.0 (Commit 261e146), Datei src/client/navigation.js,
+// Kopie von createNavigation() aus byoernn/truegames-core 0.14.0 (Commit ec355a1), Datei src/client/navigation.js,
 // ohne Build-Schritt als klassisches Skript. Nicht hier ändern: Änderungen im Kern machen und die Kopie neu erzeugen.
 // Stellt window.TGNavigation = { createNavigation } bereit.
 (function () {

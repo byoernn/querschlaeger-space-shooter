@@ -1,10 +1,10 @@
-// Kopie von createDiag(), saveFile() und openFile() aus byoernn/truegames-core 0.8.1 (Commit ded14f6), Dateien
+// Kopie von createDiag(), saveFile() und openFile() aus byoernn/truegames-core 0.14.0 (Commit ec355a1), Dateien
 // src/shared/diag.js, src/client/files.js und src/client/diag.js, ohne Build-Schritt zu einem Skript zusammengefügt.
 // Nicht hier ändern: Änderungen im Kern machen und die Kopie neu erzeugen (docs/architektur.md, Kapitel 8).
 // Stellt window.TGDiag = { createDiag, redact, saveFile, openFile, CORE_VERSION } bereit.
 (function () {
 'use strict';
-const CORE_VERSION = '0.8.1';
+const CORE_VERSION = '0.14.0';
 // Diagnose (docs/diagnose.md): Datenmodell, Schwärzung und Prüfung als reine Funktionen.
 // Client (createDiag) und Collector (truegames-diag) nutzen dieselben Regeln.
 
