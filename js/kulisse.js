@@ -22,6 +22,11 @@ const KUL = {
       const m = [rnd(-0.2, 0.2) * r, rnd(-0.2, 0.2) * r];
       put(near ? (i % 2 ? rnd(0, 0.16) : rnd(0.84, 1)) * w : rnd(0, w), (i + rnd(0.2, 0.8)) / (near ? 5 : 13) * h, r, () => {
         poly(c, p); kulBody(c, '#0c0a1c', '#8a7dff', near ? 0.5 : 0.4);
+        for (let j=0;j<n;j++) {
+          poly(c,[m,p[j],p[(j+1)%n]]);
+          c.fillStyle = ['#19192f','#13152b','#211d39','#302649','#443a69','#55497b','#302952','#252140'][j];
+          c.fill();
+        }
         c.beginPath(); for (const j of [0, 2, 5]) { c.moveTo(m[0], m[1]); c.lineTo(p[j][0], p[j][1]); } glow(c, '#8a7dff', 0.2, 0.7);
       });
     }

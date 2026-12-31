@@ -2,6 +2,14 @@
 
 Was sich für die Spielenden ändert. Die Version steht in `version.txt`.
 
+## 0.28.4 – 31.12.2026
+
+- Klare Flügelkonturen und eine flache Geschützhalterung machen die Schussrichtung auch auf kleinen Bildschirmen sichtbar.
+
+## 0.28.3 – 30.12.2026
+
+- Sechs neue Schiffsrümpfe mit wählbarer Neonlackierung, drei neu gezeichnete Gegner, leuchtende Banden, facettierte Asteroiden und leuchtende Planeten am Sektorrand.
+
 ## 0.28.2 – 28.12.2026
 
 - Behoben: Nach einem Update lud das Spiel bei der Rückkehr vom Ergebnis in den Hangar oft nicht neu. Die neue Version kam dann erst beim nächsten Start.

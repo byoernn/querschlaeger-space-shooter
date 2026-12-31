@@ -360,7 +360,7 @@ function drawPreview(t) {
   const w = Math.round(r.width * d), h = Math.round(r.height * d);
   if (prev.width !== w || prev.height !== h) { prev.width = w; prev.height = h; }
   pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.clearRect(0, 0, w, h);
-  const cx = w / 2, cy = h * 0.55, sc = Math.min(w, h) / 90;
+  const cx = w / 2, cy = h * 0.55, sc = Math.min(w, h) / 76;
   const co = colorOf();
   const gr = pctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(w, h) * 0.5);
   gr.addColorStop(0, co.a + '40'); gr.addColorStop(1, co.a + '00');

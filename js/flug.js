@@ -37,6 +37,40 @@ function nebOf(i) {
     g.addColorStop(0, col + '66'); g.addColorStop(1, col + '00');
     c.fillStyle = g; c.fillRect(0, 0, neb.width, neb.height);
   }
+  // Staubband und Gegenlicht im vorhandenen Sektorpuffer.
+  const w = neb.width, h = neb.height, tone = SECTORS[i].star;
+  let seed = 113 + i;
+  const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  for (let j = 0; j < 340; j++) {
+    const u = rand(), x = u * w, y = h * (.52 - u * .34 + .07 * Math.sin(u*8+i) + (rand()+rand()-1)*.18);
+    const r = (rand()**3 * .19 + .01) * Math.min(w,h);
+    const g = c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0, j%4 ? SECTORS[i].neb[0][0] : tone);
+    g.addColorStop(1,'transparent');
+    c.globalAlpha = .038;
+    c.fillStyle = g; c.fillRect(x-r,y-r,2*r,2*r);
+    c.fillStyle = tone; c.globalAlpha = rand()*.5; c.fillRect(x,y,.65,.65);
+  }
+  c.restore();
+  if (SECTORS[i].amb !== 'hole') {
+    // Planet am Bildrand, die Flugbahn bleibt dunkel.
+    const r = Math.min(w,h)*.34, x = i%2 ? w*.05 : w*.95, y = h*.26;
+    c.save(); c.translate(x,y);
+    if (i%2) c.scale(-1,1);
+    const rim = c.createRadialGradient(r*.22,r*.22,0,r*.22,r*.22,r*1.35);
+    rim.addColorStop(0,'#090d21'); rim.addColorStop(.79,'#101937');
+    rim.addColorStop(.9,SECTORS[i].neb[0][0]); rim.addColorStop(1,tone);
+    c.shadowBlur = 12; c.shadowColor = tone; c.globalAlpha = .72;
+    c.fillStyle = rim; c.beginPath(); c.arc(0,0,r,0,TAU); c.fill();
+    c.shadowBlur = 0; c.clip(); c.rotate(-.32);
+    for (let j=0;j<52;j++) {
+      c.fillStyle = j%3 ? tone : '#04051b'; c.globalAlpha = rand()*.09;
+      c.beginPath(); c.ellipse((rand()-.5)*r,(rand()*2-1)*r,rand()*r,rand()*r*.045,0,0,TAU); c.fill();
+    }
+    c.restore();
+  }
   return neb;
 }
 function setSector(i) {

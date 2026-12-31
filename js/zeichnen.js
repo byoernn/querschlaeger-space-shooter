@@ -23,36 +23,59 @@ function drawTier(c, tier, co, wx, ey) {
     c.restore();
   }
 }
+// Gegner bleiben im Atlas. Die Spielerschiffe folgen direkt ihren Rumpfkonturen.
+const fleet = typeof Image === 'undefined' ? null : new Image();
+if (fleet) fleet.src = 'fleet.webp';
+
 function drawShip(c, x, y, sc, shId, coId, aim, t, tier) {
   const sh = shapeOf(shId), co = COLORS.find(k => k.id === coId) || COLORS[0];
+  const span = Math.max(...sh.pts.map(p => p[0])), tip = sh.pts[0][1];
   c.save(); c.translate(x, y); c.scale(sc, sc);
   c.globalCompositeOperation = 'lighter';
   for (const ex of sh.eng) {
-    const fl = 12 + Math.sin(t * 40 + ex) * 3 + Math.random() * 4;
-    const gr = c.createLinearGradient(0, sh.ey - 2, 0, sh.ey + fl);
-    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.3, co.a); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = gr; c.beginPath(); c.moveTo(ex - 4.5, sh.ey - 2); c.lineTo(ex + 4.5, sh.ey - 2); c.lineTo(ex, sh.ey + fl); c.closePath(); c.fill();
+    const fl = 13 + Math.sin(t * 40 + ex) * 2;
+    const gr = c.createLinearGradient(0, sh.ey - 4, 0, sh.ey + fl);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(.38, co.a); gr.addColorStop(1, co.a+'00');
+    c.fillStyle = gr;
+    poly(c, [[ex-4,sh.ey-5],[ex+4,sh.ey-5],[ex,sh.ey+fl]]); c.fill();
   }
   c.globalCompositeOperation = 'source-over';
-  if (tier) drawTier(c, tier, co, Math.max(...sh.pts.map(p => p[0])), sh.ey);
-  const gr = c.createLinearGradient(0, -30, 0, 22);
-  gr.addColorStop(0, co.a); gr.addColorStop(1, co.b);
+  if (tier) drawTier(c, tier, co, span, sh.ey);
   if (sh.kreide) { KB.rumpf(c, sh.pts, co.a); c.restore(); return; }
-  poly(c, sh.pts); c.fillStyle = gr; c.fill();
-  c.lineWidth = 1.4; c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineJoin = 'round'; c.stroke();
-  if (tier >= 3) { c.globalCompositeOperation = 'lighter'; c.lineWidth = 5; c.strokeStyle = co.a + '55'; c.stroke(); c.globalCompositeOperation = 'source-over'; }
-  // Schattierung der Platten
-  c.save(); poly(c, sh.pts); c.clip();
-  c.fillStyle = 'rgba(5,8,19,.28)'; c.fillRect(0, -40, 40, 80);
+  c.lineJoin = 'round';
+  poly(c,sh.pts); fs(c,'#122443','#08142a',2);
+  c.save(); c.clip();
+  // Zwei gefaltete Tragflächen, eine Lichtkante je Seite.
+  for (const side of [-1,1]) {
+    c.save(); c.scale(side,1);
+    const panel = c.createLinearGradient(3,-9,span,11);
+    panel.addColorStop(0,side<0?'#94b6dc':'#6483b0');
+    panel.addColorStop(.65,side<0?'#34568b':'#233b6a');
+    panel.addColorStop(1,'#0c1530');
+    poly(c,[[0,tip],[span,tip],[span,sh.ey],[0,0]]);
+    c.fillStyle=panel; c.fill();
+    const end = sh.pts.find(p=>p[0]===span)[1];
+    poly(c,[[4,-7],[span,end-2],[span,end+1],[5,-3]]);
+    c.fillStyle=co.a; c.fill();
+    poly(c,[[0,tip],[5,-7],[5,7],[0,sh.ey-2]]);
+    c.fillStyle=side<0?'#deedff':'#8ba8c9'; c.fill();
+    c.restore();
+  }
   c.restore();
-  // Cockpit
-  c.fillStyle = '#0a1026'; c.beginPath(); c.ellipse(0, -14, 3, 5.5, 0, 0, TAU); c.fill();
-  c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(-0.9, -15.5, 1, 2.4, 0, 0, TAU); c.fill();
-  // Geschützturm
-  c.translate(0, 5); c.rotate(aim + PI / 2);
-  c.fillStyle = '#e6eeff'; c.fillRect(-2.6, -24, 5.2, 20);
-  c.fillStyle = co.a; c.fillRect(-2.6, -25, 5.2, 3);
-  c.beginPath(); c.arc(0, 0, 7, 0, TAU); c.fillStyle = '#0d1430'; c.fill(); c.lineWidth = 2; c.strokeStyle = co.a; c.stroke();
+  poly(c,sh.pts); c.strokeStyle=co.a; c.lineWidth=.85; c.stroke();
+  poly(c,[[0,tip+6],[3,-8],[0,-5],[-3,-8]]);
+  c.fillStyle='#0a2243'; c.fill();
+  // Niedrige drehbare Lafette. Die helle Mündung markiert die Schussrichtung.
+  c.rotate(aim + PI / 2);
+  poly(c,[[-2,-3],[-1.6,-19],[1.6,-19],[2,-3]]);
+  fs(c,'#91b3da','#08152c',1);
+  c.fillStyle='#eefcff'; c.fillRect(-1.3,-18,1,14);
+  c.fillStyle=co.a; c.fillRect(-1.9,-20,3.8,3);
+  poly(c,[[-4,2],[-2.8,-5],[2.8,-5],[4,2],[0,5]]);
+  fs(c,'#264067','#08152c',1);
+  poly(c,[[-3,2],[-2,-4],[0,-4],[0,4]]);
+  c.fillStyle='#678ab5'; c.fill();
+  c.fillStyle=co.a; c.fillRect(-1.6,-2,3.2,1.4);
   c.restore();
 }
 
@@ -60,7 +83,17 @@ function drawEnemy(e) {
   const c = ctx, r = e.r;
   c.save(); c.translate(e.x, e.y);
   const toShip = Math.atan2(ship.y - e.y, ship.x - e.x);
-  if (FIG.kennt(e.type)) {
+  const variant = {drohne:0,jaeger:1,panzer:2}[e.type];
+  if (variant !== undefined && fleet?.naturalWidth) {
+    c.save();
+    if (e.type === 'jaeger' && e.zig) c.rotate(Math.cos(e.t * 3.5 + e.ph) * .35);
+    const unit = fleet.naturalHeight;
+    c.drawImage(fleet,variant*unit,0,unit,unit, -1.13*r, -1.13*r, 2.26*r, 2.26*r);
+    c.globalCompositeOperation = 'lighter';
+    c.fillStyle = e.col;
+    c.beginPath(); c.arc(0, r*.08, r*(.13+.035*Math.sin((e.t||0)*8)),0,TAU); c.fill();
+    c.restore();
+  } else if (FIG.kennt(e.type)) {
     c.save();
     if (e.type === 'jaeger' && e.zig) c.rotate(Math.cos(e.t * 3.5 + e.ph) * 0.35);
     // Der Wächter dreht sich mit seinem Schild, der Kristall startet je Bruchstück anders
@@ -229,6 +262,12 @@ function render(dt) {
     gr.addColorStop(0, co.a + '55'); gr.addColorStop(1, co.a + '00');
     c.fillStyle = gr; c.fillRect(x ? x - 14 : 0, 0, 14, H);
     c.fillStyle = co.a + '99'; c.fillRect(x ? x - 1.5 : 0, 0, 1.5, H);
+    // Segmentierte Neonbande mit Weißkern und violetter Gegenfarbe.
+    for (let y=0;y<H;y+=100) {
+      c.fillStyle = '#ab50ff88'; c.fillRect(x ? x-4 : 0,y+18,4,62);
+      c.fillStyle = co.a; c.fillRect(x ? x-3 : 1,y+27,2,46);
+      c.fillStyle = '#edffff'; c.fillRect(x ? x-2 : 1,y+32,1,36);
+    }
     // Visierpunkte wie an der Bande eines Billardtischs
     c.fillStyle = co.a + 'cc'; for (let y = 50; y < H; y += 100) { const q = x ? x - 7 : 7; c.beginPath(); c.moveTo(q, y - 6); c.lineTo(q + 3.5, y); c.lineTo(q, y + 6); c.lineTo(q - 3.5, y); c.fill(); }
   }
@@ -293,7 +332,8 @@ function render(dt) {
       c.fillStyle = '#fff'; c.beginPath(); c.arc(b.x - 1.5, b.y - 1.5, r * 0.35, 0, TAU); c.fill(); continue;
     }
     const tl = k === 'lanze' ? 0.045 : 0.025, tx = b.x - b.vx * tl, ty = b.y - b.vy * tl;
-    c.strokeStyle = col + '66'; c.lineWidth = (k === 'lanze' ? 5 : 6) + g.tier; c.beginPath(); c.moveTo(tx, ty); c.lineTo(b.x, b.y); c.stroke();
+    c.strokeStyle = col + '26'; c.lineWidth = 12; c.beginPath(); c.moveTo(tx, ty); c.lineTo(b.x, b.y); c.stroke();
+    c.strokeStyle = col + 'a0'; c.lineWidth = (k === 'lanze' ? 5 : 6) + g.tier; c.beginPath(); c.moveTo(tx, ty); c.lineTo(b.x, b.y); c.stroke();
     c.strokeStyle = '#ffffff'; c.lineWidth = 2 + g.tier * 0.4; c.beginPath(); c.moveTo(tx, ty); c.lineTo(b.x, b.y); c.stroke();
   }
   c.globalAlpha = 1; c.lineCap = 'butt'; c.globalCompositeOperation = 'source-over';
