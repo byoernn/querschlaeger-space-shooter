@@ -57,7 +57,7 @@ function cmdTab() {
   }).join('');
   return h;
 }
-let jumpArm = false;
+let jumpArm = false, jumpT = 0;
 const eqNew = () => save.pilots.length > (save.seen.eqPilots | 1) || save.parts.length > (save.seen.eqParts | 0);
 function eqRow(name, info, pro, con, btn, extra) {
   return `<div class="row"><div class="ri"><div class="rh"><b>${name}</b></div><p>${info}</p><p class="val"><em>${pro}</em>${con ? ' · <span class="con">' + con + '</span>' : ''}</p>${extra || ''}</div><div class="btns">${btn}</div></div>`;
@@ -292,7 +292,8 @@ $('list').addEventListener('click', e => {
     if (l < pk.max && save.stars >= c) { save.stars -= c; save.perk[pk.id] = l + 1; sfx('buy'); buzz('record'); }
   } else if (d.jump) {
     if (save.best < 40) return;
-    if (!jumpArm) { jumpArm = true; b.textContent = msg('wirklich'); setTimeout(() => { jumpArm = false; if (tab === 'kommando') renderHangar(); }, 3000); return; }
+    if (!jumpArm) { jumpArm = true; jumpT = performance.now(); b.textContent = msg('wirklich'); setTimeout(() => { jumpArm = false; if (tab === 'kommando') renderHangar(); }, 3000); return; }
+    if (performance.now() - jumpT < 1000) return; // ein doppelter Tipp springt nicht
     jumpArm = false;
     const sg = starGain();
     save.stars += sg; save.starsTot += sg; save.prest++;

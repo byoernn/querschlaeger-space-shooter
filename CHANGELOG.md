@@ -2,6 +2,10 @@
 
 Was sich für die Spielenden ändert. Die Version steht in `version.txt`.
 
+## 0.28.6 – 01.01.2027
+
+- Der Sternensprung reagiert auf den zweiten Tipp erst nach einer Sekunde. Ein doppelter Tipp löst ihn nicht mehr aus.
+
 ## 0.28.5 – 01.01.2027
 
 - Behoben: Mit zwei offenen Fenstern konnte ein altes Fenster den neueren Spielstand überschreiben. Jetzt übernimmt das Fenster den neueren Stand und sagt es.

@@ -1,7 +1,7 @@
 // Eigene Dateien zuerst aus dem Cache: Das Spiel startet auch bei hängendem Netz sofort.
 // Neue Versionen lädt der Browser im Hintergrund. js/fortschritt.js lädt die Seite danach im Hangar neu.
 const PREFIX = 'querschlaeger-';
-const CACHE = PREFIX + 'v0.28.5'; // gleich wie version.txt
+const CACHE = PREFIX + 'v0.28.6'; // gleich wie version.txt
 const FILES = ['./', 'index.html', 'fleet.webp', 'js/sprache.js', 'js/laden.js', 'js/grundlagen.js', 'js/spielstand.js', 'js/ton.js', 'js/flug.js', 'js/aktualisieren.js', 'js/kulisse.js', 'js/figuren.js', 'js/zeichnen.js', 'js/ablauf.js', 'js/hangar.js', 'js/fortschritt.js', 'js/kreide-regeln.js', 'js/kreide-bild.js', 'js/kreide.js', 'js/zurueck.js', 'js/start.js', 'tg-diag.js', 'tg-navigation.js', 'lang/de.json', 'lang/en.json', 'manifest.json', 'manifest-en.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/chakra-petch-latin-500-normal.woff2', 'fonts/chakra-petch-latin-700-normal.woff2', 'fonts/qs-kreide-700.woff2'];
 // Fingerabdrücke der Dateien, erzeugt mit node tools/sw-hashes.mjs
 const HASHES = {
@@ -11,7 +11,7 @@ const HASHES = {
   "js/sprache.js": '307f85fa220faba6',
   "js/laden.js": '53f5fd442abbe56f',
   "js/grundlagen.js": 'ce0ab990961de8b9',
-  "js/spielstand.js": 'c256ae65cdd4d7d1',
+  "js/spielstand.js": '43ca54a69b0a838a',
   "js/ton.js": '3c4ac1fd9d8d7ae1',
   "js/flug.js": 'a560b72679b7cb08',
   "js/aktualisieren.js": 'c018b1ef0559f1de',
@@ -19,7 +19,7 @@ const HASHES = {
   "js/figuren.js": '1ccfac5869997972',
   "js/zeichnen.js": 'b4f8c64c76efe57f',
   "js/ablauf.js": '92ebd4ea61b46dde',
-  "js/hangar.js": 'edc0972b0a7e754e',
+  "js/hangar.js": '7aaf95ea4207681d',
   "js/fortschritt.js": '891714a8393b81e9',
   "js/kreide-regeln.js": '6bbf9f19a0f78531',
   "js/kreide-bild.js": '1b136de843d7bda3',

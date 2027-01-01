@@ -20,7 +20,11 @@ module.exports = async ({ browser, url, out }) => {
   await p.evaluate(() => document.getElementById('pauseBtn').click()); await p.waitForTimeout(100); await p.click('#quit'); await p.waitForTimeout(300);
   assert.ok(await p.evaluate(() => JSON.parse(localStorage.getItem('querschlaeger.v1')).credits) > cr0, 'Credits nach Abbruch nicht gutgeschrieben');
   await p.click('#tabs [data-t=kommando]'); await p.waitForTimeout(200);
-  await p.click('[data-jump]'); await p.click('[data-jump]'); await p.waitForTimeout(300);
+  // Doppeltipp springt nicht, erst ein zweiter Tipp nach 1 Sekunde
+  const vorher = await p.evaluate(() => save.prest);
+  await p.evaluate(() => { document.querySelector('[data-jump]').click(); document.querySelector('[data-jump]').click(); });
+  assert.equal(await p.evaluate(() => save.prest), vorher, 'Doppeltipp hat den Sternensprung ausgelöst');
+  await p.waitForTimeout(1100); await p.click('[data-jump]'); await p.waitForTimeout(300);
   await p.click('[data-perk=credit]'); await p.waitForTimeout(100);
   const sv = await p.evaluate(() => JSON.parse(localStorage.getItem('querschlaeger.v1')));
   assert.equal(sv.prest, 1, 'Sternensprung nicht ausgeführt');
