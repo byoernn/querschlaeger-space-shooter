@@ -52,6 +52,7 @@ function boot(data) {
   if (save.mis.some(m => m.done)) tab = 'missionen';
   renderHangar();
   if (!checkRun() && save.runs > 0) checkDaily(); // vor dem ersten Flug haben Credits noch keine Bedeutung
+  try { if (sessionStorage.getItem('querschlaeger.fenster')) { sessionStorage.removeItem('querschlaeger.fenster'); toast(msg('anderes_fenster'), msg('anderes_fenster_d'), '#3ef0ff', [msg('anderes_fenster')]); } } catch (e) {}
   if (TGD) {
     // ?diag=1 fragt einmal, ob die Diagnose eingeschaltet werden soll
     if (/[?&]diag=1\b/.test(location.search) && !diagOn() && confirm(msg('diagnose_einschalten_das_spiel_speichert'))) { TGD.start(); dlog('game.start', { v: DIAG_VER, lang: EN ? 'en' : 'de' }); }

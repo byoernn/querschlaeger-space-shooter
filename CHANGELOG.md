@@ -2,6 +2,11 @@
 
 Was sich für die Spielenden ändert. Die Version steht in `version.txt`.
 
+## 0.28.5 – 01.01.2027
+
+- Behoben: Mit zwei offenen Fenstern konnte ein altes Fenster den neueren Spielstand überschreiben. Jetzt übernimmt das Fenster den neueren Stand und sagt es.
+- „Fortschritt löschen“ reagiert auf den zweiten Tipp erst nach einer Sekunde. Ein doppelter Tipp löscht nichts mehr.
+
 ## 0.28.4 – 31.12.2026
 
 - Klare Flügelkonturen und eine flache Geschützhalterung machen die Schussrichtung auch auf kleinen Bildschirmen sichtbar.

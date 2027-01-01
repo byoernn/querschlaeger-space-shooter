@@ -201,7 +201,7 @@ function renderHangar() {
   }
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; renderHangar(); });
-let resetArm = false;
+let resetArm = false, resetT = 0;
 const DIAG_PRIV = () => DIAG_SEND
   ? msg('freiwillig_standardmaessig_aus_wenn_du_s')
   : msg('freiwillig_standardmaessig_aus_wenn_d_2');
@@ -252,6 +252,7 @@ function restoreSave(b) {
     if (!sv) { saveFileNote(b, msg('datei_ungueltig')); return; }
     if (!confirm(msg('spielstand_ersetzen', { n: sv.best | 0 }))) return;
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(sv)); } catch (e) { saveFileNote(b, msg('nicht_moeglich')); return; }
+    abgeloest = true; // bis zum Neuladen nichts mehr schreiben
     location.reload();
   });
 }
@@ -344,7 +345,8 @@ $('list').addEventListener('click', e => {
     else if (d.opt === 'lang') { save.opt.lang = EN ? 'de' : 'en'; persist(); location.reload(); return; }
     else if (d.opt === 'backup' || d.opt === 'restore') { (d.opt === 'backup' ? backupSave : restoreSave)(b); return; }
     else if (d.opt === 'reset') {
-      if (!resetArm) { resetArm = true; b.textContent = msg('wirklich'); setTimeout(() => { resetArm = false; if (tab === 'optionen') renderHangar(); }, 3000); return; }
+      if (!resetArm) { resetArm = true; resetT = performance.now(); b.textContent = msg('wirklich'); setTimeout(() => { resetArm = false; if (tab === 'optionen') renderHangar(); }, 3000); return; }
+      if (performance.now() - resetT < 1000) return; // ein doppelter Tipp löscht nichts
       resetArm = false; save = defSave(); ensureMissions();
     }
   }

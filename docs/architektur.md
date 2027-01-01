@@ -231,6 +231,8 @@ So veröffentlichst du eine neue Version:
 
 `loadSave()` ruft `cleanSave()` auf. Es ergänzt fehlende Felder aus `defSave()` und prüft jedes Feld. Ein falscher Typ oder eine unbekannte ID fällt auf den Standard zurück. So bleiben alte Spielstände nach Updates gültig.
 
+Zwei Fenster teilen sich einen Spielstand. Vor jedem Schreiben und beim Zurückkehren prüft das Spiel, ob ein anderes Fenster gespeichert hat. Dann überschreibt es nichts, lädt neu und zeigt den neueren Stand mit einem Hinweis (`fremd()`, `uebernehmen()` in `js/spielstand.js`).
+
 Die Spielstand-Datei sichert `querschlaeger.v1` als JSON-Datei `{ game: 'querschlaeger', v: 1, savedAt, save }`. Sichern und Laden nutzen `saveFile()` und `openFile()` aus der Kern-Kopie `tg-diag.js`. Im Browser ist das ein Download und die Dateiauswahl, in der TrueGames-App ab Version 2 der Android-Dialog. Laden prüft `game`, `v`, `credits` und `best`, danach mit `cleanSave()` jedes weitere Feld. Es fragt nach und lädt dann die Seite neu.
 
 ### Fortschrittsdatei `truegames.progress` (v1)

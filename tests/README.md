@@ -44,6 +44,8 @@ node tests/alle.js 09 diag    # nur Tests, deren Dateiname einen der Teile enth�
 | `23-kreide-regeln.js` | Ohne Browser: Regeln der Kreidedimension, kein unlösbarer Raum, gleiche Bahn bei jeder Bildrate, Bots für alle 15 Räume |
 | `24-kreide.js` | Erster Besuch mit echtem Touch: Texte, Zielen, Fehlversuch, Pause, Neuladen, Boss, Belohnung, Überspringen, Abrechnen |
 | `25-kreide-tafel.js` | Wiederkehr im Flug, Kreidetafel, Begleiter, kleine Bildschirme, Zeichenzeit. `MESSEN=1` zeigt die Werte |
+| `26-zurueck.js` | Zurück-Taste im Flug, in der Kreidedimension, beim Ergebnis und im Hangar |
+| `27-fenster.js` | Zwei Fenster: Der neuere Stand bleibt, im Hangar, im Flug und beim Löschen. „Fortschritt löschen“ erst nach 1 Sekunde |
 
 ## Simulation
 

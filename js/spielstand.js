@@ -8,9 +8,24 @@ const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').
 const defSave = () => ({ credits: 0, best: 0, runs: 0, up: {}, sp: { nova: 1 }, equip: 'nova', gun: 'blaster', guns: ['blaster'], gun2: '', def: '', defs: [], parts: [], partsOn: [], pilot: 'rekrut', pilots: ['rekrut'], haz: {}, stars: 0, starsTot: 0, prest: 0, perk: {}, shape: 'pfeil', color: 'eis',
   owned: { shape: ['pfeil'], color: ['eis'] }, stats: {}, mis: [], misDone: 0, xp: 0, rank: 1, ach: {}, achAt: {}, daily: { last: '', streak: 0 }, run: null, kreide: { gesehen: 0, raum: 0, fertig: 0, w: {}, z: {}, lauf: null }, seen: {}, intel: {}, intelSeen: {}, opt: { sound: true, side: 'right', auto: false, aim: 'sling', vib: true, stummel: true, mus: 0.6, sfx: 0.8, shake: !RM } });
 let save = defSave();
+// Zwei Fenster teilen sich einen Speicher (Muster aus Letzter Befehl). gesehen: Text, den dieses Fenster zuletzt gelesen oder geschrieben hat.
+// Hat ein anderes Fenster gespeichert, gilt dessen Stand: Dieses schreibt nicht mehr, lädt neu und sagt es. Gelöscht heißt: hier weiterspielen.
+let gesehen = null, abgeloest = false;
+const saveText = () => { try { return localStorage.getItem(SAVE_KEY); } catch (e) { return null; } };
+const fremd = () => { const t = saveText(); return t !== null && t !== gesehen; };
+function uebernehmen() {
+  if (abgeloest || document.hidden) return;
+  abgeloest = true;
+  try { sessionStorage.setItem('querschlaeger.fenster', '1'); } catch (e) {}
+  location.reload();
+  setTimeout(() => location.reload(), 1500); // falls js/zurueck.js gerade den Verlauf aufräumt, bricht das erste Neuladen ab
+}
+const folgen = () => { if (!abgeloest && fremd()) uebernehmen(); };
+document.addEventListener('visibilitychange', folgen); addEventListener('focus', folgen);
 function loadSave(fallback) {
   let d = null;
-  try { d = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
+  gesehen = saveText();
+  try { d = JSON.parse(gesehen); } catch (e) {}
   if (!d && fallback) d = fallback;
   if (isObj(d)) save = cleanSave(d);
 }
@@ -95,7 +110,7 @@ function restoreRun(r) {
 // Modul selbst; das Spiel ergänzt seine Balancing-Daten (Wellen, Credits nach Quelle, Schaden, Auswahl, Käufe).
 // Solange sie läuft, sendet das Spiel sie alle 10 s an den Diagnosedienst von TrueGames, aber nur auf der eigenen
 // Cloudflare-Origin (Route /api/v1/diag in cloudflare/index-route.js). Sonst: Datei oder TrueGames-App.
-const GAME_ID = 'querschlaeger', GAME_VERSION = '0.28.4', DIAG_VER = 'p15';
+const GAME_ID = 'querschlaeger', GAME_VERSION = '0.28.5', DIAG_VER = 'p15';
 const DIAG_SEND = /\.workers\.dev$/.test(location.hostname);
 const TGD = window.TGDiag ? window.TGDiag.createDiag({ service: GAME_ID, version: GAME_VERSION, endpoint: DIAG_SEND ? '/api/v1/diag' : null }) : null;
 try { localStorage.removeItem('querschlaeger.diag'); } catch (e) {} // altes lokales Protokoll (bis p12)
@@ -145,6 +160,12 @@ function diagEnd() {
   dlog('game.cfg', r.cfg);
   for (const k of ['cards', 'caps', 'ev', 'boss']) if (r[k].length) dlog('game.' + k, r[k]);
 }
-function persist() { if (typeof writeTrueGamesProgress === 'function') writeTrueGamesProgress(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+function persist() {
+  if (abgeloest) return;
+  if (fremd()) { uebernehmen(); return; }
+  if (typeof writeTrueGamesProgress === 'function') writeTrueGamesProgress();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+  gesehen = saveText();
+}
 const upCost = (u, l) => Math.round(u.base * Math.pow(u.g, l) * (1 - 0.05 * perk('rabatt')));
 const spCost = (s, l) => l === 0 ? s.unlock : Math.round(s.base * Math.pow(s.g, l - 1));
